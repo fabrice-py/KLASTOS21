@@ -1089,6 +1089,22 @@ TEXTES: dict[str, dict[str, str]] = {
         "en": "CSV or Excel, 10 MB maximum. Optional: you may also send it "
               "afterwards by email."},
     "form.envoyer": {"fr": "Envoyer", "en": "Send"},
+    # Etats de l'envoi, lus par le script de page dans des attributs
+    # `data-` du formulaire. L'echec nomme le remede, comme la page
+    # d'erreur : un visiteur dont l'envoi echoue ne doit pas repartir
+    # sans savoir quoi faire.
+    "form.etat.envoi": {"fr": "Envoi en cours…", "en": "Sending…"},
+    "form.etat.erreur": {
+        "fr": "L'envoi n'a pas abouti. Écrivez-nous à contact@klastos21.fr "
+              "en joignant le bulletin : c'est la voie la plus sûre.",
+        "en": "The submission did not go through. Write to us at "
+              "contact@klastos21.fr with the bulletin attached: it is the "
+              "surest route."},
+    "form.etat.trop_gros": {
+        "fr": "Le fichier dépasse 10 Mo. Envoyez-le plutôt par courriel à "
+              "contact@klastos21.fr.",
+        "en": "The file is larger than 10 MB. Please send it by email to "
+              "contact@klastos21.fr instead."},
     "form.obligatoire": {"fr": "obligatoire", "en": "required"},
 
     # Accuse de reception. Il redit le delai de 48 h ouvrees, engagement

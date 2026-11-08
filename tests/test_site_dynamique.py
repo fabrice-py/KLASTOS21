@@ -143,7 +143,10 @@ def test_la_console_ne_depend_d_aucun_reseau(site):
     """
     html = _page(site)
     assert 'id="demo-donnees"' in html
-    assert "fetch(" not in mouvement.SCRIPT
+    # Le FORMULAIRE poste, lui, avec `fetch` : c'est un envoi, pas une
+    # lecture de donnees. On ne regarde donc que le bloc de la console.
+    console = mouvement.SCRIPT[mouvement.SCRIPT.index("[data-console]"):]
+    assert "fetch(" not in console
 
 
 # ==========================================================================

@@ -22,7 +22,7 @@ from __future__ import annotations
 import pathlib
 import re
 import sys
-from html import unescape
+from html import escape, unescape
 
 import pytest
 
@@ -39,6 +39,8 @@ from klastos import theme    # noqa: E402
 #: Cles dont le francais et l'anglais coincident legitimement : noms propres
 #: et mots identiques dans les deux langues. Toute autre coincidence est une
 #: traduction oubliee, donc le test la refuse.
+RACINE_DEPOT = pathlib.Path(__file__).resolve().parents[1]
+
 IDENTIQUES_ADMISES = {
     "nav.contact",
     "marque.nom",
@@ -222,7 +224,16 @@ def test_la_charte_obeit_a_ses_propres_interdits(interdit):
     degrade ou une ombre portee sur ce site le ferait glisser vers le SaaS
     aimable, qui est exactement le registre que le produit contredit.
     """
-    assert interdit not in charte.CORPS, (
+    corps = charte.CORPS
+    if "center" in interdit:
+        # UNE exception, demandee par le proprietaire du site : la
+        # mention de portee, centree sous les trois blocs du pied. On la
+        # retire avant de chercher, pour que tout autre centrage echoue.
+        import re as _re
+        regle = _re.search(r"\.pied-mention \{[^}]*\}", corps)
+        assert regle and "text-align: center" in regle.group(0)
+        corps = corps.replace(regle.group(0), "")
+    assert interdit not in corps, (
         f"« {interdit} » est interdit par la docstring de charte.py")
 
 
@@ -534,38 +545,20 @@ def test_chaque_page_declare_sa_version_dans_l_autre_langue(site, langue):
 
 def test_la_racine_redirige_vers_la_langue_du_visiteur(site):
     """
-    La racine du site est servie de deux facons, et les deux comptent.
-
-    `_redirects` est lu par Netlify et redirige AVANT d'envoyer la page,
-    sur l'en-tete Accept-Language : un negociant allemand arrive en
-    anglais, un francais en francais.
-
-    La page de `meta refresh` reste en place pour tous les autres
-    hebergements, et pour une ouverture depuis un disque.
+    Chez Netlify, une regle de bord `_redirects` choisissait la langue sur
+    l'en-tete Accept-Language. Firebase Hosting ne sait pas conditionner
+    une redirection a la langue : le choix se fait dans la page racine,
+    sur la langue du navigateur, et le `meta refresh` reste en dessous
+    pour qui n'execute pas de script.
     """
-    red = site / "_redirects"
-    assert red.exists(), "les redirections de bord ont disparu"
-    texte = red.read_text(encoding="utf-8")
-    assert "Language=fr" in texte
-    assert "/en/" in texte, "aucune langue de repli"
-    # La regle de repli vient APRES la regle conditionnelle, sans quoi
-    # elle capterait tout le monde.
-    assert texte.index("Language=fr") < texte.index("/    /en/")
-
-    # LE POINT D'EXCLAMATION. Netlify sert un fichier statique avant
-    # d'appliquer une redirection, et la racine en porte un : index.html.
-    # Sans le `!`, la regle ne s'appliquait jamais - mesure faite en
-    # production, les trois langues rendaient 200 au lieu de 302.
-    for ligne in texte.splitlines():
-        if ligne.startswith("/ ") or ligne.startswith("/\t") or \
-                (ligne.startswith("/") and not ligne.startswith("#")
-                 and ligne.split()[0] == "/"):
-            assert "!" in ligne, (
-                f"regle sans « ! » : index.html la masquera. {ligne!r}")
-
-    racine = (site / "index.html").read_text(encoding="utf-8")
-    assert "http-equiv=\"refresh\"" in racine, (
-        "la racine ne redirige plus hors de Netlify")
+    assert not (site / "_redirects").exists(), (
+        "_redirects est revenu : il ne servait qu'a Netlify")
+    html = (site / "index.html").read_text(encoding="utf-8")
+    assert "navigator.language" in html
+    assert "'fr'" in html and "'en'" in html
+    # Le script vient AVANT le meta refresh, sinon le refresh gagnerait.
+    assert html.index("location.replace") < html.index('http-equiv="refresh"')
+    assert f'url={contenu.DEFAUT}/index.html' in html
 
 
 def test_la_generation_copie_les_declinaisons_de_la_marque(site):
@@ -799,63 +792,106 @@ def _formulaire(site, langue: str) -> str:
     return html[html.index("<form"):html.index("</form>") + 7]
 
 
-@pytest.mark.parametrize("langue", sorted(contenu.LANGUES))
-def test_le_formulaire_porte_les_attributs_que_netlify_exige(site, langue):
+def test_l_adresse_du_formulaire_est_renseignee():
     """
-    `data-netlify` declenche la detection a la construction, `method=POST`
-    et `enctype` multipart acheminent la piece jointe. Sans le dernier,
-    le message arrive et le bulletin se perd en route, ce qui est le pire
-    des cas : un envoi mutile qu'on croit complet.
+    LU DANS LE SOURCE, pas dans le module : pendant les tests,
+    `conftest.py` pose une adresse factice pour que le site se construise.
+    Ce test-ci dit la verite sur le depot. Il ECHOUE tant que le Google
+    Apps Script n'est pas deploye et son adresse recopiee : le site ne
+    peut alors pas etre publie, la construction s'y refuse.
+    """
+    import ast
+    source = pathlib.Path(construire.__file__).read_text(encoding="utf-8")
+    valeur = next(
+        n.value.value for n in ast.parse(source).body
+        if isinstance(n, ast.Assign)
+        and getattr(n.targets[0], "id", "") == "FORMULAIRE_URL")
+    assert valeur.startswith("https://script.google.com/macros/s/"), (
+        "FORMULAIRE_URL est vide : deployer site/google/formulaire.gs "
+        "(voir site/google/LISEZMOI.md) et recopier son adresse")
+    assert valeur.endswith("/exec")
+    assert "TEST" not in valeur
+
+
+def test_la_construction_refuse_un_formulaire_sans_adresse(tmp_path,
+                                                          monkeypatch):
+    monkeypatch.setattr(construire, "FORMULAIRE_URL", "")
+    with pytest.raises(SystemExit, match="FORMULAIRE_URL"):
+        construire.construire(tmp_path)
+
+
+@pytest.mark.parametrize("langue", sorted(contenu.LANGUES))
+def test_le_formulaire_envoie_au_script_google(site, langue):
+    """
+    `method=POST` vers l'application Web Apps Script. Plus aucun attribut
+    Netlify : ils ne feraient rien ailleurs, et laisseraient croire a un
+    traitement qui n'existe plus.
     """
     f = _formulaire(site, langue)
-    for attendu in ('data-netlify="true"',
-                    'method="POST"',
-                    'enctype="multipart/form-data"',
-                    'name="contact"'):
-        assert attendu in f, f"{langue}/contact : {attendu} absent du formulaire"
+    action = re.search(r'action="([^"]+)"', f).group(1)
+    assert action == construire.FORMULAIRE_URL
+    assert 'method="POST"' in f
+    assert "netlify" not in f.lower()
+    assert f'<input type="hidden" name="langue" value="{langue}">' in f
 
 
-def test_l_action_du_formulaire_est_un_chemin_absolu(site):
+@pytest.mark.parametrize("langue", sorted(contenu.LANGUES))
+def test_le_formulaire_mene_a_notre_accuse_de_reception(site, langue):
     """
-    MESURE SUR LE SITE EN LIGNE, apres un envoi reel.
-
-    Avec `action="merci.html"`, Netlify enregistrait bien l'envoi mais
-    servait SA page de remerciement generique - « Thank you! », en
-    anglais, sans rappel de ce que le visiteur devait joindre. Il
-    reecrit d'ailleurs l'attribut a la construction, en
-    `action='merci'`, et ne sait pas resoudre un chemin relatif comme
-    page de retour.
-
-    La page d'accuse que porte ce depot ne servait donc jamais.
+    Le script de page renvoie vers `data-merci` apres un envoi reussi.
+    Chemin ABSOLU : la lecon de Netlify, qui servait sa page generique
+    faute de savoir resoudre un chemin relatif, vaut pour tout hebergeur.
     """
-    for langue in contenu.LANGUES:
-        html = (site / langue / "contact.html").read_text(encoding="utf-8")
-        action = re.search(r'<form[^>]*action="([^"]+)"', html)
-        assert action, f"{langue}/contact : le formulaire n'a pas d'action"
-        chemin = action.group(1)
-        assert chemin.startswith("/"), (
-            f"{langue}/contact : action {chemin!r} relative. Netlify "
-            f"servira sa page generique a la place de la notre.")
-        assert chemin == f"/{langue}/merci.html", (
-            f"{langue}/contact : action {chemin!r}, attendu "
-            f"/{langue}/merci.html")
-        cible = site / langue / "merci.html"
-        assert cible.exists(), (
-            f"l'action pointe vers {chemin}, qui n'est pas publie")
+    f = _formulaire(site, langue)
+    merci = re.search(r'data-merci="([^"]+)"', f).group(1)
+    assert merci == f"/{langue}/merci.html"
+    assert (site / langue / "merci.html").exists()
+
+
+@pytest.mark.parametrize("langue", sorted(contenu.LANGUES))
+def test_les_etats_de_l_envoi_sont_dans_la_page_et_traduits(site, langue):
+    """
+    Le script est le meme dans les deux langues : ses messages viennent
+    d'attributs `data-` poses dans la page, jamais du script lui-meme.
+    """
+    f = _formulaire(site, langue)
+    for attribut, cle in (("data-envoi", "form.etat.envoi"),
+                          ("data-erreur", "form.etat.erreur"),
+                          ("data-trop-gros", "form.etat.trop_gros")):
+        assert f'{attribut}="{escape(contenu.t(cle, langue))}"' in f
+    assert f'data-taille-max="{construire.TAILLE_MAX_BULLETIN}"' in f
+    assert 'role="status"' in f
+
+
+def test_le_script_de_page_poste_sans_requete_de_controle():
+    """
+    `text/plain`, et non `application/json` : ce dernier declencherait une
+    requete de controle CORS, qu'Apps Script ne sert pas, et l'envoi
+    echouerait avant de partir.
+    """
+    import mouvement
+    js = mouvement.SCRIPT_LIVRE
+    assert "data-formulaire" in js
+    assert "'Content-Type': 'text/plain;charset=utf-8'" in js
+    assert "application/json" not in js
+    # Avant la console : son bloc sort de la fonction sur toute page qui
+    # n'en porte pas, dont la page Contact.
+    assert js.index("data-formulaire") < js.index("data-console")
 
 
 @pytest.mark.parametrize("langue", sorted(contenu.LANGUES))
 def test_le_piege_a_robots_est_declare_et_inatteignable(site, langue):
     """
-    Le piege ne vaut que si Netlify sait lequel il est, et s'il reste
-    hors de portee d'un visiteur. `display:none` est exclu : plusieurs
-    automates le reconnaissent et laissent le champ vide, ce qui rend le
-    piege inoperant.
+    Le piege ne vaut que si le script Google le lit, et s'il reste hors de
+    portee d'un visiteur. `display:none` est exclu : plusieurs automates le
+    reconnaissent et laissent le champ vide, ce qui rend le piege
+    inoperant.
     """
     f = _formulaire(site, langue)
-    assert 'netlify-honeypot="bot-field"' in f, (
-        f"{langue}/contact : le piege n'est pas declare a Netlify")
     assert 'name="bot-field"' in f, f"{langue}/contact : le piege est absent"
+    gs = (RACINE_DEPOT / "site" / "google" / "formulaire.gs").read_text(
+        encoding="utf-8")
+    assert "d['bot-field']" in gs, "le script Google ne lit plus le piege"
 
     piege = f[f.index('class="piege"'):f.index('name="bot-field"') + 60]
     assert 'tabindex="-1"' in piege, (
@@ -868,6 +904,24 @@ def test_le_piege_a_robots_est_declare_et_inatteignable(site, langue):
     assert "display: none" not in regle and "display:none" not in regle, (
         "le piege est masque par display:none, que les robots reconnaissent")
     assert "-9999px" in regle, "le piege n'est pas sorti de l'ecran"
+
+
+def test_le_script_google_tient_les_promesses_de_la_page_contact():
+    """
+    La page Contact promet 30 jours de conservation et 10 Mo au plus. Le
+    script Google est le seul a pouvoir tenir la premiere : il porte la
+    purge, et son installeur. Les deux chiffres doivent etre les memes.
+    """
+    gs = (RACINE_DEPOT / "site" / "google" / "formulaire.gs").read_text(
+        encoding="utf-8")
+    assert "var JOURS_CONSERVATION = 30;" in gs
+    assert "30 jours" in contenu.t("contact.confiance.f4", "fr")
+    assert "function purgerBulletins()" in gs and "setTrashed(true)" in gs
+    assert "function installerPurge()" in gs
+    assert "var TAILLE_MAX = 10 * 1024 * 1024;" in gs
+    assert construire.TAILLE_MAX_BULLETIN == 10 * 1024 * 1024
+    assert "10 Mo" in contenu.t("form.fichier.indice", "fr")
+    assert "function doPost(e)" in gs
 
 
 @pytest.mark.parametrize("langue", sorted(contenu.LANGUES))
@@ -898,10 +952,10 @@ def test_l_accuse_de_reception_est_atteignable_mais_hors_du_plan(site, langue):
     assert merci.exists(), f"{langue}/merci.html : absent, l'envoi finira en 404"
 
     f = _formulaire(site, langue)
-    assert f'action="/{langue}/merci.html"' in f, (
-        f"{langue}/contact : le formulaire ne renvoie pas vers l'accuse. "
-        f"Le chemin doit etre ABSOLU : voir "
-        f"test_l_action_du_formulaire_est_un_chemin_absolu.")
+    assert f'data-merci="/{langue}/merci.html"' in f, (
+        f"{langue}/contact : le formulaire ne renvoie pas vers l'accuse. Le "
+        f"chemin doit etre ABSOLU : voir "
+        f"test_le_formulaire_mene_a_notre_accuse_de_reception.")
 
     plan = (site / "sitemap.xml").read_text(encoding="utf-8")
     assert "merci" not in plan, "l'accuse de reception figure au plan du site"

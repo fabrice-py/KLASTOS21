@@ -1,0 +1,48 @@
+# Publication du site vitrine sur Firebase Hosting.
+#
+# A chaque poussee sur main qui touche le site, GitHub construit les pages
+# (python site/construire.py) et les publie. La construction a besoin du
+# moteur KLASTOS21 (la console de l'accueil est pre-calculee par lui), donc
+# de numpy et scipy, et de rien d'autre.
+#
+# Le secret FIREBASE_SERVICE_ACCOUNT est le compte de service Firebase, a
+# poser une fois dans les reglages du depot : voir site/google/LISEZMOI.md.
+
+name: Site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "klastos/**"
+      - "firebase.json"
+      - ".firebaserc"
+      - ".github/workflows/site.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: site
+  cancel-in-progress: true
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Construire le site
+        run: |
+          python -m pip install --quiet numpy scipy
+          python site/construire.py
+
+      - name: Publier sur Firebase Hosting
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          channelId: live

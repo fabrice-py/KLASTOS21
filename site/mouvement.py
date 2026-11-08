@@ -151,6 +151,76 @@ SCRIPT = r"""
     });
   });
 
+  // ---------------------------------------------------------- formulaire
+  // L'envoi part vers le Google Apps Script nomme par `action`. Le script
+  // Google ne lit pas le multipart : on lit donc la piece jointe ici, en
+  // base64, et on poste le tout en JSON.
+  //
+  // `text/plain` EST VOULU. Un `application/json` declencherait une
+  // requete de controle CORS, qu'Apps Script ne sert pas : l'envoi
+  // echouerait avant meme de partir.
+  //
+  // Les textes viennent des attributs `data-` du formulaire : ce script
+  // est le meme dans les deux langues.
+  //
+  // PLACE AVANT LA CONSOLE, et ce n'est pas un detail : le bloc de la
+  // console sort de la fonction des que la page n'en porte pas, ce qui
+  // est le cas de la page Contact.
+  var form = document.querySelector('[data-formulaire]');
+  if (form && window.fetch && window.FileReader) {
+    var etat = form.querySelector('.form-etat');
+    var bouton = form.querySelector('button[type="submit"]');
+    var dire = function (texte, erreur) {
+      etat.textContent = texte;
+      etat.classList.toggle('form-etat-erreur', !!erreur);
+    };
+    var lire = function (fichier) {
+      return new Promise(function (ok, ko) {
+        if (!fichier) { ok(null); return; }
+        var r = new FileReader();
+        r.onload = function () {
+          var url = String(r.result);
+          ok({nom: fichier.name, type: fichier.type || 'application/octet-stream',
+              base64: url.slice(url.indexOf(',') + 1)});
+        };
+        r.onerror = ko;
+        r.readAsDataURL(fichier);
+      });
+    };
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var champ = form.querySelector('input[type="file"]');
+      var fichier = champ && champ.files && champ.files[0];
+      var max = parseInt(form.getAttribute('data-taille-max'), 10);
+      if (fichier && fichier.size > max) {
+        dire(form.getAttribute('data-trop-gros'), true);
+        return;
+      }
+      var donnees = {};
+      new FormData(form).forEach(function (v, k) {
+        if (typeof v === 'string') donnees[k] = v;
+      });
+      bouton.disabled = true;
+      dire(form.getAttribute('data-envoi'), false);
+      lire(fichier).then(function (piece) {
+        donnees.fichier = piece;
+        return fetch(form.action, {
+          method: 'POST',
+          headers: {'Content-Type': 'text/plain;charset=utf-8'},
+          body: JSON.stringify(donnees)
+        });
+      }).then(function (rep) {
+        return rep.json();
+      }).then(function (r) {
+        if (!r || !r.ok) throw new Error('refus');
+        location.href = form.getAttribute('data-merci');
+      }).catch(function () {
+        bouton.disabled = false;
+        dire(form.getAttribute('data-erreur'), true);
+      });
+    });
+  }
+
   // ------------------------------------------------------------- console
   // Le coeur de la page. Les reponses viennent de demo.json, lui-meme
   // produit par klastos.identifiability a la construction : ce que le

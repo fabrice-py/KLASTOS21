@@ -195,7 +195,7 @@ code, .mono {
 }
 .adresse a:hover { text-decoration-color: var(--marque); }
 .adresse-pied { margin-top: 12px; }
-.adresse-pied a { font-size: 13px; color: var(--muted); }
+.adresse-pied a { font-size: 15.5px; color: var(--muted); }
 .adresse-pied a:hover { color: var(--ink); }
 
 /* ======================================================================
@@ -388,6 +388,11 @@ polyline.cot-trace.cot-marque { stroke-width: 3; }
    au-dessus : sur un formulaire technique, on relit ce qu'on a saisi.
    ====================================================================== */
 .formulaire { max-width: 620px; }
+.form-etat { margin-top: 16px; font-size: 15px; color: var(--muted); }
+.form-etat:empty { display: none; }
+.form-etat-erreur {
+  color: var(--rust); border-left: 3px solid var(--rust); padding-left: 14px;
+}
 .champ { margin-bottom: 22px; }
 .champ label {
   display: block; font-weight: 600; font-size: 15px; margin-bottom: 4px;
@@ -428,7 +433,7 @@ polyline.cot-trace.cot-marque { stroke-width: 3; }
 /* Dans le pied, la signature precede le descriptif : l'une est la
    marque, l'autre dit le metier. */
 .pied-signature {
-  font-family: var(--f-mono); font-size: 9px; letter-spacing: .18em;
+  font-family: var(--f-mono); font-size: 11px; letter-spacing: .18em;
   color: var(--muted); margin-bottom: 6px;
 }
 .nav-liens { display: flex; gap: 24px; flex-wrap: wrap; margin-left: auto; }
@@ -656,19 +661,25 @@ polyline.cot-trace.cot-marque { stroke-width: 3; }
 /* ---------- Pied ---------- */
 .pied { border-top: 1px solid var(--line); background: var(--paper); }
 .pied-interieur {
-  display: flex; gap: 40px; flex-wrap: wrap;
-  padding: 40px 0; font-size: 14.5px; color: var(--muted);
+  display: flex; justify-content: space-between; gap: 48px 64px;
+  flex-wrap: wrap; padding: 56px 0 44px; font-size: 17px;
+  color: var(--muted);
 }
 .pied a { color: var(--muted); }
 .pied-bloc h4 {
-  font-family: var(--f-mono); font-size: 10.5px; letter-spacing: 0.1em;
-  text-transform: uppercase; color: var(--muted); margin-bottom: 12px;
+  font-family: var(--f-mono); font-size: 13px; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 16px;
 }
 .pied-bloc ul { list-style: none; padding: 0; margin: 0; }
-.pied-bloc li { margin-bottom: 7px; }
+.pied-bloc li { margin-bottom: 10px; }
+/* LA SEULE EXCEPTION AU TEXTE A GAUCHE, demandee explicitement : la
+   mention de portee se centre sous les trois blocs du pied, qu'elle
+   coiffe tous. Le test des interdits la tolere ICI et nulle part
+   ailleurs. */
 .pied-mention {
-  padding-bottom: 36px; font-size: 13px; color: var(--muted);
-  max-width: 70ch;
+  border-top: 1px solid var(--line); padding: 26px 0 44px;
+  margin: 0 auto; max-width: 82ch; font-size: 15.5px; line-height: 1.6;
+  color: var(--muted); text-align: center;
 }
 
 @media (max-width: 720px) {

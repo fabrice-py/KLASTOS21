@@ -13,7 +13,7 @@ les cite dans ses balises Open Graph (`construire.partage`).
 POURQUOI UN SCRIPT A PART
 -------------------------
 Il faut Pillow pour ecrire un PNG, et Pillow n'est PAS une dependance du
-site : Netlify construit avec numpy et scipy seulement. Les images sont
+site : la publication (GitHub Actions) installe numpy et scipy seulement. Les images sont
 donc produites ici, une fois, et versionnees comme le logo. On relance ce
 script quand le titre de l'accueil ou la palette change ; un test verifie
 que les deux fichiers existent et ont la bonne taille.
