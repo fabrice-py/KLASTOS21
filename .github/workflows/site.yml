@@ -5,7 +5,7 @@
 # moteur KLASTOS21 (la console de l'accueil est pre-calculee par lui), donc
 # de numpy et scipy, et de rien d'autre.
 #
-# Le secret FIREBASE_SERVICE_ACCOUNT est le compte de service Firebase, a
+# Le secret FIREBASE_SERVICE_ACCOUNT_KLASTOS21_F805E est le compte de service Firebase, a
 # poser une fois dans les reglages du depot : voir site/google/LISEZMOI.md.
 
 name: Site
@@ -44,5 +44,6 @@ jobs:
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_KLASTOS21_F805E }}
           channelId: live
+          projectId: klastos21-f805e

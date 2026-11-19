@@ -71,7 +71,7 @@ COURRIEL = f"contact@{DOMAINE}"
 #: `site/google/LISEZMOI.md`). VIDE, la construction s'arrete : publier
 #: un formulaire qui n'envoie rien serait pire que de ne pas en avoir,
 #: le visiteur croirait son bulletin parti.
-FORMULAIRE_URL = ""
+FORMULAIRE_URL = "https://script.google.com/macros/s/AKfycbzX-3-bqreyqtvo_v_btyRPS2jpPD-SFF-nau6lz1S1pI8DRF7d_k6GcqvKIhpDzbFaiQ/exec"
 
 #: Poids maximal d'un bulletin joint, en octets. Le meme chiffre est ecrit
 #: dans l'indice du champ (« 10 Mo au plus ») et verifie par le script
