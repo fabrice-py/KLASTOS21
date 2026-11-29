@@ -19,6 +19,11 @@ on:
       - "firebase.json"
       - ".firebaserc"
       - ".github/workflows/site.yml"
+      # Les tests conditionnent la publication : les changer, ou changer
+      # ce qu'ils lisent, doit relancer la chaine.
+      - "tests/**"
+      - "PROTOCOLE.md"
+      - "requirements.txt"
   workflow_dispatch:
 
 concurrency:
