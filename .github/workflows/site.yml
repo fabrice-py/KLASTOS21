@@ -40,10 +40,15 @@ jobs:
         with:
           python-version: "3.12"
 
-      # Un test rouge ARRETE la publication. Sans cette etape, la suite
-      # n'etait lancee nulle part avant la mise en ligne, et la console
-      # executee dans Chrome (tests/test_console_navigateur.py) ne
+      # Un test rouge du SITE arrete la publication. Sans cette etape, la
+      # console executee dans Chrome (tests/test_console_navigateur.py) ne
       # gardait rien. Chrome est preinstalle sur ubuntu-latest.
+      #
+      # La barriere porte sur les tests du site, et pas sur toute la suite :
+      # plusieurs tests anterieurs du moteur ne passent que sous Windows
+      # (PDF via Edge, faux navigateurs .bat), et bloquaient la publication
+      # sans rapport avec le site (decision du 29 novembre 2026). La suite
+      # complete tourne apres la publication, a titre informatif.
       - name: Tester
         # Les tests en echec deviennent des ANNOTATIONS : elles se lisent
         # sur la page du commit et par l'API publique, alors que le journal
@@ -52,7 +57,13 @@ jobs:
         run: |
           python -m pip install --quiet -r requirements.txt pytest
           set +e
-          python -m pytest -q -rfE --tb=line > pytest.log 2>&1
+          python -m pytest -q -rfE --tb=line \
+            tests/test_site.py tests/test_site_dynamique.py \
+            tests/test_console_navigateur.py tests/test_pages_legales.py \
+            tests/test_oreas_site.py tests/test_liens_internes.py \
+            tests/test_illustrations.py tests/test_marque.py \
+            tests/test_procede.py tests/test_cotations.py \
+            tests/test_theme.py > pytest.log 2>&1
           code=$?
           tail -n 15 pytest.log
           grep -E '^(FAILED|ERROR) ' pytest.log | head -n 10 \
@@ -71,3 +82,18 @@ jobs:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_KLASTOS21_F805E }}
           channelId: live
           projectId: klastos21-f805e
+
+      # Informatif, NON bloquant, et APRES la publication : la suite
+      # complete sous Linux. Tous les echecs sont resumes dans UNE
+      # annotation, pour passer la limite de dix annotations par etape.
+      - name: Suite complete (informative)
+        continue-on-error: true
+        run: |
+          set +e
+          python -m pytest -q -rfE --tb=line > complet.log 2>&1
+          code=$?
+          bilan=$(tail -n 1 complet.log)
+          liste=$(grep -E '^(FAILED|ERROR) ' complet.log | cut -c1-220 \
+            | awk '{printf "%s%%0A", $0}')
+          echo "::warning title=Suite complete sous Linux::${bilan}%0A${liste}"
+          exit $code
