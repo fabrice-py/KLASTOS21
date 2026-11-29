@@ -45,9 +45,19 @@ jobs:
       # executee dans Chrome (tests/test_console_navigateur.py) ne
       # gardait rien. Chrome est preinstalle sur ubuntu-latest.
       - name: Tester
+        # Les tests en echec deviennent des ANNOTATIONS : elles se lisent
+        # sur la page du commit et par l'API publique, alors que le journal
+        # complet demande les droits d'administrateur. Le code de sortie de
+        # pytest est rendu tel quel : un echec arrete toujours la chaine.
         run: |
           python -m pip install --quiet -r requirements.txt pytest
-          python -m pytest -q
+          set +e
+          python -m pytest -q -rfE --tb=line > pytest.log 2>&1
+          code=$?
+          tail -n 15 pytest.log
+          grep -E '^(FAILED|ERROR) ' pytest.log | head -n 10 \
+            | sed 's/^/::error title=Test en echec::/'
+          exit $code
 
       - name: Construire le site
         run: |
