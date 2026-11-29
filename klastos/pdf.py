@@ -41,6 +41,7 @@ from __future__ import annotations
 import pathlib
 import shutil
 import subprocess
+import sys
 import tempfile
 
 #: Emplacements usuels d'un navigateur fonde sur Chromium, par ordre de
@@ -150,6 +151,13 @@ def html_vers_pdf(
             f"--print-to-pdf={sortie}",
             source.as_uri(),
         ]
+        # Sous Linux, le bac a sable du navigateur exige des espaces de noms
+        # utilisateur que beaucoup de serveurs refusent (CI GitHub, conteneurs) :
+        # le navigateur s'arrete alors sans rien ecrire. Le moteur n'imprime
+        # que le rapport genere par l'outil, depuis un fichier local, jamais
+        # une page exterieure : s'en passer n'expose a aucun contenu tiers.
+        if sys.platform.startswith("linux"):
+            commande.insert(1, "--no-sandbox")
         try:
             fin = subprocess.run(commande, capture_output=True,
                                  timeout=delai)

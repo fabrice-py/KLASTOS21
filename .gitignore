@@ -35,6 +35,9 @@ data/*.sqlite-wal
 # Rapports produits par l'outil
 *.html
 !klastos/**/*.html
+# La signature de courriel est une SOURCE, pas un rapport produit : ses
+# tests la lisent, et la CI ne la trouvait pas.
+!docs/signature/*.html
 rapport_*.md
 rapport_*.pdf
 

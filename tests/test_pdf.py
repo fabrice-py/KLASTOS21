@@ -28,6 +28,7 @@ bruyant et nomme le repli.
 
 from __future__ import annotations
 
+import os
 import pathlib
 
 import pytest
@@ -74,7 +75,7 @@ def test_le_module_pdf_n_importe_aucune_bibliotheque_externe():
 
     arbre = ast.parse((RACINE / "klastos" / "pdf.py").read_text(
         encoding="utf-8"))
-    STANDARD = {"pathlib", "shutil", "subprocess", "tempfile", "ast",
+    STANDARD = {"pathlib", "shutil", "subprocess", "sys", "tempfile", "ast",
                 "__future__", "klastos"}
     for n in ast.walk(arbre):
         if isinstance(n, ast.Import):
@@ -145,14 +146,32 @@ def test_le_repli_explique_pourquoi_il_est_equivalent():
     assert "A4" in REPLI
 
 
+def _faux_navigateur(dossier: pathlib.Path, nom: str, bat: str,
+                     sh: str) -> pathlib.Path:
+    """
+    Un faux navigateur executable sur la machine qui fait tourner les tests :
+    un `.bat` sous Windows, un script shell ailleurs. Un `.bat` sous Linux
+    n'est pas executable, et ces deux tests y echouaient pour cette seule
+    raison (CI du 29 novembre 2026).
+    """
+    if os.name == "nt":
+        faux = dossier / f"{nom}.bat"
+        faux.write_text(bat, encoding="utf-8")
+    else:
+        faux = dossier / f"{nom}.sh"
+        faux.write_text(sh, encoding="utf-8")
+        faux.chmod(0o755)
+    return faux
+
+
 def test_un_moteur_qui_n_ecrit_rien_est_refuse(tmp_path):
     """
     Un navigateur sans tete peut rendre 0 sans avoir rien ecrit. Le code de
     retour ne suffit donc pas : on verifie le FICHIER, sinon un PDF vide
     partirait chez un client.
     """
-    faux = tmp_path / "faux_navigateur.bat"
-    faux.write_text("@echo off\nexit 0\n", encoding="utf-8")
+    faux = _faux_navigateur(tmp_path, "faux_navigateur",
+                            "@echo off\nexit 0\n", "#!/bin/sh\nexit 0\n")
     with pytest.raises(PdfEchec) as capture:
         html_vers_pdf(HTML, tmp_path / "vide.pdf", navigateur=faux)
     assert "aucun document" in str(capture.value)
@@ -165,10 +184,10 @@ def test_un_fichier_qui_n_est_pas_un_pdf_est_refuse(tmp_path):
     document passerait pour un rapport.
     """
     sortie = tmp_path / "pas_un_pdf.pdf"
-    faux = tmp_path / "ecrit_du_texte.bat"
-    faux.write_text(
+    faux = _faux_navigateur(
+        tmp_path, "ecrit_du_texte",
         f'@echo off\r\necho pas un pdf > "{sortie}"\r\nexit 0\r\n',
-        encoding="utf-8")
+        f'#!/bin/sh\necho pas un pdf > "{sortie}"\nexit 0\n')
     with pytest.raises(PdfEchec) as capture:
         html_vers_pdf(HTML, sortie, navigateur=faux)
     assert "PDF valide" in str(capture.value)
