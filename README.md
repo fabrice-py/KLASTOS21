@@ -70,7 +70,7 @@ pytest -q
 | 17 | `structural.py` (ingestion DRX) | 46 |
 | 17 | integration DRX, conseil de quantification | 30 |
 | 17 | `app.py` (onglet DRX actif) | 4 |
-| | **total** | **783** |
+| | **total au 29 novembre 2026 (`pytest -q`)** | **1 680** |
 
 ## Connexion aux agences de prix
 

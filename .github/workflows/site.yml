@@ -35,6 +35,15 @@ jobs:
         with:
           python-version: "3.12"
 
+      # Un test rouge ARRETE la publication. Sans cette etape, la suite
+      # n'etait lancee nulle part avant la mise en ligne, et la console
+      # executee dans Chrome (tests/test_console_navigateur.py) ne
+      # gardait rien. Chrome est preinstalle sur ubuntu-latest.
+      - name: Tester
+        run: |
+          python -m pip install --quiet -r requirements.txt pytest
+          python -m pytest -q
+
       - name: Construire le site
         run: |
           python -m pip install --quiet numpy scipy

@@ -36,6 +36,7 @@ from klastos import marque                              # noqa: E402
 
 import charte                                           # noqa: E402
 import mouvement                                        # noqa: E402
+import oreas                                            # noqa: E402
 import contenu                                          # noqa: E402
 import cotations                                        # noqa: E402
 import illustrations                                    # noqa: E402
@@ -46,7 +47,7 @@ from contenu import PAGES, t                            # noqa: E402
 #: grandeurs de la page d'accueil se lisent sur la meme echelle - c'est
 #: toute la demonstration, donc l'echelle est une constante et non un
 #: cadrage automatique par ligne.
-AXE_MAX = 50.0
+AXE_MAX = 60.0     # le NMC total d'OREAS depasse 50 %
 
 #: Source des declinaisons matricielles de la marque. Elle vit HORS du
 #: dossier de sortie : `site/public` est un produit de construction, pas
@@ -158,11 +159,15 @@ def pied(langue: str) -> str:
     produit = "".join(
         f'<li><a href="{_lien_page(p, langue)}">'
         f'{escape(t(f"nav.{p}", langue))}</a></li>'
-        for p in ("methode", "rapport", "prix"))
+        for p in ("methode", "rapport", "validation", "prix"))
     maison = "".join(
         f'<li><a href="{_lien_page(p, langue)}">'
         f'{escape(t(f"nav.{p}", langue))}</a></li>'
         for p in ("missions", "contact"))
+    legal = "".join(
+        f'<li><a href="{_lien_page(p, langue)}">'
+        f'{escape(t(f"{p}.surtitre", langue))}</a></li>'
+        for p in PAGES_LEGALES)
     return f"""<footer class="pied">
   <div class="enveloppe">
     <div class="pied-interieur">
@@ -179,6 +184,10 @@ def pied(langue: str) -> str:
       <div class="pied-bloc">
         <h4>{escape(t("pied.maison", langue))}</h4>
         <ul>{maison}</ul>
+      </div>
+      <div class="pied-bloc">
+        <h4>{escape(t("pied.legal", langue))}</h4>
+        <ul>{legal}</ul>
       </div>
     </div>
     <p class="pied-mention">{escape(t("pied.mention", langue))}</p>
@@ -377,14 +386,15 @@ def ligne_regle(nom_cle: str, langue: str, bas: float, haut: float,
 def preuves(langue: str) -> str:
     """
     Trois chiffres sous le hero. Ils ne sont PAS decoratifs : les deux
-    premiers viennent du lot XRF reel analyse pendant la mise au point, le
-    troisieme est le delai de rendu, un engagement repris sur la page
-    Contact. Un chiffre invente ici contredirait tout ce que la page
-    affirme.
+    premiers sont LUS DANS LE MOTEUR sur le bulletin OREAS (voir
+    `oreas.py`), le troisieme est le delai de rendu, un engagement repris
+    sur la page Contact. Un chiffre invente ici contredirait tout ce que
+    la page affirme.
     """
+    v = oreas.verdict()
     lignes = [
-        ("1", 0, "", "index.preuve.phases.cle"),
-        ("5", 0, "", "index.preuve.degen.cle"),
+        (str(v["phases"][0]), 0, "", "index.preuve.phases.cle"),
+        (str(v["degenerescence"]), 0, "", "index.preuve.degen.cle"),
         ("48", 0, "", "index.preuve.delai.cle"),
     ]
     cartes = []
@@ -405,6 +415,13 @@ def preuves(langue: str) -> str:
     # la regle de revelation la ramenait a 0 faute de classe `.vu`, et le
     # bandeau disparaissait.
     return f'<div class="preuves">{"".join(cartes)}</div>'
+
+
+def _phase(cle: str, champ: str, du_moteur: str, langue: str) -> str:
+    """Nom ou formule d'une phase : le catalogue s'il la traduit, sinon le
+    libelle du moteur (sigle ou formule, identique dans les deux langues)."""
+    entree = f"phase.{cle}.{champ}"
+    return t(entree, langue) if entree in contenu.TEXTES else du_moteur
 
 
 def console(langue: str) -> str:
@@ -431,10 +448,13 @@ def console(langue: str) -> str:
     cartes = []
     for cle in _phases_retenues():
         fiche = PHASES.get(cle, {})
-        formule = escape(fiche.get("formula", ""))
+        formule = escape(_phase(cle, "formule", fiche.get("formula", ""),
+                                langue))
         cartes.append(
             f'<div class="phase" data-phase="{escape(cle)}">'
-            f'<div class="phase-nom">{escape(fiche.get("label", cle))}</div>'
+            f'<div class="phase-nom">'
+            f'{escape(_phase(cle, "nom", fiche.get("label", cle), langue))}'
+            f'</div>'
             + (f'<div class="phase-formule">{formule}</div>' if formule else "")
             + f'<div class="phase-etat"'
               f' data-ferme="{escape(t("console.etat.ferme", langue))}"'
@@ -454,8 +474,13 @@ def console(langue: str) -> str:
 
     from demo import balayage
 
-    donnees = json.dumps(balayage(), ensure_ascii=False,
-                         separators=(",", ":"))
+    # Les noms et formules des phases ne partent PAS dans le JSON : le
+    # script ne les lit pas, et ils y etaient en francais sur la page
+    # anglaise. Ils sont dans le balisage, traduits.
+    table = balayage()
+    table["phases"] = [{"cle": p["cle"], "groupe": p["groupe"]}
+                       for p in table["phases"]]
+    donnees = json.dumps(table, ensure_ascii=False, separators=(",", ":"))
     # Une chaine « </ » dans le JSON fermerait le <script> qui le
     # porte. On la neutralise, comme le veut la specification.
     donnees = donnees.replace("</", r"<\/")
@@ -542,7 +567,7 @@ def page_index(langue: str) -> str:
     </div>""",
     ])
 
-    return f"""<section class="hero">
+    return chiffres_oreas(f"""<section class="hero">
   <div class="enveloppe">
     <p class="surtitre">{escape(t("index.surtitre", langue))}</p>
     <h1>{escape(t("index.h1", langue))}</h1>
@@ -599,6 +624,8 @@ def page_index(langue: str) -> str:
     <div class="boutons">
       <a class="bouton" href="rapport.html">\
 {escape(t("index.bouton_rapport", langue))}</a>
+      <a class="bouton bouton-creux" href="validation.html">\
+{escape(t("validation.lien", langue))}</a>
     </div>
   </div>
 </section>
@@ -611,7 +638,26 @@ def page_index(langue: str) -> str:
   </div>
 </section>
 
-{bloc_offre(langue)}"""
+{bloc_offre(langue)}""")
+
+
+def chiffres_oreas(html: str) -> str:
+    """
+    Remplace les reperes `{phases}`, `{n_phases}`, `{deg}`, `{totaux}` des
+    textes de l'accueil par les chiffres du moteur sur le bulletin OREAS.
+    Un repere oublie dans un texte ARRETE la construction plutot que de
+    s'afficher tel quel.
+    """
+    v = oreas.verdict()
+    for repere, valeur in (("{phases}", v["phases"][0]),
+                           ("{n_phases}", v["phases"][1]),
+                           ("{deg}", v["degenerescence"]),
+                           ("{totaux}", v["totaux"][0])):
+        html = html.replace(repere, str(valeur))
+    reste = re.findall(r"\{(?:phases|n_phases|deg|totaux)\}", html)
+    if reste:
+        raise SystemExit(f"reperes non remplaces : {sorted(set(reste))}")
+    return html
 
 
 #: Les quatre profils de la section « Pour qui ». L'ordre suit la chaine :
@@ -702,19 +748,39 @@ def page_methode(langue: str) -> str:
             "methode.quatre.f3", "methode.quatre.f4"], langue)}
     </div>
   </div>
+</section>
+
+<section class="bande bande-lavee section">
+  <div class="enveloppe mesure">
+    <h2>{escape(t("validation.renvoi.titre", langue))}</h2>
+    <p class="chapeau">{escape(t("validation.renvoi.texte", langue))}</p>
+    <p class="boutons"><a class="bouton" href="validation.html">\
+{escape(t("validation.lien", langue))}</a></p>
+  </div>
 </section>"""
 
 
 def page_rapport(langue: str) -> str:
-    #: Les cinq lignes du verdict. Les valeurs viennent du lot reel ; elles
-    #: sont ici en litteral parce que ce site est une vitrine et non une
-    #: analyse - il ne recalcule rien.
-    pct = "10,35 %" if langue == "fr" else "10.35%"
+    #: Les cinq lignes du verdict, LUES DANS LE MOTEUR sur le bulletin
+    #: OREAS (voir `oreas.py`). Elles etaient en litteral, et decrivaient
+    #: un lot qu'aucun fichier du depot ne reproduisait.
+    from klastos.solver import STATUT_OK
+    v = oreas.verdict()
+    if not v["opposable"]:
+        raise SystemExit("le rapport OREAS n'est plus opposable : la ligne "
+                         "« Rapport opposable : oui » serait fausse.")
+    ecart = f"{v['ecart']:.2f}"
+    pct = f"{ecart.replace('.', ',')} %" if langue == "fr" else f"{ecart}%"
     verdict = [
-        ("rapport.verdict.l1", "pastille-ok", "7 / 7"),
-        ("rapport.verdict.l2", "pastille-mal", "1 / 12"),
-        ("rapport.verdict.l3", "pastille-domaine", "5"),
-        ("rapport.verdict.l4", "pastille-ok", pct),
+        ("rapport.verdict.l1", "pastille-ok", "{} / {}".format(*v["totaux"])),
+        ("rapport.verdict.l2", "pastille-mal", "{} / {}".format(*v["phases"])),
+        ("rapport.verdict.l3", "pastille-domaine",
+         str(v["degenerescence"])),
+        # Vert seulement si le moteur accepte le bouclage : sur OREAS il
+        # le met en ALERTE, et une pastille verte le contredirait.
+        ("rapport.verdict.l4",
+         "pastille-ok" if v["statut_bouclage"] == STATUT_OK
+         else "pastille-mal", pct),
     ]
     lignes = "".join(
         f"""<tr>
@@ -756,7 +822,8 @@ def page_rapport(langue: str) -> str:
       <div class="encart">
         <p class="carte-titre-mono">\
 {escape(t("rapport.piege.titre", langue))}</p>
-        <p>{escape(t("rapport.piege.texte", langue))}</p>
+        <p>{escape(t("rapport.piege.texte", langue).replace(
+            "{ignores}", str(oreas.validation()["ignores"])))}</p>
       </div>
     </div>
   </div>
@@ -841,6 +908,38 @@ def bloc_cotations(langue: str) -> str:
 </section>"""
 
 
+#: Les lignes du bloc de prix : (prestation, montant). AUCUN MONTANT N'EST
+#: PUBLIE SANS ACCORD (audit du 29 novembre 2026, point 2.4).
+TARIFS: tuple[tuple[str, str], ...] = (
+    ("prix.tarif.premier", "prix.tarif.premier.montant"),
+    ("prix.tarif.unite", "prix.tarif.unite.montant"),
+)
+
+
+def bloc_tarifs(langue: str) -> str:
+    """Le prix de la prestation, avant les sources de cotation."""
+    lignes = "".join(
+        f"""<tr>
+          <td>{escape(t(nom, langue))}</td>
+          <td class="num">{escape(t(montant, langue))}</td>
+        </tr>""" for nom, montant in TARIFS)
+    return f"""<section class="bande section">
+  <div class="enveloppe">
+    <h2>{escape(t("prix.tarif.titre", langue))}</h2>
+    <div class="defilant" style="margin-top:30px">
+      <table class="tableau">
+        <thead><tr>
+          <th>{escape(t("prix.tarif.col_prestation", langue))}</th>
+          <th>{escape(t("prix.tarif.col_prix", langue))}</th>
+        </tr></thead>
+        <tbody>{lignes}</tbody>
+      </table>
+    </div>
+    <p class="el-note" style="margin-top:14px">{escape(t("ml.editeur.tva", langue))}</p>
+  </div>
+</section>"""
+
+
 def page_prix(langue: str) -> str:
     sources = f"""<tr>
       <td>World Bank Pink Sheet</td>
@@ -856,6 +955,8 @@ def page_prix(langue: str) -> str:
     </tr>"""
 
     return f"""{entete("prix", langue)}
+
+{bloc_tarifs(langue)}
 
 {bloc_cotations(langue)}
 
@@ -1044,6 +1145,24 @@ def formulaire(langue: str) -> str:
 </section>"""
 
 
+def pied_introuvable() -> str:
+    """Le pied de la page d'erreur : les pages legales des deux langues,
+    en adresses ABSOLUES (voir `page_introuvable`)."""
+    blocs = "".join(
+        f"""<div class="pied-bloc"{'' if lg == 'fr' else ' lang="en"'}>
+        <h4>{escape(t("pied.legal", lg))}</h4>
+        <ul>{"".join(
+            f'<li><a href="/{lg}/{p}.html">'
+            f'{escape(t(f"{p}.surtitre", lg))}</a></li>'
+            for p in PAGES_LEGALES)}</ul>
+      </div>""" for lg in contenu.LANGUES)
+    return f"""<footer class="pied">
+  <div class="enveloppe">
+    <div class="pied-interieur">{blocs}</div>
+  </div>
+</footer>"""
+
+
 def page_introuvable() -> str:
     """
     La page servie pour toute adresse inexistante, dans les deux langues.
@@ -1113,6 +1232,7 @@ def page_introuvable() -> str:
 {bloc_langue("fr")}
 <div lang="en">{bloc_langue("en")}</div>
 </main>
+{pied_introuvable()}
 </body>
 </html>
 """
@@ -1202,6 +1322,144 @@ CORPS_DE_PAGE = {
     "missions": page_missions,
     "contact": page_contact,
 }
+
+
+#: Les pages legales : hors navigation, liees depuis le pied de chaque
+#: page, declarees au plan du site. Chacune est une suite de rubriques
+#: (titre, faits). Le contenu est dans `contenu.py`.
+_RUBRIQUES_LEGALES = {
+    "mentions-legales": [
+        ("ml.editeur.titre", ["ml.editeur.nom", "ml.editeur.adresse",
+                              "ml.editeur.contact", "ml.editeur.immat",
+                              "ml.editeur.tva"]),
+        ("ml.directeur.titre", ["ml.directeur.nom"]),
+        ("ml.hebergeur.titre", ["ml.hebergeur.nom"]),
+    ],
+    "confidentialite": [
+        ("conf.responsable.titre", ["conf.responsable.texte"]),
+        ("conf.donnees.titre", ["conf.donnees.texte"]),
+        ("conf.finalite.titre", ["conf.finalite.texte",
+                                 "conf.finalite.base"]),
+        ("conf.stockage.titre", ["conf.stockage.texte",
+                                 "conf.transfert.texte",
+                                 "conf.polices.texte"]),
+        ("conf.duree.titre", ["conf.duree.bulletin",
+                              "conf.duree.formulaire"]),
+        ("conf.droits.titre", ["conf.droits.texte", "conf.droits.cnil"]),
+    ],
+}
+PAGES_LEGALES: tuple[str, ...] = tuple(_RUBRIQUES_LEGALES)
+
+
+#: Pages hors navigation qui ne sont pas legales : liees depuis le pied
+#: (bloc Produit) et depuis les pages qui les citent.
+PAGES_ANNEXES: tuple[str, ...] = ("validation",)
+
+
+def page_validation(langue: str) -> str:
+    """
+    Ce que le test OREAS etablit, et ce qu'il n'etablit pas (point 2.2).
+    Tous les chiffres sont LUS dans le depot et le moteur : `oreas.py`.
+    """
+    import datetime
+    v = oreas.validation()
+
+    def nb(x: float, dec: int = 2) -> str:
+        if round(x, dec) == 0:
+            x = 0.0     # pas de « -0,00 » : un zero arrondi n'a pas de signe
+        texte = f"{x:.{dec}f}"
+        return texte.replace(".", ",") if langue == "fr" else texte
+
+    lignes = "".join(
+        f"""<tr>
+          <td>{escape(el)}</td>
+          <td class="num">{nb(cert)}</td>
+          <td class="num">{nb(rec)}</td>
+          <td class="num">{nb(rec - cert)}</td>
+        </tr>""" for el, cert, rec in v["lignes"])
+    el_max, cert_max, rec_max = max(v["lignes"],
+                                    key=lambda l: abs(l[2] - l[1]))
+    reperes = {
+        "{sha256}": v["sha256"],
+        "{retenus}": str(v["retenus"]),
+        "{ignores}": str(v["ignores"]),
+        "{bouclage}": nb(v["bouclage"]),
+        "{ecart_max}": nb(abs(rec_max - cert_max)),
+        "{el_max}": el_max,
+        "{date}": datetime.date.today().isoformat(),
+        "{statut}": t(f"validation.statut.{v['statut_bouclage']}", langue),
+    }
+    corps = f"""{entete("validation", langue)}
+
+<section class="bande section">
+  <div class="enveloppe mesure">
+    <h2>{escape(t("validation.materiau.titre", langue))}</h2>
+    <div style="margin-top:26px">{faits(["validation.materiau.f1",
+        "validation.materiau.f2", "validation.materiau.f3"], langue)}</div>
+  </div>
+</section>
+
+<section class="bande bande-lavee section">
+  <div class="enveloppe mesure">
+    <h2>{escape(t("validation.lecture.titre", langue))}</h2>
+    <div style="margin-top:26px">{faits(["rapport.piege.texte",
+        "validation.lecture.f1"], langue)}</div>
+  </div>
+</section>
+
+<section class="bande section">
+  <div class="enveloppe">
+    <h2>{escape(t("validation.table.titre", langue))}</h2>
+    <p class="chapeau">{escape(t("validation.table.texte", langue))}</p>
+    <div class="defilant" style="margin-top:30px">
+      <table class="tableau">
+        <thead><tr>
+          <th>{escape(t("validation.col.el", langue))}</th>
+          <th>{escape(t("validation.col.cert", langue))}</th>
+          <th>{escape(t("validation.col.rec", langue))}</th>
+          <th>{escape(t("validation.col.ecart", langue))}</th>
+        </tr></thead>
+        <tbody>{lignes}</tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="bande bande-lavee section">
+  <div class="enveloppe mesure">
+    <h2>{escape(t("validation.bouclage.titre", langue))}</h2>
+    <p class="chapeau">{escape(t("validation.bouclage.texte", langue))}</p>
+  </div>
+</section>
+
+<section class="bande section">
+  <div class="enveloppe mesure">
+    <h2>{escape(t("validation.limites.titre", langue))}</h2>
+    <div style="margin-top:26px">{faits(["validation.limites.f1",
+        "validation.limites.f2", "validation.limites.f3"], langue)}</div>
+    <p class="el-note" style="margin-top:22px">\
+{escape(t("validation.date", langue))}</p>
+  </div>
+</section>"""
+    for repere, valeur in reperes.items():
+        corps = corps.replace(repere, escape(valeur))
+    return corps
+
+
+def page_legale(page: str, langue: str) -> str:
+    """Corps d'une page legale. `{courriel}` devient l'adresse en lien."""
+    rubriques = "".join(
+        f"""<section class="bande section">
+  <div class="enveloppe mesure">
+    <h2>{escape(t(titre, langue))}</h2>
+    <div style="margin-top:26px">{faits(cles, langue)}</div>
+  </div>
+</section>
+""" for titre, cles in _RUBRIQUES_LEGALES[page])
+    corps = f"{entete(page, langue)}\n\n{rubriques}"
+    return corps.replace(
+        "{courriel}",
+        f'<a href="mailto:{escape(COURRIEL)}">{escape(COURRIEL)}</a>')
 
 
 # ==========================================================================
@@ -1303,7 +1561,7 @@ def construire(sortie: pathlib.Path) -> list[pathlib.Path]:
               '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'
               ' xmlns:xhtml="http://www.w3.org/1999/xhtml">']
     for langue in contenu.LANGUES:
-        for page in PAGES:
+        for page in PAGES + PAGES_LEGALES + PAGES_ANNEXES:
             lignes.append("  <url>")
             lignes.append(f"    <loc>https://{DOMAINE}/{langue}/{page}.html</loc>")
             for autre in contenu.LANGUES:
@@ -1348,6 +1606,19 @@ def construire(sortie: pathlib.Path) -> list[pathlib.Path]:
             chemin = dossier / f"{page}.html"
             chemin.write_text(page_complete(page, langue, corps),
                               encoding="utf-8")
+            ecrits.append(chemin)
+
+        chemin = dossier / "validation.html"
+        chemin.write_text(
+            page_complete("validation", langue, page_validation(langue)),
+            encoding="utf-8")
+        ecrits.append(chemin)
+
+        for page in PAGES_LEGALES:
+            chemin = dossier / f"{page}.html"
+            chemin.write_text(
+                page_complete(page, langue, page_legale(page, langue)),
+                encoding="utf-8")
             ecrits.append(chemin)
 
         # L'accuse de reception vit HORS de `PAGES` : il ne doit paraitre

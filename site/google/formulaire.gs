@@ -17,6 +17,9 @@
  *   partent a la corbeille de Drive. C'est la promesse de la page
  *   Contact : « supprime 30 jours apres le rendu ». Sans ce declencheur,
  *   la promesse ne serait tenue que si quelqu'un y pensait.
+ *   La meme purge efface de la feuille les envois de plus de 60 jours,
+ *   et met a la corbeille Gmail les notifications de plus de 30 jours
+ *   (effacees par Gmail 30 jours plus tard) : page Confidentialite.
  */
 
 /** Adresse qui recoit les notifications. */
@@ -27,6 +30,16 @@ var DOSSIER_BULLETINS = 'KLASTOS21 - bulletins recus';
 
 /** Duree de conservation d'un bulletin, en jours. Voir la page Contact. */
 var JOURS_CONSERVATION = 30;
+
+/** Les champs du formulaire (onglet Envois) : effaces apres 60 jours. */
+var JOURS_CHAMPS = 60;
+
+/** La notification part a la corbeille Gmail apres 30 jours ; Gmail
+ *  l'efface 30 jours plus tard : 60 jours en tout. */
+var JOURS_NOTIFICATION_CORBEILLE = 30;
+
+/** Premiere ligne de toute notification : c'est elle qui l'identifie. */
+var ENTETE_NOTIFICATION = 'Nouvel envoi depuis le site KLASTOS21.';
 
 /** Poids maximal d'un bulletin, en octets. Le meme que celui du site. */
 var TAILLE_MAX = 10 * 1024 * 1024;
@@ -106,6 +119,60 @@ function purgerBulletins() {
     }
   }
   console.log(n + ' bulletin(s) mis a la corbeille');
+  purgerEnvois_();
+  purgerNotifications_();
+}
+
+
+/**
+ * Les champs du formulaire : la ligne est EFFACEE de la feuille 60 jours
+ * apres reception. Page Confidentialite : « 60 jours » (decision du
+ * 29 novembre 2026). Les lignes sont rangees par date d'arrivee ; on
+ * parcourt de bas en haut pour que les suppressions ne decalent rien.
+ */
+function purgerEnvois_() {
+  var feuille = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ONGLET);
+  if (!feuille || feuille.getLastRow() < 2) return;
+  var limite = new Date(Date.now() - JOURS_CHAMPS * 24 * 3600 * 1000);
+  var dates = feuille.getRange(2, 1, feuille.getLastRow() - 1, 1).getValues();
+  var n = 0;
+  for (var i = dates.length - 1; i >= 0; i--) {
+    if (dates[i][0] instanceof Date && dates[i][0] < limite) {
+      feuille.deleteRow(i + 2);
+      n++;
+    }
+  }
+  console.log(n + ' envoi(s) efface(s) de la feuille');
+}
+
+
+/**
+ * Le courriel de notification part a la corbeille de Gmail 30 jours apres
+ * reception ; Gmail l'efface definitivement 30 jours plus tard, soit 60
+ * jours en tout (support.google.com/mail/answer/7401). SEUL le message de
+ * notification est vise, jamais le fil : si vous avez repondu au client
+ * depuis la notification, votre echange reste. Ne couvre que la
+ * messagerie du compte qui execute ce script.
+ */
+function purgerNotifications_() {
+  var fils = GmailApp.search(
+      'subject:"[KLASTOS21]" "' + ENTETE_NOTIFICATION + '" older_than:' +
+      JOURS_NOTIFICATION_CORBEILLE + 'd');
+  var limite = new Date(Date.now() -
+                        JOURS_NOTIFICATION_CORBEILLE * 24 * 3600 * 1000);
+  var n = 0;
+  fils.forEach(function (fil) {
+    // Un fil peut meler une notification ancienne et une recente (meme
+    // visiteur, meme objet) : l'age se verifie message par message.
+    fil.getMessages().forEach(function (m) {
+      if (m.getPlainBody().indexOf(ENTETE_NOTIFICATION) === 0 &&
+          m.getDate() < limite && !m.isInTrash()) {
+        m.moveToTrash();
+        n++;
+      }
+    });
+  });
+  console.log(n + ' notification(s) mise(s) a la corbeille');
 }
 
 
@@ -153,7 +220,7 @@ function consigner_(d, lien) {
 
 function notifier_(d, lien) {
   var corps = [
-    'Nouvel envoi depuis le site KLASTOS21.',
+    ENTETE_NOTIFICATION,
     '',
     'Nom : ' + d.nom,
     'Organisation : ' + (d.organisation || '-'),
@@ -166,7 +233,7 @@ function notifier_(d, lien) {
     '',
     lien ? 'Bulletin : ' + lien : 'Aucun bulletin joint.',
     '',
-    'Engagement affiche sur le site : rapport sous 48 h ouvrees. ' +
+    'Objectif affiche sur le site : rapport sous 48 h ouvrees. ' +
     'Le bulletin sera mis a la corbeille de Drive apres ' +
     JOURS_CONSERVATION + ' jours.'
   ].join('\n');

@@ -43,6 +43,8 @@ RACINE_DEPOT = pathlib.Path(__file__).resolve().parents[1]
 
 IDENTIQUES_ADMISES = {
     "nav.contact",
+    # Un nom propre : le directeur de la publication.
+    "ml.directeur.nom",
     "marque.nom",
     "prix.licence.col_source",
     "contact.titre_onglet",
@@ -352,6 +354,9 @@ def test_la_generation_ecrit_exactement_les_fichiers_attendus(site):
     # arrive que par un envoi, et il n'a sa place ni dans la navigation,
     # ni au plan du site.
     attendus |= {f"{lg}/merci.html" for lg in contenu.LANGUES}
+    # Les pages legales : hors navigation, liees depuis le pied.
+    attendus |= {f"{lg}/{p}.html" for lg in contenu.LANGUES
+                 for p in construire.PAGES_LEGALES + construire.PAGES_ANNEXES}
     # La page d'erreur vit a la RACINE : Netlify ne la sert que
     # de la. Elle n'appartient a aucune langue.
     attendus |= {"404.html"}
@@ -516,7 +521,9 @@ def test_le_plan_du_site_declare_les_douze_pages(site):
     racine = ET.fromstring(plan.read_text(encoding="utf-8"))
     ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     adresses = [u.findtext("s:loc", namespaces=ns) for u in racine]
-    assert len(adresses) == len(contenu.LANGUES) * len(contenu.PAGES)
+    assert len(adresses) == len(contenu.LANGUES) * (
+        len(contenu.PAGES) + len(construire.PAGES_LEGALES)
+        + len(construire.PAGES_ANNEXES))
     for a in adresses:
         assert a.startswith(f"https://{DOMAINE}/")
 

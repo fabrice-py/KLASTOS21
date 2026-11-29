@@ -66,12 +66,14 @@ SCRIPT = r"""
 
   // ----------------------------------------------------------- compteurs
   var compteurs = document.querySelectorAll('[data-compteur]');
+  // Virgule decimale en francais, point en anglais.
+  var SEP = document.documentElement.lang === 'fr' ? ',' : '.';
   var animerCompteur = function (n) {
     var cible = parseFloat(n.getAttribute('data-compteur'));
     var dec = parseInt(n.getAttribute('data-decimales'), 10) || 0;
     var suffixe = n.getAttribute('data-suffixe') || '';
     if (SOBRE) {
-      n.textContent = cible.toFixed(dec).replace('.', ',') + suffixe;
+      n.textContent = cible.toFixed(dec).replace('.', SEP) + suffixe;
       return;
     }
     // LA VALEUR JUSTE N'EST JAMAIS DETRUITE AVANT D'ETRE REMPLACEE.
@@ -91,7 +93,7 @@ SCRIPT = r"""
       var p = Math.min((t - debut) / duree, 1);
       // Sortie cubique : rapide d'abord, puis le chiffre se pose.
       var v = cible * (1 - Math.pow(1 - p, 3));
-      n.textContent = v.toFixed(dec).replace('.', ',') + suffixe;
+      n.textContent = v.toFixed(dec).replace('.', SEP) + suffixe;
       if (p < 1) requestAnimationFrame(pas);
     };
     requestAnimationFrame(pas);

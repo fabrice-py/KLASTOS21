@@ -40,6 +40,8 @@ from __future__ import annotations
 import math
 import random
 
+import oreas
+
 # --------------------------------------------------------------------------
 # La texture de black mass
 # --------------------------------------------------------------------------
@@ -248,18 +250,15 @@ APE_MARGE = 22
 #: Fin de l'axe des grandeurs, en pourcentage de masse. LA MEME que celle
 #: de la figure d'accueil (`construire.AXE_MAX`) : les quatre grandeurs
 #: s'y lisent sur une echelle commune, c'est toute la demonstration.
-APE_AXE = 50.0
+#: 60 et non plus 50 : la borne haute du NMC total d'OREAS depasse 50 %.
+APE_AXE = 60.0
 
 #: Les quatre grandeurs de la figure d'accueil. C'EST LEUR SEULE SOURCE :
 #: la figure (`construire.page_index`), l'apercu ci-dessous et l'image de
 #: partage (`site/partage.py`) les lisent ici. Trois copies finiraient par
-#: dire trois choses sur la meme page.
-APE_GRANDEURS: tuple[tuple[str, float, float, str], ...] = (
-    ("index.figure.ni", 12.4, 12.4, "determine"),
-    ("index.figure.co", 8.1, 8.1, "determine"),
-    ("index.figure.nmc", 18.0, 46.0, "mal"),
-    ("index.figure.lfp", 0.0, 31.0, "domaine"),
-)
+#: dire trois choses sur la meme page. Elles sont LUES DANS LE MOTEUR, sur
+#: le bulletin OREAS : voir `oreas.py`.
+APE_GRANDEURS: tuple[tuple[str, float, float, str], ...] = oreas.grandeurs()
 
 
 def pourcent(bas: float, haut: float, langue: str) -> str:

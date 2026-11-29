@@ -72,19 +72,25 @@ JETONS: dict[str, str] = {
     "voile-survol": "rgba(255, 255, 255, .06)",
 }
 
-#: Les trois polices. Archivo n'existait qu'a l'impression ; le site la fait
-#: passer a l'ecran, ce qui reduit l'ecart entre le document et la page.
+#: Les polices. Titres, texte et etiquettes en Bricolage Grotesque
+#: (licence libre OFL, servie par Google Fonts), choix du 29 novembre 2026
+#: d'apres la typographie de habika.net. Le LOGO garde Archivo : c'est la
+#: marque, elle ne change pas avec le site. Les DONNEES (chiffres de la
+#: console, symboles, adresse) restent en chasse fixe.
+_BRICOLAGE = ('"Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", '
+              'Roboto, sans-serif')
 POLICES: dict[str, str] = {
-    "display": '"Archivo", "Helvetica Neue", Arial, sans-serif',
-    "body": '"IBM Plex Sans", -apple-system, "Segoe UI", Roboto, sans-serif',
+    "display": _BRICOLAGE,
+    "body": _BRICOLAGE,
+    "logo": '"Archivo", "Helvetica Neue", Arial, sans-serif',
     "mono": '"IBM Plex Mono", ui-monospace, "SF Mono", Consolas, monospace',
 }
 
 LIEN_POLICES = (
     "https://fonts.googleapis.com/css2?"
-    "family=Archivo:wght@500;600;700"
+    "family=Archivo:wght@700"
+    "&family=Bricolage+Grotesque:wght@400;500;600;700;800"
     "&family=IBM+Plex+Mono:wght@400;500"
-    "&family=IBM+Plex+Sans:wght@400;500;600"
     "&display=swap"
 )
 
@@ -122,9 +128,11 @@ h1, h2, h3, h4 {
   letter-spacing: -0.02em;
   line-height: 1.15;
 }
-h1 { font-size: 46px; letter-spacing: -0.03em; }
-h2 { font-size: 30px; }
-h3 { font-size: 20px; letter-spacing: -0.01em; }
+h1 { font-size: 64px; font-weight: 800; letter-spacing: -0.02em;
+     line-height: 1; }
+h2 { font-size: 44px; font-weight: 700; letter-spacing: 0;
+     line-height: 1.1; }
+h3 { font-size: 20px; letter-spacing: 0; line-height: 1.3; }
 h4 { font-size: 17px; letter-spacing: 0; }
 p { margin: 0 0 1em; }
 p:last-child { margin-bottom: 0; }
@@ -159,7 +167,7 @@ code, .mono {
 }
 .marque {
   display: inline-flex; align-items: center; gap: 9px;
-  font-family: var(--f-display); font-weight: 700; font-size: 18px;
+  font-family: var(--f-logo); font-weight: 700; font-size: 18px;
   letter-spacing: -0.01em; text-decoration: none; white-space: nowrap;
 }
 .marque svg { display: block; flex: none; }
@@ -438,7 +446,8 @@ polyline.cot-trace.cot-marque { stroke-width: 3; }
 }
 .nav-liens { display: flex; gap: 24px; flex-wrap: wrap; margin-left: auto; }
 .nav-liens a {
-  font-size: 15px; text-decoration: none; color: var(--muted);
+  font-size: 17px; font-weight: 600; text-decoration: none;
+  color: var(--muted);
   padding: 4px 0; border-bottom: 1px solid transparent;
 }
 .nav-liens a:hover { color: var(--ink); }
@@ -460,7 +469,7 @@ polyline.cot-trace.cot-marque { stroke-width: 3; }
 .langues { display: flex; gap: 0; border: 1px solid var(--line);
            border-radius: 4px; overflow: hidden; }
 .langues a {
-  font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.08em;
+  font-family: var(--f-display); font-weight: 700; font-size: 11px; letter-spacing: .025em;
   text-transform: uppercase; text-decoration: none; color: var(--muted);
   padding: 5px 10px;
 }
@@ -468,7 +477,7 @@ polyline.cot-trace.cot-marque { stroke-width: 3; }
 
 /* ---------- Titrage ---------- */
 .surtitre {
-  font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.14em;
+  font-family: var(--f-display); font-weight: 700; font-size: 11px; letter-spacing: .025em;
   text-transform: uppercase; color: var(--muted); margin-bottom: 14px;
 }
 .chapeau {
@@ -481,7 +490,7 @@ polyline.cot-trace.cot-marque { stroke-width: 3; }
    Encre, pas cobalt. Voir le parti pris en tete de module : un bouton
    cobalt serait du cobalt qui ne mesure rien. */
 .bouton {
-  display: inline-block; font-size: 15px; font-weight: 500;
+  display: inline-block; font-size: 17px; font-weight: 600;
   text-decoration: none; padding: 10px 20px; border-radius: 6px;
   border: 1px solid var(--ink); background: var(--ink); color: var(--bg);
 }
@@ -515,7 +524,7 @@ polyline.cot-trace.cot-marque { stroke-width: 3; }
 /* La fleche est du TEXTE, pas une icone : elle dit ou mene le lien. */
 .lien-fleche::after { content: " \\2192"; }
 .carte-titre-mono {
-  font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.1em;
+  font-family: var(--f-display); font-weight: 700; font-size: 11px; letter-spacing: .025em;
   text-transform: uppercase; color: var(--muted); margin-bottom: 12px;
 }
 
@@ -590,8 +599,8 @@ polyline.cot-trace.cot-marque { stroke-width: 3; }
 /* ---------- Tableau ---------- */
 .tableau { width: 100%; border-collapse: collapse; font-size: 15px; }
 .tableau th {
-  font-family: var(--f-mono); font-size: 10.5px; letter-spacing: 0.1em;
-  text-transform: uppercase; color: var(--muted); font-weight: 500;
+  font-family: var(--f-display); font-weight: 700; font-size: 10.5px; letter-spacing: .025em;
+  text-transform: uppercase; color: var(--muted);
   text-align: left; padding: 0 14px 9px 0;
   border-bottom: 1px solid var(--line-strong);
 }
@@ -667,7 +676,7 @@ polyline.cot-trace.cot-marque { stroke-width: 3; }
 }
 .pied a { color: var(--muted); }
 .pied-bloc h4 {
-  font-family: var(--f-mono); font-size: 13px; letter-spacing: 0.1em;
+  font-family: var(--f-display); font-weight: 700; font-size: 13px; letter-spacing: .025em;
   text-transform: uppercase; color: var(--muted); margin-bottom: 16px;
 }
 .pied-bloc ul { list-style: none; padding: 0; margin: 0; }
@@ -683,8 +692,10 @@ polyline.cot-trace.cot-marque { stroke-width: 3; }
 }
 
 @media (max-width: 720px) {
-  h1 { font-size: 34px; }
-  h2 { font-size: 25px; }
+  body { font-size: 16px; }
+  h1 { font-size: 40px; }
+  h2 { font-size: 32px; }
+  h3 { font-size: 18px; }
   .section { padding: 52px 0; }
   .chapeau { font-size: 18px; }
   .regle-ligne { grid-template-columns: 112px 1fr; }
@@ -732,8 +743,8 @@ polyline.cot-trace.cot-marque { stroke-width: 3; }
    un titre de 78 pixels suffisent amplement. */
 .hero > * { position: relative; }
 .hero h1 {
-  color: var(--nuit-fort); font-size: clamp(38px, 6.2vw, 78px); line-height: 1.02;
-  letter-spacing: -0.03em; max-width: 17ch;
+  color: var(--nuit-fort); font-size: clamp(40px, 6.2vw, 64px); line-height: 1;
+  letter-spacing: -0.02em; max-width: 17ch;
 }
 .hero .chapeau { color: var(--nuit-muet); max-width: 54ch; }
 .hero .surtitre { color: var(--marque); }
@@ -752,7 +763,7 @@ polyline.cot-trace.cot-marque { stroke-width: 3; }
   letter-spacing: -0.02em;
 }
 .preuve-cle {
-  font-family: var(--f-mono); font-size: 10px; letter-spacing: .13em;
+  font-family: var(--f-display); font-weight: 700; font-size: 10px; letter-spacing: .025em;
   text-transform: uppercase; color: var(--nuit-faible); margin-top: 8px;
   line-height: 1.5;
 }
@@ -775,7 +786,7 @@ polyline.cot-trace.cot-marque { stroke-width: 3; }
 .vers-console {
   display: inline-flex; align-items: center; gap: 9px;
   margin-top: 30px; text-decoration: none;
-  font-family: var(--f-mono); font-size: 12px; letter-spacing: .12em;
+  font-family: var(--f-display); font-weight: 700; font-size: 12px; letter-spacing: .025em;
   text-transform: uppercase; color: var(--nuit-muet);
   transition: color .2s;
 }
@@ -909,14 +920,14 @@ polyline.cot-trace.cot-marque { stroke-width: 3; }
 }
 .el:focus-visible { outline: 2px solid var(--marque); outline-offset: 3px; }
 .el-note {
-  font-family: var(--f-mono); font-size: 10px; letter-spacing: .1em;
+  font-family: var(--f-display); font-weight: 700; font-size: 10px; letter-spacing: .025em;
   text-transform: uppercase; color: var(--nuit-faible);
   margin-bottom: 10px;
 }
 
 .console-actions { display: flex; gap: 10px; margin-bottom: 30px; }
 .console-actions button {
-  font-family: var(--f-mono); font-size: 11px; letter-spacing: .1em;
+  font-family: var(--f-display); font-weight: 700; font-size: 11px; letter-spacing: .025em;
   text-transform: uppercase; cursor: pointer; padding: 8px 14px;
   background: transparent; color: var(--nuit-muet);
   border: 1px solid var(--bord-nuit); border-radius: 7px;
@@ -946,7 +957,7 @@ polyline.cot-trace.cot-marque { stroke-width: 3; }
   font-variant-numeric: tabular-nums; line-height: 1;
 }
 .console-mesure-cle {
-  font-family: var(--f-mono); font-size: 9.5px; letter-spacing: .12em;
+  font-family: var(--f-display); font-weight: 700; font-size: 9.5px; letter-spacing: .025em;
   text-transform: uppercase; color: var(--nuit-faible);
   margin-top: 9px; line-height: 1.5;
 }
@@ -988,7 +999,7 @@ polyline.cot-trace.cot-marque { stroke-width: 3; }
   color: var(--nuit-faible); margin-top: 5px; word-break: break-all;
 }
 .phase-etat {
-  font-family: var(--f-mono); font-size: 9px; letter-spacing: .11em;
+  font-family: var(--f-display); font-weight: 700; font-size: 9px; letter-spacing: .025em;
   text-transform: uppercase; margin-top: 9px;
   color: var(--nuit-faible);
 }
@@ -1067,7 +1078,7 @@ polyline.cot-trace.cot-marque { stroke-width: 3; }
 
   /* Un titre de hero cale sur 19ch devient illisible sur 340 pixels
      utiles : on lui rend sa pleine largeur. */
-  h1 { font-size: clamp(30px, 8.5vw, 40px); }
+  h1 { font-size: 40px; }
   .section { padding: 48px 0; }
 }
 """

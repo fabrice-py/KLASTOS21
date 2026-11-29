@@ -6,9 +6,9 @@ AFFICHE. Le generateur ne manipule que des cles ; les deux langues vivent
 cote a cote dans la meme entree, ce qui rend une traduction manquante
 visible a la lecture et non a l'execution.
 
-Les chiffres cites dans le contenu ne sont pas inventes. Ils viennent du
-lot XRF reel analyse pendant la mise au point : degenerescence 5, une phase
-determinee sur douze, sept totaux elementaires fermes. Les seuils de
+Les chiffres cites dans le contenu ne sont pas inventes. Ceux du bulletin
+OREAS sont ecrits en reperes ({phases}, {deg}, {totaux}...) et remplaces a
+la construction par la reponse du moteur : voir site/oreas.py. Les seuils de
 bouclage cites (6 % et 20 %) sont ceux que `klastos/solver.py` applique.
 """
 
@@ -98,12 +98,14 @@ TEXTES: dict[str, dict[str, str]] = {
 
 
     # ================================================================
-    # Bandeau de preuve du hero. Les trois chiffres viennent du lot XRF
-    # reel analyse pendant la mise au point, et du depot lui-meme.
+    # Bandeau de preuve du hero. Les deux premiers chiffres sont lus dans
+    # le moteur sur le bulletin OREAS (site/oreas.py).
     # ================================================================
     "index.preuve.phases.cle": {
-        "fr": "phase déterminée sur douze, sur un lot réel",
-        "en": "phase determined out of twelve, on a real lot"},
+        "fr": "phases déterminées sur {n_phases}, sur un matériau certifié "
+              "OREAS",
+        "en": "phases determined out of {n_phases}, on an OREAS certified "
+              "material"},
     "index.preuve.degen.cle": {
         "fr": "directions de composition que les mesures ne séparent pas",
         "en": "composition directions the measurements do not separate"},
@@ -112,10 +114,11 @@ TEXTES: dict[str, dict[str, str]] = {
     # deja de le citer dans un premier courriel. Le delai de rendu, lui,
     # est un engagement que le visiteur peut tenir contre nous.
     "index.preuve.delai.cle": {
-        "fr": "heures ouvrées pour rendre le verdict d'un bulletin",
+        "fr": "heures ouvrées : notre objectif pour rendre le verdict d'un "
+              "bulletin",
         # « 48 working hours » se lirait six jours de huit heures.
-        "en": "hours, two working days, to return the verdict on a "
-              "bulletin"},
+        "en": "hours, two working days: our target to return the verdict "
+              "on a bulletin"},
 
     # ================================================================
     # Console d'identifiabilite. Le visiteur coche les elements doses et
@@ -256,8 +259,8 @@ TEXTES: dict[str, dict[str, str]] = {
         "fr": "Cobalt total",
         "en": "Total cobalt"},
     "index.figure.nmc": {
-        "fr": "Phase NMC 811",
-        "en": "NMC 811 phase"},
+        "fr": "NMC total",
+        "en": "Total NMC"},
     "index.figure.lfp": {
         "fr": "Phase LFP",
         "en": "LFP phase"},
@@ -343,44 +346,46 @@ TEXTES: dict[str, dict[str, str]] = {
 
     # --- ce qui reste opposable ---
     "index.ferme.surtitre": {
-        "fr": "Ce qui reste, même quand presque tout manque",
-        "en": "What remains, even when almost everything is missing"},
+        "fr": "Ce qui reste opposable",
+        "en": "What remains binding"},
     "index.ferme.titre": {
-        "fr": "Sur un lot réel, une phase sur douze était déterminée. Les "
-              "sept totaux élémentaires, eux, étaient fermes.",
-        "en": "On a real lot, one phase out of twelve was determined. The "
-              "seven elemental totals, however, were firm."},
+        "fr": "Sur le bulletin OREAS, {phases} phases sur {n_phases} sont "
+              "déterminées. Les {totaux} totaux élémentaires, eux, sont "
+              "fermes.",
+        "en": "On the OREAS bulletin, {phases} phases out of {n_phases} are "
+              "determined. The {totaux} elemental totals, however, are "
+              "firm."},
     "index.ferme.texte": {
         "fr": "C'est le genre de verdict qu'un outil complaisant ne donne "
-              "jamais. Le bulletin examiné présentait une dégénérescence de "
-              "5 : cinq directions de composition que les mesures ne "
-              "séparent pas. KLASTOS21 les a nommées, a indiqué quel dosage "
-              "manquant lèverait chacune, et a montré que le lithium seul "
-              "rendait trois phases supplémentaires identifiables. Les sept "
-              "totaux élémentaires restaient les seules grandeurs "
-              "opposables, et elles suffisaient à négocier.",
+              "jamais. Même sur un matériau de référence certifié, le "
+              "bulletin laisse {deg} directions de composition que les "
+              "mesures ne séparent pas. KLASTOS21 les nomme, et dit ce qui "
+              "les lèverait : un dosage d'oxygène précis pour une partie des "
+              "grandeurs, une DRX pour départager les NMC. Les {totaux} "
+              "totaux élémentaires restent opposables, et ils suffisent à "
+              "négocier.",
         "en": "This is the kind of verdict an obliging tool never gives. "
-              "The bulletin examined showed a degeneracy of 5: five "
-              "composition directions the measurements do not separate. "
-              "KLASTOS21 named them, said which missing assay would lift "
-              "each one, and showed that lithium alone made three further "
-              "phases identifiable. The seven elemental totals remained the "
-              "only binding quantities, and they were enough to trade on."},
+              "Even on a certified reference material, the bulletin leaves "
+              "{deg} composition directions the measurements do not "
+              "separate. KLASTOS21 names them, and says what would lift "
+              "them: a precise oxygen assay for some of the quantities, XRD "
+              "to separate the NMC grades. The {totaux} elemental totals "
+              "remain binding, and they are enough to trade on."},
     "index.ferme.f1": {
-        "fr": "<b>Dégénérescence 5</b> : cinq directions non séparées par "
-              "les mesures, chacune nommée",
-        "en": "<b>Degeneracy 5</b>: five directions not separated by the "
-              "measurements, each one named"},
+        "fr": "<b>Dégénérescence {deg}</b> : {deg} directions non séparées "
+              "par les mesures, chacune nommée",
+        "en": "<b>Degeneracy {deg}</b>: {deg} directions not separated by "
+              "the measurements, each one named"},
     "index.ferme.f2": {
         "fr": "<b>Chaque dosage ajouté achète exactement 1 rang</b>, donc "
               "l'outil vous dit lequel commander en premier",
         "en": "<b>Each added assay buys exactly 1 rank</b>, so the tool "
               "tells you which one to order first"},
     "index.ferme.f3": {
-        "fr": "<b>Sept totaux élémentaires fermes</b> : les seules "
-              "grandeurs opposables sur ce lot",
-        "en": "<b>Seven firm elemental totals</b>: the only binding "
-              "quantities on this lot"},
+        "fr": "<b>{totaux} totaux élémentaires fermes</b> : la base de la "
+              "valorisation",
+        "en": "<b>{totaux} firm elemental totals</b>: the basis of the "
+              "valuation"},
 
     # --- attestations ---
     "index.attest.surtitre": {
@@ -532,14 +537,18 @@ TEXTES: dict[str, dict[str, str]] = {
         "fr": "Le document, tel qu'il sort.",
         "en": "The document, exactly as it comes out."},
     "rapport.chapeau": {
-        "fr": "Ce lot est authentique, anonymisé. Il a été choisi parce "
-              "qu'il se passe mal : le bulletin ne dosait ni le fluor, ni "
-              "le lithium, ni le carbone. C'est le cas qui montre ce que "
-              "l'outil fait quand la donnée ne suffit pas.",
-        "en": "This lot is genuine, anonymised. It was chosen because it "
-              "goes badly: the bulletin assayed neither fluorine, nor "
-              "lithium, nor carbon. It is the case that shows what the tool "
-              "does when the data is not enough."},
+        "fr": "Ce bulletin est celui d'un matériau de référence certifié "
+              "OREAS, une black mass de batteries lithium-ion, versé tel "
+              "quel. Il dose dix éléments du modèle, mais pas l'oxygène, "
+              "comme tout bulletin de routine : c'est le cas qui montre ce "
+              "que l'outil détermine, et ce qu'il laisse ouvert, sur une "
+              "donnée de qualité certifiée.",
+        "en": "This bulletin is that of an OREAS certified reference "
+              "material, a lithium-ion battery black mass, used as "
+              "supplied. It assays ten of the model's elements, but not "
+              "oxygen, like any routine bulletin: it is the case that "
+              "shows what the tool determines, and what it leaves open, on "
+              "data of certified quality."},
 
     "rapport.verdict.titre": {
         "fr": "Le verdict, en cinq lignes",
@@ -576,41 +585,31 @@ TEXTES: dict[str, dict[str, str]] = {
         "fr": "Ce que l'outil a répondu à « que dois-je commander ? »",
         "en": "What the tool answered to \"what should I order?\""},
     "rapport.manque.texte": {
-        "fr": "Les cinq directions libres portaient des noms exploitables. "
-              "Deux désignaient un seul élément chacune : le carbone total "
-              "et le PVDF. Les trois autres mélangeaient NMC et NCA, ce qui "
-              "veut dire qu'aucune mesure du bulletin ne les distingue. "
-              "Chaque dosage ajouté levait exactement une direction, et le "
-              "lithium seul rendait trois phases supplémentaires "
-              "identifiables. L'ordre de commande en découlait sans "
-              "discussion : lithium d'abord.",
-        "en": "The five free directions had usable names. Two pointed at a "
-              "single element each: total carbon and PVDF. The other three "
-              "mixed NMC and NCA, which means no measurement in the "
-              "bulletin separates them. Each added assay lifted exactly one "
-              "direction, and lithium alone made three further phases "
-              "identifiable. The ordering priority followed without "
-              "argument: lithium first."},
+        "fr": "Deux directions restent libres. Un dosage d'oxygène "
+              "rendrait six grandeurs fermes, dont le carbone total, le "
+              "PVDF et le LFP, s'il est assez précis. Il n'apporterait rien "
+              "aux NMC 111, 622 et 811 : seule une DRX les départage.",
+        "en": "Two directions remain free. An oxygen assay would make six "
+              "quantities firm, including total carbon, PVDF and LFP, "
+              "provided it is precise enough. It would add nothing to NMC "
+              "111, 622 and 811: only XRD separates them."},
 
     "rapport.piege.titre": {
-        "fr": "Un piège qui a coûté deux analyses",
-        "en": "A trap that cost two analyses"},
+        "fr": "Six formes qui faisaient refuser ce fichier",
+        "en": "Six forms that got this file refused"},
     "rapport.piege.texte": {
-        "fr": "Sur ce même lot, deux tentatives ont échoué avant d'aboutir, "
-              "et les deux pour des raisons de forme. La première : le "
-              "fichier était séparé par des points-virgules et lu comme une "
-              "colonne unique. La seconde : des cellules laissées vides "
-              "pour les éléments non dosés ont été comprises comme des "
-              "zéros mesurés, ce qui a fait passer l'écart de bouclage de "
-              "10,35 % à 16,75 %. Les deux cas sont maintenant détectés et "
-              "expliqués par un message, pas par un échec muet.",
-        "en": "On that same lot, two attempts failed before one succeeded, "
-              "and both for reasons of form. First: the file was "
-              "semicolon-separated and read as a single column. Second: "
-              "cells left blank for unassayed elements were understood as "
-              "measured zeros, which pushed the closure gap from 10.35% to "
-              "16.75%. Both cases are now detected and explained by a "
-              "message, not by a silent failure."},
+        "fr": "Avant le 22 octobre 2026, ce fichier était refusé, pour six "
+              "raisons de forme : séparateur point-virgule, unités « wt.% » "
+              "et « ppm », nom complet de l'élément après son symbole, "
+              "valeur censurée « < 0.050 », incertitude « IND ». Les six "
+              "sont désormais lues, et les {ignores} éléments hors modèle sont "
+              "listés, jamais devinés.",
+        "en": "Before 22 October 2026, this file was refused, for six "
+              "reasons of form: semicolon separator, \"wt.%\" and \"ppm\" "
+              "units, full element name after its symbol, censored value "
+              "\"< 0.050\", uncertainty \"IND\". All six are now read, and "
+              "the {ignores} elements outside the model are listed, never "
+              "guessed."},
 
     # ================================================================
     # Prix et sources
@@ -920,7 +919,7 @@ TEXTES: dict[str, dict[str, str]] = {
 
     "ech.titre": {"fr": "BLACK MASS", "en": "BLACK MASS"},
     "ech.lot": {"fr": "Lot", "en": "Lot"},
-    "ech.lot.valeur": {"fr": "2026-RA-04871", "en": "2026-RA-04871"},
+    "ech.lot.valeur": {"fr": "OREAS", "en": "OREAS"},
     "ech.granulo": {"fr": "Granulométrie", "en": "Particle size"},
     "ech.granulo.valeur": {"fr": "< 1 mm", "en": "< 1 mm"},
     "ech.humidite": {"fr": "Humidité", "en": "Moisture"},
@@ -1159,10 +1158,10 @@ TEXTES: dict[str, dict[str, str]] = {
         "fr": "C'est bien arrivé.",
         "en": "It got through."},
     "merci.chapeau": {
-        "fr": "Nous revenons vers vous sous 48 h ouvrées avec le rapport, "
-              "et le cas échéant avec la liste des dosages qui lèveraient "
+        "fr": "Nous visons un retour sous 48 h ouvrées avec le rapport, et "
+              "le cas échéant avec la liste des dosages qui lèveraient "
               "l'indétermination.",
-        "en": "We will come back within two working days with the report "
+        "en": "We aim to come back within two working days with the report "
               "and, where relevant, the list of assays that would lift the "
               "indeterminacy."},
     "merci.oubli.titre": {
@@ -1174,6 +1173,350 @@ TEXTES: dict[str, dict[str, str]] = {
         "en": "Send it to this address, simply by replying. Without it we "
               "can conclude nothing."},
     "merci.retour": {"fr": "Revenir à l'accueil", "en": "Back to home"},
+
+    # ================================================================
+    # Pages legales. Hors navigation, liees depuis le pied de TOUTES les
+    # pages. Tout « TODO » est une donnee manquante, jamais devinee :
+    # la page ne doit pas etre publiee tant qu'il en reste un.
+    # Sources : entreprendre.service-public.gouv.fr/vosdroits/F37351
+    # (verifie le 13 octobre 2026) ; developers.google.com/terms ;
+    # support.google.com/drive/answer/14933051.
+    # ================================================================
+    "pied.legal": {"fr": "Informations légales", "en": "Legal"},
+
+    # Page Validation (point 2.2) : ce que le test OREAS etablit, et ce
+    # qu'il n'etablit pas. Les reperes {..} sont remplaces par les chiffres
+    # lus dans le depot et le moteur (site/oreas.py).
+    "nav.validation": {"fr": "Vérification OREAS", "en": "OREAS check"},
+    "validation.titre_onglet": {
+        "fr": "Vérification OREAS | KLASTOS21",
+        "en": "OREAS check | KLASTOS21"},
+    "validation.description": {
+        "fr": "Ce que le passage de KLASTOS21 sur un matériau de référence "
+              "certifié OREAS établit, et ce qu'il n'établit pas.",
+        "en": "What running KLASTOS21 on an OREAS certified reference "
+              "material establishes, and what it does not."},
+    "validation.surtitre": {
+        "fr": "Vérification sur OREAS", "en": "OREAS check"},
+    "validation.h1": {
+        "fr": "Ce que nous avons vérifié, et ce que nous n'avons pas pu "
+              "vérifier.",
+        "en": "What we checked, and what we could not check."},
+    "validation.chapeau": {
+        "fr": "L'outil a été passé sur le bulletin brut d'un matériau de "
+              "référence certifié OREAS. Voici ce que ce test établit, et "
+              "ce qu'il n'établit pas.",
+        "en": "The tool was run on the raw bulletin of an OREAS certified "
+              "reference material. Here is what this test establishes, and "
+              "what it does not."},
+    "validation.lien": {
+        "fr": "Voir la vérification OREAS", "en": "See the OREAS check"},
+    "validation.renvoi.titre": {
+        "fr": "Ce que nous avons vérifié sur OREAS",
+        "en": "What we checked on OREAS"},
+    "validation.renvoi.texte": {
+        "fr": "Le bulletin brut d'un matériau de référence certifié OREAS, "
+              "lu et reconstitué par le moteur : les valeurs certifiées "
+              "face à la reconstitution, le bouclage, et ce que ce test ne "
+              "prouve pas.",
+        "en": "The raw bulletin of an OREAS certified reference material, "
+              "read and reconstructed by the engine: the certified values "
+              "against the reconstruction, the mass closure, and what this "
+              "test does not prove."},
+    "validation.materiau.titre": {"fr": "Le matériau", "en": "The material"},
+    "validation.materiau.f1": {
+        "fr": "Matériau de référence certifié OREAS : une black mass de "
+              "batteries lithium-ion. L'extrait de données du certificat est "
+              "versé tel quel dans le dépôt de KLASTOS21 depuis le 23 "
+              "octobre 2026.",
+        "en": "OREAS certified reference material: a lithium-ion battery "
+              "black mass. The certificate's data extract has been held as "
+              "supplied in the KLASTOS21 repository since 23 October "
+              "2026."},
+    "validation.materiau.f2": {
+        "fr": "Empreinte SHA-256 du fichier remis : <code>{sha256}</code>.",
+        "en": "SHA-256 fingerprint of the file supplied: "
+              "<code>{sha256}</code>."},
+    "validation.materiau.f3": {
+        "fr": "Ce que l'extrait ne donne pas, et que nous ne devinons pas : "
+              "la référence produit OREAS, le numéro et la date du "
+              "certificat, le lot, la méthode de préparation.",
+        "en": "What the extract does not give, and what we do not guess: "
+              "the OREAS product reference, the certificate number and "
+              "date, the batch, the preparation method."},
+    "validation.lecture.titre": {
+        "fr": "La lecture du bulletin brut", "en": "Reading the raw bulletin"},
+    "validation.lecture.f1": {
+        "fr": "{retenus} éléments correspondent au modèle et sont retenus. "
+              "Les {ignores} autres sont listés dans le rapport, jamais "
+              "devinés.",
+        "en": "{retenus} elements match the model and are kept. The other "
+              "{ignores} are listed in the report, never guessed."},
+    "validation.table.titre": {
+        "fr": "Valeurs certifiées et reconstitution",
+        "en": "Certified values and reconstruction"},
+    "validation.table.texte": {
+        "fr": "Provenance véhicule électrique, attestée, comme sur le reste "
+              "du site. Teneurs en % massique, écart en points. Le plus "
+              "grand écart est de {ecart_max} point, sur {el_max}.",
+        "en": "Electric vehicle provenance, attested, as on the rest of the "
+              "site. Grades in mass %, gap in points. The largest gap is "
+              "{ecart_max} point, on {el_max}."},
+    "validation.col.el": {"fr": "Élément", "en": "Element"},
+    "validation.col.cert": {
+        "fr": "Valeur certifiée (%)", "en": "Certified value (%)"},
+    "validation.col.rec": {
+        "fr": "Reconstitution du moteur (%)",
+        "en": "Engine reconstruction (%)"},
+    "validation.col.ecart": {"fr": "Écart (point)", "en": "Gap (point)"},
+    "validation.bouclage.titre": {
+        "fr": "Le bouclage de masse", "en": "Mass closure"},
+    "validation.bouclage.texte": {
+        "fr": "Les phases reconstituées expliquent {bouclage} % de la masse "
+              "du bulletin. Statut attribué par le moteur : {statut}.",
+        "en": "The reconstructed phases explain {bouclage}% of the "
+              "bulletin's mass. Status assigned by the engine: {statut}."},
+    "validation.statut.ok": {"fr": "accepté", "en": "accepted"},
+    "validation.statut.alerte": {
+        "fr": "alerte, une part de la masse n'est pas expliquée par les "
+              "phases du modèle",
+        "en": "alert, part of the mass is not explained by the model's "
+              "phases"},
+    "validation.statut.rejet": {"fr": "rejeté", "en": "rejected"},
+    "validation.limites.titre": {
+        "fr": "Ce que ce test ne prouve pas",
+        "en": "What this test does not prove"},
+    "validation.limites.f1": {
+        "fr": "<b>Les valeurs certifiées sont les données d'entrée de "
+              "l'outil.</b> L'écart mesure la cohérence de la "
+              "reconstitution, pas la justesse du résultat.",
+        "en": "<b>The certified values are the tool's input data.</b> The "
+              "gap measures how consistent the reconstruction is, not "
+              "whether the result is right."},
+    "validation.limites.f2": {
+        "fr": "<b>La répartition en phases</b>, ce que l'outil produit, n'a "
+              "pas de valeur certifiée à laquelle se comparer sur ce "
+              "matériau.",
+        "en": "<b>The phase breakdown</b>, which is what the tool produces, "
+              "has no certified value to compare against on this "
+              "material."},
+    "validation.limites.f3": {
+        "fr": "<b>Sans le certificat lui-même</b>, ce bulletin ne constitue "
+              "pas une référence métrologique opposable.",
+        "en": "<b>Without the certificate itself</b>, this bulletin is not "
+              "a binding metrological reference."},
+    "validation.date": {
+        "fr": "Chiffres recalculés par le moteur à chaque publication du "
+              "site. Dernier calcul : {date}.",
+        "en": "Figures recomputed by the engine at every publication of the "
+              "site. Last computed: {date}."},
+
+    # Noms des phases dans la console (point 2.1). Le moteur les ecrit en
+    # francais sans accents (klastos/phases.py) ; le site les traduit ici.
+    # Une phase absente de cette liste garde le nom du moteur, qui est
+    # alors une formule ou un sigle identique dans les deux langues.
+    "phase.C_total.nom": {"fr": "Carbone total", "en": "Total carbon"},
+    "phase.C_total.formule": {
+        "fr": "C (graphite + noir de carbone)",
+        "en": "C (graphite + carbon black)"},
+    "phase.Cu_metal.nom": {"fr": "Cuivre métallique", "en": "Metallic copper"},
+    "phase.Cu_metal.formule": {
+        "fr": "Cu (collecteur anode)", "en": "Cu (anode current collector)"},
+    "phase.Al_metal.nom": {
+        "fr": "Aluminium métallique", "en": "Metallic aluminium"},
+    "phase.Al_metal.formule": {
+        "fr": "Al (collecteur cathode)",
+        "en": "Al (cathode current collector)"},
+    "phase.PVDF.nom": {"fr": "PVDF (liant)", "en": "PVDF (binder)"},
+    "phase.LiPF6.nom": {
+        "fr": "Sel d'électrolyte résiduel", "en": "Residual electrolyte salt"},
+    "phase.Fe_metal.nom": {"fr": "Fer métallique", "en": "Metallic iron"},
+    "phase.Fe_metal.formule": {
+        "fr": "Fe (usure, boîtiers)", "en": "Fe (wear, casings)"},
+
+    # Bloc de prix de la page Prix (point 2.4). Montant decide le 29
+    # novembre 2026 : 250 EUR HT. Aucun montant n'est change sans accord.
+    "prix.tarif.titre": {
+        "fr": "Le prix de la prestation",
+        "en": "What the service costs"},
+    "prix.tarif.col_prestation": {"fr": "Prestation", "en": "Service"},
+    "prix.tarif.col_prix": {"fr": "Prix", "en": "Price"},
+    "prix.tarif.premier": {
+        "fr": "Premier bulletin, rapport complet",
+        "en": "First bulletin, full report"},
+    "prix.tarif.premier.montant": {"fr": "Gratuit", "en": "Free"},
+    "prix.tarif.unite": {
+        "fr": "Analyse d'un bulletin, à l'unité",
+        "en": "Analysis of one bulletin, per unit"},
+    "prix.tarif.unite.montant": {"fr": "250 € HT", "en": "€250 excl. VAT"},
+
+    "mentions-legales.titre_onglet": {
+        "fr": "Mentions légales | KLASTOS21",
+        "en": "Legal notice | KLASTOS21"},
+    "mentions-legales.description": {
+        "fr": "Éditeur, hébergeur et directeur de la publication du site "
+              "klastos21.fr.",
+        "en": "Publisher, host and publication director of the "
+              "klastos21.fr website."},
+    "mentions-legales.surtitre": {
+        "fr": "Mentions légales", "en": "Legal notice"},
+    "mentions-legales.h1": {
+        "fr": "Qui publie ce site.", "en": "Who publishes this site."},
+    "mentions-legales.chapeau": {
+        "fr": "Informations exigées par l'article 6-III de la loi pour la "
+              "confiance dans l'économie numérique (LCEN).",
+        "en": "Information required by article 6-III of the French law "
+              "on confidence in the digital economy (LCEN)."},
+    "ml.editeur.titre": {"fr": "Éditeur", "en": "Publisher"},
+    "ml.editeur.nom": {
+        "fr": "TSAMO Fabrice, entrepreneur individuel (EI).",
+        "en": "TSAMO Fabrice, entrepreneur individuel (EI, French sole "
+              "trader)."},
+    "ml.editeur.adresse": {
+        "fr": "Adresse de domiciliation : 11 boulevard Henri Poincaré, "
+              "95200 Sarcelles, France.",
+        "en": "Registered address: 11 boulevard Henri Poincaré, 95200 "
+              "Sarcelles, France."},
+    "ml.editeur.contact": {
+        "fr": "Courriel : {courriel}. Téléphone : 06 05 74 03 74.",
+        "en": "Email: {courriel}. Telephone: +33 6 05 74 03 74."},
+    "ml.editeur.immat": {
+        "fr": "SIREN : 132 834 151. SIRET : 132 834 151 00012. "
+              "Immatriculation : registre national des entreprises "
+              "(RNE).",
+        "en": "SIREN: 132 834 151. SIRET: 132 834 151 00012. "
+              "Registration: French national business register "
+              "(RNE)."},
+    "ml.editeur.tva": {
+        "fr": "TVA non applicable, article 293 B du CGI.",
+        "en": "VAT not applicable, article 293 B of the French tax code "
+              "(CGI)."},
+    "ml.directeur.titre": {
+        "fr": "Directeur de la publication",
+        "en": "Publication director"},
+    "ml.directeur.nom": {
+        "fr": "TSAMO Fabrice.",
+        "en": "TSAMO Fabrice."},
+    "ml.hebergeur.titre": {"fr": "Hébergeur", "en": "Host"},
+    "ml.hebergeur.nom": {
+        "fr": "Firebase Hosting, service de Google LLC, 1600 Amphitheatre "
+              "Parkway, Mountain View, California 94043, États-Unis.",
+        "en": "Firebase Hosting, a service of Google LLC, 1600 "
+              "Amphitheatre Parkway, Mountain View, California 94043, "
+              "United States."},
+
+    "confidentialite.titre_onglet": {
+        "fr": "Confidentialité | KLASTOS21",
+        "en": "Privacy | KLASTOS21"},
+    "confidentialite.description": {
+        "fr": "Ce que KLASTOS21 fait des bulletins et des données reçus "
+              "par le formulaire, et combien de temps il les garde.",
+        "en": "What KLASTOS21 does with the bulletins and data received "
+              "through the form, and how long it keeps them."},
+    "confidentialite.surtitre": {
+        "fr": "Confidentialité", "en": "Privacy"},
+    "confidentialite.h1": {
+        "fr": "Vos bulletins ne nous appartiennent pas.",
+        "en": "Your bulletins are not ours."},
+    "confidentialite.chapeau": {
+        "fr": "Ce que nous recevons, pourquoi, où c'est stocké, combien de "
+              "temps, et comment exercer vos droits.",
+        "en": "What we receive, why, where it is stored, for how long, and "
+              "how to exercise your rights."},
+    "conf.responsable.titre": {
+        "fr": "Responsable du traitement", "en": "Data controller"},
+    "conf.responsable.texte": {
+        "fr": "L'éditeur du site, identifié aux mentions légales. "
+              "Contact : {courriel}.",
+        "en": "The site publisher, identified in the legal notice. "
+              "Contact: {courriel}."},
+    "conf.donnees.titre": {
+        "fr": "Données reçues", "en": "Data received"},
+    "conf.donnees.texte": {
+        "fr": "Par le formulaire : nom, organisation, profil, courriel, "
+              "message et, le cas échéant, le bulletin d'analyse joint. Le "
+              "bulletin contient des données professionnelles qui "
+              "appartiennent à votre organisation.",
+        "en": "Through the form: name, organisation, profile, email, "
+              "message and, where provided, the attached assay bulletin. "
+              "The bulletin holds business data that belongs to your "
+              "organisation."},
+    "conf.finalite.titre": {
+        "fr": "Finalité et base légale", "en": "Purpose and legal basis"},
+    "conf.finalite.texte": {
+        "fr": "Répondre à votre demande et produire le rapport d'analyse "
+              "du bulletin transmis. Aucun autre usage.",
+        "en": "Answering your request and producing the analysis report "
+              "for the bulletin sent. No other use."},
+    "conf.finalite.base": {
+        "fr": "Base légale : l'exécution de mesures précontractuelles "
+              "prises à votre demande (article 6, paragraphe 1, point b, du "
+              "RGPD).",
+        "en": "Legal basis: steps taken at your request prior to entering "
+              "into a contract (article 6(1)(b) GDPR)."},
+    "conf.stockage.titre": {
+        "fr": "Où les données sont stockées",
+        "en": "Where the data is stored"},
+    "conf.stockage.texte": {
+        "fr": "Dans le compte Google Workspace de l'éditeur : le bulletin "
+              "dans Google Drive, les champs du formulaire dans une feuille "
+              "Google Sheets, et une notification par courriel qui porte "
+              "le lien du bulletin, pas le fichier.",
+        "en": "In the publisher's Google Workspace account: the bulletin in "
+              "Google Drive, the form fields in a Google Sheets "
+              "spreadsheet, and an email notification carrying the link to "
+              "the bulletin, not the file."},
+    "conf.transfert.texte": {
+        "fr": "Transfert hors de l'Union européenne : possible. Ces "
+              "services sont fournis par Google. Les conditions de "
+              "l'hébergement du site désignent Google LLC, établie aux "
+              "États-Unis, et prévoient que Google peut traiter et stocker "
+              "les données partout où lui ou ses agents disposent "
+              "d'installations.",
+        "en": "Transfer outside the European Union: possible. These "
+              "services are provided by Google. The site hosting terms "
+              "name Google LLC, established in the United States, and "
+              "provide that Google may process and store the data anywhere "
+              "Google or its agents maintain facilities."},
+    "conf.duree.titre": {
+        "fr": "Durée de conservation", "en": "Retention period"},
+    "conf.duree.bulletin": {
+        "fr": "Le bulletin est mis à la corbeille de Google Drive 30 jours "
+              "après sa réception. Google Drive l'efface définitivement 30 "
+              "jours plus tard.",
+        "en": "The bulletin is moved to the Google Drive trash 30 days "
+              "after it is received. Google Drive deletes it permanently 30 "
+              "days later."},
+    "conf.duree.formulaire": {
+        "fr": "Les champs du formulaire sont effacés 60 jours après leur "
+              "réception. Le courriel de notification est mis à la "
+              "corbeille 30 jours après sa réception, et Gmail l'efface "
+              "définitivement 30 jours plus tard.",
+        "en": "The form fields are deleted 60 days after they are "
+              "received. The notification email is moved to the trash 30 "
+              "days after it is received, and Gmail deletes it permanently "
+              "30 days later."},
+    "conf.polices.texte": {
+        "fr": "Les polices de caractères sont chargées depuis Google "
+              "Fonts, un service de Google LLC : à chaque affichage d'une "
+              "page, votre navigateur transmet votre adresse IP à Google.",
+        "en": "Fonts are loaded from Google Fonts, a Google LLC service: "
+              "each time a page is displayed, your browser sends your IP "
+              "address to Google."},
+    "conf.droits.titre": {"fr": "Vos droits", "en": "Your rights"},
+    "conf.droits.texte": {
+        "fr": "Vous pouvez demander l'accès à vos données, leur "
+              "rectification, leur effacement, la limitation de leur "
+              "traitement, vous y opposer ou en obtenir la portabilité, en "
+              "écrivant à {courriel}.",
+        "en": "You may request access to your data, its rectification or "
+              "erasure, the restriction of its processing, object to it or "
+              "obtain its portability, by writing to {courriel}."},
+    "conf.droits.cnil": {
+        "fr": "Vous pouvez aussi adresser une réclamation à la CNIL "
+              "(cnil.fr).",
+        "en": "You may also lodge a complaint with the CNIL, the French "
+              "data protection authority (cnil.fr)."},
 
     "contact.modele.titre": {
         "fr": "Un modèle de bulletin",
@@ -1254,9 +1597,10 @@ TEXTES: dict[str, dict[str, str]] = {
         "fr": "Première analyse offerte",
         "en": "First analysis free"},
     "index.offre.titre": {
-        "fr": "Envoyez un bulletin. Le verdict revient sous 48 h ouvrées.",
-        "en": "Send a bulletin. The verdict comes back within two working "
-              "days."},
+        "fr": "Envoyez un bulletin. Nous visons un verdict sous 48 h "
+              "ouvrées.",
+        "en": "Send a bulletin. We aim to return the verdict within two "
+              "working days."},
     "index.offre.texte": {
         "fr": "Un bulletin anonymisé suffit. Vous recevez le rapport "
               "complet, y compris s'il conclut que vos données ne suffisent "
@@ -1268,8 +1612,8 @@ TEXTES: dict[str, dict[str, str]] = {
         "fr": "<b>Gratuit</b> pour le premier bulletin, sans engagement",
         "en": "<b>Free</b> for the first bulletin, no commitment"},
     "index.offre.f2": {
-        "fr": "<b>48 h ouvrées</b> pour rendre le rapport",
-        "en": "<b>Two working days</b> to return the report"},
+        "fr": "<b>Objectif : 48 h ouvrées</b> pour rendre le rapport",
+        "en": "<b>Target: two working days</b> to return the report"},
     "index.offre.f3": {
         "fr": "<b>Confidentiel</b> : accord de confidentialité sur demande, "
               "données supprimées 30 jours après le rendu",
@@ -1324,10 +1668,10 @@ TEXTES: dict[str, dict[str, str]] = {
         "fr": "<b>La première analyse est gratuite</b>, sans engagement.",
         "en": "<b>The first analysis is free</b>, with no commitment."},
     "contact.confiance.f2": {
-        "fr": "<b>Le rapport revient sous 48 h ouvrées</b> après réception "
-              "d'un bulletin complet.",
-        "en": "<b>The report comes back within two working days</b> of "
-              "receiving a complete bulletin."},
+        "fr": "<b>Nous visons un rapport sous 48 h ouvrées</b> après "
+              "réception d'un bulletin complet.",
+        "en": "<b>We aim to return the report within two working days</b> "
+              "of receiving a complete bulletin."},
     "contact.confiance.f3": {
         "fr": "<b>Un accord de confidentialité</b> est signé sur simple "
               "demande, avant tout envoi.",
