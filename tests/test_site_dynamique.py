@@ -110,9 +110,14 @@ def test_la_determination_arrive_tard_et_d_un_coup():
         masque = "".join("1" if x in courant else "0" for x in els)
         fermes.append(bin(d["table"][masque]["f"]).count("1"))
 
-    # Rien ne se determine pendant les six premiers dosages. C'est ce que
-    # dit la lecon sous la console, et c'est verifie ici sur le moteur.
-    assert fermes[:6] == [0] * 6, fermes
+    # La lecon dit « six dosages determinent de 0 a 5 phases », selon les
+    # elements choisis : verifie sur TOUTES les combinaisons de six, et non
+    # sur le seul ordre Li, Ni, Mn, Co, Al, Fe.
+    six = [bin(e["f"]).count("1") for m, e in d["table"].items()
+           if m.count("1") == 6]
+    assert (min(six), max(six)) == (0, 5)
+    assert "de 0 à 5 phases" in contenu.t("console.lecon.texte", "fr")
+    assert "from 0 to 5 phases" in contenu.t("console.lecon.texte", "en")
     # Puis cela arrive PAR SAUTS, et non proportionnellement.
     sauts = [b - a for a, b in zip(fermes, fermes[1:])]
     assert max(sauts) >= 3, (

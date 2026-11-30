@@ -47,7 +47,7 @@ from contenu import PAGES, t                            # noqa: E402
 #: grandeurs de la page d'accueil se lisent sur la meme echelle - c'est
 #: toute la demonstration, donc l'echelle est une constante et non un
 #: cadrage automatique par ligne.
-AXE_MAX = 60.0     # le NMC total d'OREAS depasse 50 %
+AXE_MAX = 60.0     # le NMC 811 d'OREAS depasse 50 %
 
 #: Source des declinaisons matricielles de la marque. Elle vit HORS du
 #: dossier de sortie : `site/public` est un produit de construction, pas
@@ -417,6 +417,12 @@ def preuves(langue: str) -> str:
     return f'<div class="preuves">{"".join(cartes)}</div>'
 
 
+def renvoi(nom: str, cible: str, langue: str) -> str:
+    """La trace qu'un bloc deplace laisse a sa place : une phrase, un lien."""
+    return (f'<a class="lien-fleche" href="{cible}">'
+            f'{escape(t(f"renvoi.{nom}", langue))}</a>')
+
+
 def _phase(cle: str, champ: str, du_moteur: str, langue: str) -> str:
     """Nom ou formule d'une phase : le catalogue s'il la traduit, sinon le
     libelle du moteur (sigle ou formule, identique dans les deux langues)."""
@@ -517,15 +523,11 @@ def console(langue: str) -> str:
            data-large="{escape(t("console.verdict.large", langue))}"></p>
       </div>
     </div>
-  </div>
-</section>
-
-<section class="bande section">
-  <div class="enveloppe mesure">
-    <h2 data-reveler="0" style="max-width:20ch">\
-{escape(t("console.lecon.titre", langue))}</h2>
-    <p class="chapeau" data-reveler="1">\
-{escape(t("console.lecon.texte", langue))}</p>
+    <div class="mesure" data-reveler="1" style="margin-top:46px">
+      <h3>{escape(t("console.lecon.titre", langue))}</h3>
+      <p class="chapeau">{escape(t("console.lecon.texte", langue))}</p>
+      <p class="renvois">{renvoi("refus", "methode.html#refus", langue)}</p>
+    </div>
   </div>
 </section>"""
 
@@ -545,27 +547,6 @@ def page_index(langue: str) -> str:
         ligne_regle(cle, langue, bas, haut, statut,
                     illustrations.pourcent(bas, haut, langue))
         for cle, bas, haut, statut in illustrations.APE_GRANDEURS)
-
-    tri = "".join([
-        f"""<div class="carte statut statut-determine">
-      <span class="pastille pastille-determine">\
-{escape(t("index.tri.determine.nom", langue))}</span>
-      <p style="margin-top:14px">\
-{escape(t("index.tri.determine.texte", langue))}</p>
-    </div>""",
-        f"""<div class="carte statut statut-mal">
-      <span class="pastille pastille-mal">\
-{escape(t("index.tri.mal.nom", langue))}</span>
-      <p style="margin-top:14px">\
-{escape(t("index.tri.mal.texte", langue))}</p>
-    </div>""",
-        f"""<div class="carte statut statut-domaine">
-      <span class="pastille pastille-domaine">\
-{escape(t("index.tri.domaine.nom", langue))}</span>
-      <p style="margin-top:14px">\
-{escape(t("index.tri.domaine.texte", langue))}</p>
-    </div>""",
-    ])
 
     return chiffres_oreas(f"""<section class="hero">
   <div class="enveloppe">
@@ -589,52 +570,8 @@ def page_index(langue: str) -> str:
 {escape(t("index.figure.chapeau", langue))}</p>
     <div class="regle">{regle}</div>
     <p class="regle-legende">{escape(t("index.figure.legende", langue))}</p>
-  </div>
-</section>
-
-<section class="bande section">
-  <div class="enveloppe">
-    <p class="surtitre">{escape(t("index.tri.surtitre", langue))}</p>
-    <h2 class="mesure">{escape(t("index.tri.titre", langue))}</h2>
-    <div class="grille grille-3" style="margin-top:34px">{tri}</div>
-  </div>
-</section>
-
-<section class="bande section">
-  <div class="enveloppe">
-    <p class="surtitre">{escape(t("index.refus.surtitre", langue))}</p>
-    <h2 class="mesure">{escape(t("index.refus.titre", langue))}</h2>
-    <div class="grille grille-2" style="margin-top:30px;gap:40px">
-      <p class="mesure">{escape(t("index.refus.texte", langue))}</p>
-      <blockquote class="citation">
-        {escape(t("index.refus.citation", langue))}
-        <footer>{escape(t("index.refus.source", langue))}</footer>
-      </blockquote>
-    </div>
-  </div>
-</section>
-
-<section class="bande bande-lavee section">
-  <div class="enveloppe">
-    <p class="surtitre">{escape(t("index.ferme.surtitre", langue))}</p>
-    <h2 class="mesure">{escape(t("index.ferme.titre", langue))}</h2>
-    <p class="chapeau" style="margin-bottom:30px">\
-{escape(t("index.ferme.texte", langue))}</p>
-    {faits(["index.ferme.f1", "index.ferme.f2", "index.ferme.f3"], langue)}
-    <div class="boutons">
-      <a class="bouton" href="rapport.html">\
-{escape(t("index.bouton_rapport", langue))}</a>
-      <a class="bouton bouton-creux" href="validation.html">\
-{escape(t("validation.lien", langue))}</a>
-    </div>
-  </div>
-</section>
-
-<section class="bande section">
-  <div class="enveloppe mesure">
-    <p class="surtitre">{escape(t("index.attest.surtitre", langue))}</p>
-    <h2>{escape(t("index.attest.titre", langue))}</h2>
-    <p class="chapeau">{escape(t("index.attest.texte", langue))}</p>
+    <p class="renvois">{renvoi("etats", "methode.html#etats", langue)}
+    {renvoi("oreas", "validation.html#oreas", langue)}</p>
   </div>
 </section>
 
@@ -709,6 +646,8 @@ def bloc_offre(langue: str) -> str:
         <p class="chapeau" style="margin-bottom:26px">\
 {escape(t("index.offre.texte", langue))}</p>
         {faits(["index.offre.f1", "index.offre.f2", "index.offre.f3"], langue)}
+        <p class="renvois">\
+{renvoi("attestations", "methode.html#attestations", langue)}</p>
         <div class="boutons">
           <a class="bouton" href="contact.html#formulaire">\
 {escape(t("index.offre.bouton", langue))}</a>
@@ -726,20 +665,65 @@ def bloc_offre(langue: str) -> str:
 
 
 def page_methode(langue: str) -> str:
-    etapes = "".join([
-        carte("methode.un.titre", "methode.un.texte", langue),
-        carte("methode.deux.titre", "methode.deux.texte", langue),
-        carte("methode.trois.titre", "methode.trois.texte", langue),
+    def etape(n: str) -> str:
+        return f"""<section class="bande section">
+  <div class="enveloppe">
+    {carte(f"methode.{n}.titre", f"methode.{n}.texte", langue)}
+  </div>
+</section>"""
+
+    tri = "".join([
+        f"""<div class="carte statut statut-determine">
+      <span class="pastille pastille-determine">\
+{escape(t("index.tri.determine.nom", langue))}</span>
+      <p style="margin-top:14px">\
+{escape(t("index.tri.determine.texte", langue))}</p>
+    </div>""",
+        f"""<div class="carte statut statut-mal">
+      <span class="pastille pastille-mal">\
+{escape(t("index.tri.mal.nom", langue))}</span>
+      <p style="margin-top:14px">\
+{escape(t("index.tri.mal.texte", langue))}</p>
+    </div>""",
+        f"""<div class="carte statut statut-domaine">
+      <span class="pastille pastille-domaine">\
+{escape(t("index.tri.domaine.nom", langue))}</span>
+      <p style="margin-top:14px">\
+{escape(t("index.tri.domaine.texte", langue))}</p>
+    </div>""",
     ])
+
     return f"""{entete("methode", langue)}
 
 {bloc_procede(langue)}
 
-<section class="bande section">
+{etape("un")}
+
+<section class="bande section" id="refus">
   <div class="enveloppe">
-    <div class="grille grille-3">{etapes}</div>
+    <p class="surtitre">{escape(t("index.refus.surtitre", langue))}</p>
+    <h2 class="mesure">{escape(t("index.refus.titre", langue))}</h2>
+    <div class="grille grille-2" style="margin-top:30px;gap:40px">
+      <p class="mesure">{escape(t("index.refus.texte", langue))}</p>
+      <blockquote class="citation">
+        {escape(t("index.refus.citation", langue))}
+        <footer>{escape(t("index.refus.source", langue))}</footer>
+      </blockquote>
+    </div>
   </div>
 </section>
+
+{etape("deux")}
+
+<section class="bande section" id="etats">
+  <div class="enveloppe">
+    <p class="surtitre">{escape(t("index.tri.surtitre", langue))}</p>
+    <h2 class="mesure">{escape(t("index.tri.titre", langue))}</h2>
+    <div class="grille grille-3" style="margin-top:34px">{tri}</div>
+  </div>
+</section>
+
+{etape("trois")}
 
 <section class="bande section">
   <div class="enveloppe mesure">
@@ -748,6 +732,14 @@ def page_methode(langue: str) -> str:
     {faits(["methode.quatre.f1", "methode.quatre.f2",
             "methode.quatre.f3", "methode.quatre.f4"], langue)}
     </div>
+  </div>
+</section>
+
+<section class="bande section" id="attestations">
+  <div class="enveloppe mesure">
+    <p class="surtitre">{escape(t("index.attest.surtitre", langue))}</p>
+    <h2>{escape(t("index.attest.titre", langue))}</h2>
+    <p class="chapeau">{escape(t("index.attest.texte", langue))}</p>
   </div>
 </section>
 
@@ -1432,6 +1424,20 @@ def page_validation(langue: str) -> str:
   </div>
 </section>
 
+<section class="bande bande-lavee section" id="oreas">
+  <div class="enveloppe">
+    <p class="surtitre">{escape(t("index.ferme.surtitre", langue))}</p>
+    <h2 class="mesure">{escape(t("index.ferme.titre", langue))}</h2>
+    <p class="chapeau" style="margin-bottom:30px">\
+{escape(t("index.ferme.texte", langue))}</p>
+    {faits(["index.ferme.f1", "index.ferme.f2", "index.ferme.f3"], langue)}
+    <div class="boutons">
+      <a class="bouton" href="rapport.html">\
+{escape(t("index.bouton_rapport", langue))}</a>
+    </div>
+  </div>
+</section>
+
 <section class="bande section">
   <div class="enveloppe mesure">
     <h2>{escape(t("validation.limites.titre", langue))}</h2>
@@ -1443,7 +1449,7 @@ def page_validation(langue: str) -> str:
 </section>"""
     for repere, valeur in reperes.items():
         corps = corps.replace(repere, escape(valeur))
-    return corps
+    return chiffres_oreas(corps)
 
 
 def page_legale(page: str, langue: str) -> str:

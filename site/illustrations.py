@@ -250,7 +250,7 @@ APE_MARGE = 22
 #: Fin de l'axe des grandeurs, en pourcentage de masse. LA MEME que celle
 #: de la figure d'accueil (`construire.AXE_MAX`) : les quatre grandeurs
 #: s'y lisent sur une echelle commune, c'est toute la demonstration.
-#: 60 et non plus 50 : la borne haute du NMC total d'OREAS depasse 50 %.
+#: 60 et non plus 50 : la borne haute du NMC 811 d'OREAS depasse 50 %.
 APE_AXE = 60.0
 
 #: Les quatre grandeurs de la figure d'accueil. C'EST LEUR SEULE SOURCE :

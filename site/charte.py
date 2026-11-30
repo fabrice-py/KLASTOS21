@@ -485,6 +485,9 @@ polyline.cot-trace.cot-marque { stroke-width: 3; }
   max-width: 62ch; margin-top: 20px;
 }
 .mesure { max-width: 68ch; }
+/* Les renvois : un lien par bloc deplace, l'un sous l'autre. */
+.renvois { display: grid; gap: 10px; margin-top: 26px; }
+.bande-nuit .renvois a { color: var(--nuit-fort); }
 
 /* ---------- Boutons ----------
    Encre, pas cobalt. Voir le parti pris en tete de module : un bouton

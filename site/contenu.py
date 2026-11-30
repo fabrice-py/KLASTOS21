@@ -200,19 +200,37 @@ TEXTES: dict[str, dict[str, str]] = {
     "console.lecon.texte": {
         "fr": "Chaque dosage ajouté achète exactement un rang : la "
               "progression est parfaitement régulière, et c'est ce qui "
-              "trompe. La détermination, elle, ne l'est pas du tout. Elle "
-              "reste à zéro pendant les six premiers dosages, puis arrive "
-              "par sauts. Un acheteur qui commande une analyse de plus "
-              "sans savoir laquelle paie souvent sans rien obtenir. C'est "
-              "précisément ce que KLASTOS21 calcule : quelle mesure, et "
-              "dans quel ordre.",
-        "en": "Each added assay buys exactly one rank: the progression is "
-              "perfectly regular, and that is what misleads. Determination "
-              "is not regular at all. It stays at zero through the first "
-              "six assays, then arrives in jumps. A buyer who orders one "
-              "more analysis without knowing which one often pays and gets "
-              "nothing. That is precisely what KLASTOS21 computes: which "
+              "trompe. La détermination, elle, ne l'est pas du tout. "
+              "Elle ne suit pas : selon les éléments choisis, six "
+              "dosages déterminent de 0 à 5 phases. Un acheteur qui "
+              "commande une analyse de plus sans savoir laquelle paie "
+              "souvent sans rien obtenir. C'est précisément ce que "
+              "KLASTOS21 calcule : quelle mesure, et dans quel ordre.",
+        "en": "Each added assay buys exactly one rank: the progression "
+              "is perfectly regular, and that is what misleads. "
+              "Determination is not regular at all. It does not follow: "
+              "depending on the elements chosen, six assays determine "
+              "from 0 to 5 phases. A buyer who orders one more analysis "
+              "without knowing which one often pays and gets nothing. "
+              "That is precisely what KLASTOS21 computes: which "
               "measurement, and in what order."},
+
+    # Renvois : ce que laisse sur l'accueil chaque bloc deplace (30
+    # novembre 2026). Rien ne disparait en silence.
+    "renvoi.refus": {
+        "fr": "Au-delà de 20 % d'écart de bouclage, il n'y a pas de "
+              "rapport : pourquoi",
+        "en": "Beyond a 20% closure gap, there is no report: why"},
+    "renvoi.etats": {
+        "fr": "Déterminé, mal déterminé ou compatible : les trois états",
+        "en": "Determined, poorly determined or compatible: the three "
+              "states"},
+    "renvoi.oreas": {
+        "fr": "Ce que le bulletin OREAS établit, et ce qu'il n'établit pas",
+        "en": "What the OREAS bulletin establishes, and what it does not"},
+    "renvoi.attestations": {
+        "fr": "Qui atteste de quoi : les deux déclarations",
+        "en": "Who attests to what: the two statements"},
 
     "index.surtitre": {
         "fr": "Analyse prédictive des matières premières secondaires",
