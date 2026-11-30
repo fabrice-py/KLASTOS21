@@ -283,6 +283,7 @@ def apercu(langue: str, textes) -> str:
     """
     g = APE_MARGE
     largeur = APE_L - 2 * g
+    bouclage = oreas.verdict()["statut_bouclage"]
     morceaux = [
         f'<rect class="ape-page" x="0.5" y="0.5" width="{APE_L - 1}" '
         f'height="{APE_H - 1}" rx="3"></rect>',
@@ -293,8 +294,9 @@ def apercu(langue: str, textes) -> str:
         f'y2="46"></line>',
         f'<text class="ape-titre" x="{g}" y="76">'
         f'{textes("apercu.titre", langue)}</text>',
-        # Le verdict, en bandeau a filet vert : la couleur du bouclage
-        # accepte, et d'elle seule.
+        # Le verdict : texte ET couleur suivent le statut du moteur. Vert,
+        # bouclage accepte ; ambre, bouclage en alerte.
+        f'<g class="ape-etat-{bouclage}">'
         f'<rect class="ape-verdict" x="{g}" y="94" width="{largeur}" '
         f'height="40"></rect>',
         f'<line class="ape-verdict-filet" x1="{g + 1.5}" y1="94" '
@@ -302,7 +304,7 @@ def apercu(langue: str, textes) -> str:
         f'<text class="ape-cle" x="{g + 14}" y="110">'
         f'{textes("apercu.verdict", langue)}</text>',
         f'<text class="ape-verdict-texte" x="{g + 14}" y="125">'
-        f'{textes("apercu.verdict.texte", langue)}</text>',
+        f'{textes(f"apercu.verdict.{bouclage}", langue)}</text></g>',
     ]
 
     # Les quatre grandeurs. Le nom au-dessus, la piste en dessous : sur

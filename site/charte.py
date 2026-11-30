@@ -659,6 +659,9 @@ polyline.cot-trace.cot-marque { stroke-width: 3; }
   font-family: var(--f-body); font-size: 12px; font-weight: 600;
   fill: var(--green);
 }
+.ape-etat-alerte .ape-verdict { fill: var(--amber-soft); }
+.ape-etat-alerte .ape-verdict-filet { stroke: var(--amber); }
+.ape-etat-alerte .ape-verdict-texte { fill: var(--amber); }
 .ape-nom { font-family: var(--f-body); font-size: 11.5px; fill: var(--ink); }
 .ape-trait, .ape-bande { stroke: none; }
 .ape-bande { opacity: .32; }

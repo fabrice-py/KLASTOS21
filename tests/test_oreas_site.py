@@ -91,3 +91,14 @@ def test_la_page_de_validation_affiche_les_chiffres_du_depot(site, langue):
                    "{ecart_max}", "{el_max}", "{date}", "{statut}"):
         assert repere not in html
     assert "-0,00" not in html and "-0.00" not in html
+
+
+@pytest.mark.parametrize("langue", contenu.LANGUES)
+def test_l_apercu_affiche_le_bouclage_du_moteur(site, langue):
+    """L'apercu disait « conforme » sur un lot que le moteur met en alerte."""
+    statut = oreas.verdict()["statut_bouclage"]
+    html = (site / langue / "index.html").read_text(encoding="utf-8")
+    assert f'class="ape-etat-{statut}"' in html
+    assert contenu.t(f"apercu.verdict.{statut}", langue) in html
+    if statut != "ok":
+        assert contenu.t("apercu.verdict.ok", langue) not in html

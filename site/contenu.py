@@ -1640,9 +1640,13 @@ TEXTES: dict[str, dict[str, str]] = {
     "apercu.verdict": {
         "fr": "Verdict",
         "en": "Verdict"},
-    "apercu.verdict.texte": {
+    # Le verdict suit le statut que rend le moteur sur le bulletin OREAS.
+    "apercu.verdict.ok": {
         "fr": "Bouclage conforme",
         "en": "Mass balance accepted"},
+    "apercu.verdict.alerte": {
+        "fr": "Bouclage en alerte",
+        "en": "Mass balance alert"},
     "apercu.legende": {
         "fr": "Dessin de la première page. Le document réel est sur la "
               "page Rapport.",
