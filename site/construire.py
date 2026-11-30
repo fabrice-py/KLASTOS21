@@ -651,10 +651,11 @@ def chiffres_oreas(html: str) -> str:
     v = oreas.verdict()
     for repere, valeur in (("{phases}", v["phases"][0]),
                            ("{n_phases}", v["phases"][1]),
+                           ("{mal}", v["mal"]),
                            ("{deg}", v["degenerescence"]),
                            ("{totaux}", v["totaux"][0])):
         html = html.replace(repere, str(valeur))
-    reste = re.findall(r"\{(?:phases|n_phases|deg|totaux)\}", html)
+    reste = re.findall(r"\{(?:phases|n_phases|mal|deg|totaux)\}", html)
     if reste:
         raise SystemExit(f"reperes non remplaces : {sorted(set(reste))}")
     return html
@@ -766,9 +767,9 @@ def page_rapport(langue: str) -> str:
     #: un lot qu'aucun fichier du depot ne reproduisait.
     from klastos.solver import STATUT_OK
     v = oreas.verdict()
-    if not v["opposable"]:
-        raise SystemExit("le rapport OREAS n'est plus opposable : la ligne "
-                         "« Rapport opposable : oui » serait fausse.")
+    if v["opposable"]:
+        raise SystemExit("le rapport OREAS est devenu opposable : la ligne "
+                         "« Rapport opposable : non » serait fausse.")
     ecart = f"{v['ecart']:.2f}"
     pct = f"{ecart.replace('.', ',')} %" if langue == "fr" else f"{ecart}%"
     verdict = [
@@ -789,7 +790,7 @@ def page_rapport(langue: str) -> str:
     </tr>""" for cle, teinte, val in verdict)
     lignes += f"""<tr>
       <td>{escape(t("rapport.verdict.l5", langue))}</td>
-      <td><span class="pastille pastille-determine">\
+      <td><span class="pastille pastille-domaine">\
 {escape(t("rapport.verdict.v5", langue))}</span></td>
     </tr>"""
 
@@ -817,7 +818,7 @@ def page_rapport(langue: str) -> str:
     <div class="grille grille-2" style="gap:40px">
       <div>
         <h2>{escape(t("rapport.manque.titre", langue))}</h2>
-        <p class="chapeau">{escape(t("rapport.manque.texte", langue))}</p>
+        <p class="chapeau">{escape(chiffres_oreas(t("rapport.manque.texte", langue)))}</p>
       </div>
       <div class="encart">
         <p class="carte-titre-mono">\
@@ -1377,7 +1378,7 @@ def page_validation(langue: str) -> str:
           <td class="num">{nb(rec)}</td>
           <td class="num">{nb(rec - cert)}</td>
         </tr>""" for el, cert, rec in v["lignes"])
-    el_max, cert_max, rec_max = max(v["lignes"],
+    _, cert_max, rec_max = max(v["lignes"],
                                     key=lambda l: abs(l[2] - l[1]))
     reperes = {
         "{sha256}": v["sha256"],
@@ -1385,7 +1386,6 @@ def page_validation(langue: str) -> str:
         "{ignores}": str(v["ignores"]),
         "{bouclage}": nb(v["bouclage"]),
         "{ecart_max}": nb(abs(rec_max - cert_max)),
-        "{el_max}": el_max,
         "{date}": datetime.date.today().isoformat(),
         "{statut}": t(f"validation.statut.{v['statut_bouclage']}", langue),
     }

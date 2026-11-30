@@ -102,10 +102,10 @@ TEXTES: dict[str, dict[str, str]] = {
     # le moteur sur le bulletin OREAS (site/oreas.py).
     # ================================================================
     "index.preuve.phases.cle": {
-        "fr": "phases déterminées sur {n_phases}, sur un matériau certifié "
-              "OREAS",
-        "en": "phases determined out of {n_phases}, on an OREAS certified "
-              "material"},
+        "fr": "phase déterminée sur {n_phases}, sur un matériau "
+              "certifié OREAS",
+        "en": "phase determined out of {n_phases}, on an OREAS "
+              "certified material"},
     "index.preuve.degen.cle": {
         "fr": "directions de composition que les mesures ne séparent pas",
         "en": "composition directions the measurements do not separate"},
@@ -259,8 +259,8 @@ TEXTES: dict[str, dict[str, str]] = {
         "fr": "Cobalt total",
         "en": "Total cobalt"},
     "index.figure.nmc": {
-        "fr": "NMC total",
-        "en": "Total NMC"},
+        "fr": "Phase NMC 811",
+        "en": "NMC 811 phase"},
     "index.figure.lfp": {
         "fr": "Phase LFP",
         "en": "LFP phase"},
@@ -346,31 +346,31 @@ TEXTES: dict[str, dict[str, str]] = {
 
     # --- ce qui reste opposable ---
     "index.ferme.surtitre": {
-        "fr": "Ce qui reste opposable",
-        "en": "What remains binding"},
+        "fr": "Ce qui reste ferme",
+        "en": "What remains firm"},
     "index.ferme.titre": {
-        "fr": "Sur le bulletin OREAS, {phases} phases sur {n_phases} sont "
-              "déterminées. Les {totaux} totaux élémentaires, eux, sont "
-              "fermes.",
-        "en": "On the OREAS bulletin, {phases} phases out of {n_phases} are "
-              "determined. The {totaux} elemental totals, however, are "
-              "firm."},
+        "fr": "Sur le bulletin OREAS, {phases} phase sur {n_phases} est "
+              "déterminée et {mal} mal déterminée. Les {totaux} totaux "
+              "élémentaires, eux, sont fermes.",
+        "en": "On the OREAS bulletin, {phases} phase out of {n_phases} "
+              "is determined and {mal} poorly determined. The {totaux} "
+              "elemental totals, however, are firm."},
     "index.ferme.texte": {
-        "fr": "C'est le genre de verdict qu'un outil complaisant ne donne "
-              "jamais. Même sur un matériau de référence certifié, le "
-              "bulletin laisse {deg} directions de composition que les "
-              "mesures ne séparent pas. KLASTOS21 les nomme, et dit ce qui "
-              "les lèverait : un dosage d'oxygène précis pour une partie des "
-              "grandeurs, une DRX pour départager les NMC. Les {totaux} "
-              "totaux élémentaires restent opposables, et ils suffisent à "
-              "négocier.",
-        "en": "This is the kind of verdict an obliging tool never gives. "
-              "Even on a certified reference material, the bulletin leaves "
-              "{deg} composition directions the measurements do not "
-              "separate. KLASTOS21 names them, and says what would lift "
-              "them: a precise oxygen assay for some of the quantities, XRD "
-              "to separate the NMC grades. The {totaux} elemental totals "
-              "remain binding, and they are enough to trade on."},
+        "fr": "C'est le genre de verdict qu'un outil complaisant ne "
+              "donne jamais. Même sur un matériau de référence "
+              "certifié, le bulletin laisse {deg} directions de "
+              "composition que les mesures ne séparent pas. KLASTOS21 "
+              "les nomme, et dit ce qui les lèverait : une DRX ou une "
+              "attestation de provenance, pas un dosage d'oxygène. Les "
+              "{totaux} totaux élémentaires restent fermes, et ils "
+              "suffisent à négocier.",
+        "en": "This is the kind of verdict an obliging tool never "
+              "gives. Even on a certified reference material, the "
+              "bulletin leaves {deg} composition directions the "
+              "measurements do not separate. KLASTOS21 names them, and "
+              "says what would lift them: XRD or a provenance "
+              "attestation, not an oxygen assay. The {totaux} elemental "
+              "totals remain firm, and they are enough to trade on."},
     "index.ferme.f1": {
         "fr": "<b>Dégénérescence {deg}</b> : {deg} directions non séparées "
               "par les mesures, chacune nommée",
@@ -578,21 +578,20 @@ TEXTES: dict[str, dict[str, str]] = {
         "fr": "Rapport opposable",
         "en": "Binding report"},
     "rapport.verdict.v5": {
-        "fr": "Oui, sur les totaux seuls",
-        "en": "Yes, on the totals alone"},
+        "fr": "Non, sans attestation de provenance",
+        "en": "No, without a provenance attestation"},
 
     "rapport.manque.titre": {
         "fr": "Ce que l'outil a répondu à « que dois-je commander ? »",
         "en": "What the tool answered to \"what should I order?\""},
     "rapport.manque.texte": {
-        "fr": "Deux directions restent libres. Un dosage d'oxygène "
-              "rendrait six grandeurs fermes, dont le carbone total, le "
-              "PVDF et le LFP, s'il est assez précis. Il n'apporterait rien "
-              "aux NMC 111, 622 et 811 : seule une DRX les départage.",
-        "en": "Two directions remain free. An oxygen assay would make six "
-              "quantities firm, including total carbon, PVDF and LFP, "
-              "provided it is precise enough. It would add nothing to NMC "
-              "111, 622 and 811: only XRD separates them."},
+        "fr": "{deg} directions restent libres. Un dosage d'oxygène ne "
+              "rendrait ferme aucune des grandeurs ouvertes : seules "
+              "une DRX ou une attestation de provenance les "
+              "départagent.",
+        "en": "{deg} directions remain free. An oxygen assay would make "
+              "none of the open quantities firm: only XRD or a "
+              "provenance attestation separates them."},
 
     "rapport.piege.titre": {
         "fr": "Six formes qui faisaient refuser ce fichier",
@@ -1256,12 +1255,12 @@ TEXTES: dict[str, dict[str, str]] = {
         "fr": "Valeurs certifiées et reconstitution",
         "en": "Certified values and reconstruction"},
     "validation.table.texte": {
-        "fr": "Provenance véhicule électrique, attestée, comme sur le reste "
-              "du site. Teneurs en % massique, écart en points. Le plus "
-              "grand écart est de {ecart_max} point, sur {el_max}.",
-        "en": "Electric vehicle provenance, attested, as on the rest of the "
-              "site. Grades in mass %, gap in points. The largest gap is "
-              "{ecart_max} point, on {el_max}."},
+        "fr": "Provenance non déclarée : aucune phase n'est exclue. "
+              "Teneurs en % massique, écart en points. Le plus grand "
+              "écart est de {ecart_max} point.",
+        "en": "Provenance not declared: no phase is excluded. Grades in "
+              "mass %, gap in points. The largest gap is {ecart_max} "
+              "point."},
     "validation.col.el": {"fr": "Élément", "en": "Element"},
     "validation.col.cert": {
         "fr": "Valeur certifiée (%)", "en": "Certified value (%)"},

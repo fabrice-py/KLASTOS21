@@ -13,9 +13,10 @@ cote), analyse par le service qui produit les rapports clients. Si le
 moteur change, le site change avec lui a la construction suivante, comme
 pour la console (voir `demo.py`).
 
-Configuration : provenance vehicule electrique, attestee (decision du
-29 novembre 2026, la meme que la console). Tirages et graine : les
-valeurs par defaut du service, donc un resultat reproductible.
+Configuration : provenance NON DECLAREE, non attestee (decision du 30
+novembre 2026). Personne n'a atteste la provenance de ce materiau ; la
+declarer attestee excluait LCO et LMO et changeait tous les resultats.
+Tirages et graine : les valeurs par defaut du service.
 """
 
 from __future__ import annotations
@@ -29,13 +30,13 @@ import demo
 
 BULLETIN = (pathlib.Path(__file__).resolve().parent.parent
             / "data" / "exemples" / "bulletin_reel_OREAS_brut.csv")
-PROVENANCE = "vehicule_electrique"
+PROVENANCE = "non_declaree"
 
 #: Les quatre grandeurs de la figure : (cle de texte, cle du moteur).
 _FIGURE = (
     ("index.figure.ni", "el_Ni"),
     ("index.figure.co", "el_Co"),
-    ("index.figure.nmc", "nmc_total"),
+    ("index.figure.nmc", "NMC811"),
     ("index.figure.lfp", "LFP"),
 )
 
@@ -43,7 +44,7 @@ _FIGURE = (
 @functools.lru_cache(maxsize=1)
 def analyse() -> Analyse:
     return analyser(Demande(bulletin=BULLETIN, provenance=PROVENANCE,
-                            attestee=True))
+                            attestee=False))
 
 
 def _resultat(cle: str):
@@ -91,14 +92,22 @@ def verdict() -> dict:
     cles = a.phases_retenues
     # Phases determinees : le critere exact de la console (espace nul).
     etat = demo._etat(cles, elements)
+    determinees = [c for i, c in enumerate(cles) if etat["f"] >> i & 1]
+    # « Determinee » et « mal determinee » : le classement est celui du
+    # RAPPORT (statut `ferme` ou `ferme_large`), pas un seuil d'ici.
+    statuts = {ligne.label: ligne.status for s in a.rapport.sections
+               for ligne in s.rows}
+    fermes = [c for c in determinees
+              if statuts.get(_resultat(c).label) == "ferme"]
     cloture = a.incertitude.meta["closure"]
     return {
         "totaux": (sum(r.identifiable for r in totaux), len(totaux)),
-        "phases": (bin(etat["f"]).count("1"), len(cles)),
+        "phases": (len(fermes), len(cles)),
+        "mal": len(determinees) - len(fermes),
         "degenerescence": a.systeme.degeneracy,
         "ecart": round(100.0 * abs(cloture.signed_gap), 2),
         "statut_bouclage": cloture.status,
-        "opposable": not a.rapport.is_demo,
+        "opposable": a.demande.attestee and not a.rapport.is_demo,
     }
 
 

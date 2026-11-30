@@ -34,7 +34,11 @@ def test_le_verdict_est_coherent():
     assert v["totaux"][0] == v["totaux"][1] > 0
     assert 0 <= v["phases"][0] <= v["phases"][1]
     assert v["degenerescence"] >= 0
-    assert v["opposable"]
+    # Personne n'a atteste la provenance de ce materiau.
+    assert not oreas.analyse().demande.attestee
+    assert not v["opposable"]
+    # Les textes accordent « phase » au singulier.
+    assert v["phases"][0] == 1 and v["mal"] <= 1
 
 
 @pytest.mark.parametrize("langue", contenu.LANGUES)
