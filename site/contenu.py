@@ -1360,8 +1360,8 @@ TEXTES: dict[str, dict[str, str]] = {
     "phase.Fe_metal.formule": {
         "fr": "Fe (usure, boîtiers)", "en": "Fe (wear, casings)"},
 
-    # Bloc de prix de la page Prix (point 2.4). Montant decide le 29
-    # novembre 2026 : 250 EUR HT. Aucun montant n'est change sans accord.
+    # Bloc de prix de la page Prix (point 2.4). 250 EUR HT le 29 novembre
+    # 2026, 710 EUR HT le 30. Aucun montant n'est change sans accord.
     "prix.tarif.titre": {
         "fr": "Le prix de la prestation",
         "en": "What the service costs"},
@@ -1374,7 +1374,7 @@ TEXTES: dict[str, dict[str, str]] = {
     "prix.tarif.unite": {
         "fr": "Analyse d'un bulletin, à l'unité",
         "en": "Analysis of one bulletin, per unit"},
-    "prix.tarif.unite.montant": {"fr": "250 € HT", "en": "€250 excl. VAT"},
+    "prix.tarif.unite.montant": {"fr": "710 € HT", "en": "€710 excl. VAT"},
 
     "mentions-legales.titre_onglet": {
         "fr": "Mentions légales | KLASTOS21",
