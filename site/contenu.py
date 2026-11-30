@@ -195,8 +195,8 @@ TEXTES: dict[str, dict[str, str]] = {
               "by exactly one per assay, but determination arrives all at "
               "once."},
     "console.lecon.titre": {
-        "fr": "Ce que la console vous a montré",
-        "en": "What the console just showed you"},
+        "fr": "Un dosage de plus ne détermine pas toujours une phase de plus",
+        "en": "One more assay does not always determine one more phase"},
     "console.lecon.texte": {
         "fr": "Chaque dosage ajouté achète exactement un rang : la "
               "progression est parfaitement régulière, et c'est ce qui "
@@ -214,6 +214,8 @@ TEXTES: dict[str, dict[str, str]] = {
               "without knowing which one often pays and gets nothing. "
               "That is precisely what KLASTOS21 computes: which "
               "measurement, and in what order."},
+
+    "detail": {"fr": "En détail", "en": "In detail"},
 
     # Renvois : ce que laisse sur l'accueil chaque bloc deplace (30
     # novembre 2026). Rien ne disparait en silence.
@@ -259,8 +261,8 @@ TEXTES: dict[str, dict[str, str]] = {
 
     # --- la figure ---
     "index.figure.titre": {
-        "fr": "Le même lot, lu honnêtement",
-        "en": "The same lot, read honestly"},
+        "fr": "Le même lot : deux grandeurs fermes, deux qui ne le sont pas",
+        "en": "The same lot: two firm quantities, two that are not"},
     "index.figure.chapeau": {
         "fr": "Quatre grandeurs du même bulletin, à la même échelle. Les "
               "deux premières sont mesurées et fermes. Les deux suivantes "
@@ -410,8 +412,8 @@ TEXTES: dict[str, dict[str, str]] = {
         "fr": "Deux attestations à la première personne",
         "en": "Two first-person attestations"},
     "index.attest.titre": {
-        "fr": "Qui dit quoi, et qui en répond.",
-        "en": "Who says what, and who answers for it."},
+        "fr": "Un rapport porte deux déclarations",
+        "en": "A report carries two statements"},
     "index.attest.texte": {
         "fr": "Un rapport KLASTOS21 porte deux déclarations distinctes. "
               "L'une est la nôtre : nous attestons de la méthode, des "
@@ -452,8 +454,8 @@ TEXTES: dict[str, dict[str, str]] = {
               "attempted."},
 
     "methode.un.titre": {
-        "fr": "1. La masse boucle-t-elle ?",
-        "en": "1. Does the mass close?"},
+        "fr": "1. Si la masse ne boucle pas, on s'arrête",
+        "en": "1. If the mass does not close, we stop"},
     "methode.un.texte": {
         "fr": "On additionne tout ce que le bulletin dose et on compare à "
               "la masse du lot. Un écart modéré est normal : aucun bulletin "
@@ -471,8 +473,8 @@ TEXTES: dict[str, dict[str, str]] = {
               "would be a handsome object resting on nothing."},
 
     "methode.deux.titre": {
-        "fr": "2. Les données déterminent-elles la réponse ?",
-        "en": "2. Does the data determine the answer?"},
+        "fr": "2. Un même bulletin peut avoir plusieurs réponses",
+        "en": "2. One bulletin can have several answers"},
     "methode.deux.texte": {
         "fr": "C'est la question d'identifiabilité, et c'est le cœur de "
               "l'outil. Un bulletin donne des totaux élémentaires ; vous "
@@ -491,8 +493,8 @@ TEXTES: dict[str, dict[str, str]] = {
               "tells you at once which assay to order."},
 
     "methode.trois.titre": {
-        "fr": "3. Qu'est-ce qui domine l'incertitude ?",
-        "en": "3. What dominates the uncertainty?"},
+        "fr": "3. Un intervalle large a deux causes, et deux remèdes",
+        "en": "3. A wide interval has two causes, and two remedies"},
     "methode.trois.texte": {
         "fr": "Un intervalle large n'a pas la même valeur selon sa cause. "
               "Si l'incertitude est analytique, un laboratoire plus précis "
@@ -511,8 +513,8 @@ TEXTES: dict[str, dict[str, str]] = {
               "because the two cases call for opposite decisions."},
 
     "methode.quatre.titre": {
-        "fr": "Ce que la méthode interdit",
-        "en": "What the method forbids"},
+        "fr": "La méthode interdit quatre choses",
+        "en": "The method forbids four things"},
     "methode.quatre.f1": {
         "fr": "<b>Aucune valeur par défaut silencieuse.</b> Une cellule "
               "vide n'est pas un zéro. Si un élément n'est pas dosé, il est "
@@ -772,23 +774,21 @@ TEXTES: dict[str, dict[str, str]] = {
               "by your bulletin."},
 
     "missions.deux.titre": {
-        "fr": "Dire quoi faire ensuite",
-        "en": "Say what to do next"},
+        "fr": "Un refus dit quoi faire ensuite",
+        "en": "A refusal says what to do next"},
     "missions.deux.texte": {
-        "fr": "Un refus sans suite serait un mur. Quand KLASTOS21 ne peut "
-              "pas conclure, il nomme la mesure qui débloquerait l'analyse "
-              "et chiffre ce qu'elle apporterait. Sur le lot présenté, "
-              "doser le lithium rendait trois phases identifiables : c'est "
-              "une décision d'achat, pas un message d'erreur.",
-        "en": "A refusal with no sequel would be a wall. When KLASTOS21 "
-              "cannot conclude, it names the measurement that would unblock "
-              "the analysis and quantifies what it would buy. On the lot "
-              "shown here, assaying lithium made three phases identifiable: "
-              "that is a purchasing decision, not an error message."},
+        "fr": "Un refus sans suite serait un mur. Quand KLASTOS21 ne peut pas conclure, il nomme la mesure qui débloquerait l'analyse et chiffre ce qu'elle apporterait. "
+              "Sur le lot présenté, il nomme deux remèdes, une DRX ou une "
+              "attestation de provenance : c'est une décision d'achat, pas un "
+              "message d'erreur.",
+        "en": "A refusal with no sequel would be a wall. When KLASTOS21 cannot conclude, it names the measurement that would unblock the analysis and quantifies what it would buy. "
+              "On the lot shown here, it names two remedies, XRD or a "
+              "provenance attestation: that is a purchasing decision, not an "
+              "error message."},
 
     "missions.trois.titre": {
-        "fr": "Tenir l'écran et le document ensemble",
-        "en": "Keep the screen and the document together"},
+        "fr": "L'écran et le document disent la même chose",
+        "en": "The screen and the document say the same thing"},
     "missions.trois.texte": {
         "fr": "Un négociant lit l'écran, puis imprime et discute le "
               "document en réunion. Si les deux ne se ressemblent pas, la "
@@ -974,8 +974,8 @@ TEXTES: dict[str, dict[str, str]] = {
               "phases in their own right, and why their grade appears in "
               "the report."},
     "proc.titre": {
-        "fr": "Où nous entrons dans la chaîne",
-        "en": "Where we enter the chain"},
+        "fr": "Nous entrons après le laboratoire",
+        "en": "We come in after the laboratory"},
     "proc.chapeau": {
         "fr": "KLASTOS21 ne broie pas, ne dose pas, ne raffine pas. Sa "
               "matière première est un tableau de chiffres : le bulletin "
@@ -1229,8 +1229,8 @@ TEXTES: dict[str, dict[str, str]] = {
     "validation.lien": {
         "fr": "Voir la vérification OREAS", "en": "See the OREAS check"},
     "validation.renvoi.titre": {
-        "fr": "Ce que nous avons vérifié sur OREAS",
-        "en": "What we checked on OREAS"},
+        "fr": "Le moteur relit OREAS, et dit ce que cela ne prouve pas",
+        "en": "The engine re-reads OREAS, and says what that does not prove"},
     "validation.renvoi.texte": {
         "fr": "Le bulletin brut d'un matériau de référence certifié OREAS, "
               "lu et reconstitué par le moteur : les valeurs certifiées "

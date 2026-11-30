@@ -485,6 +485,23 @@ polyline.cot-trace.cot-marque { stroke-width: 3; }
   max-width: 62ch; margin-top: 20px;
 }
 .mesure { max-width: 68ch; }
+/* « En detail » : natif, sans script. A l'impression, tout est ouvert : un
+   document imprime ne peut pas cacher un seuil. */
+.detail { margin-top: 12px; font-size: 16px; }
+.detail summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+.detail p, .detail .citation { margin-top: 10px; margin-bottom: 0; }
+.detail > p { max-width: 68ch; }
+.bande-nuit .detail, .hero .detail { color: var(--nuit-muet); }
+.bande-nuit .detail summary, .hero .detail summary { color: var(--nuit-fort); }
+@media print {
+  .detail::details-content { content-visibility: visible; block-size: auto; }
+  /* Une section que le defilement n'a pas encore revelee s'imprimait
+     invisible. */
+  .js [data-reveler] {
+    opacity: 1 !important; transform: none !important;
+    transition: none !important;
+  }
+}
 /* Les renvois : un lien par bloc deplace, l'un sous l'autre. */
 .renvois { display: grid; gap: 10px; margin-top: 26px; }
 .bande-nuit .renvois a { color: var(--nuit-fort); }
