@@ -220,11 +220,49 @@ code, .mono {
    attribut inline : une opacite en dur echapperait au theme comme au
    changement de palette.
    ====================================================================== */
+/* ---------- Le composant commun a tous les graphiques : figure.py ----------
+   Couleurs : des variables, redefinies sur fond sombre. Epaisseurs : 1, 2,
+   3. Tailles : 11, 13, 20. Graisses : 400, 600, 700. */
+.graphe {
+  --g-texte: var(--ink); --g-muet: var(--muted); --g-cadre: var(--line-strong);
+  --g-grille: var(--line); --g-accent: var(--cobalt);
+  margin: 28px 0 0;
+}
+/* L'apercu est une feuille de papier : elle reste blanche sur la nuit. */
+.bande-nuit .graphe:not(.graphe-papier), .hero .graphe:not(.graphe-papier) {
+  --g-texte: var(--nuit-texte); --g-muet: var(--nuit-muet);
+  --g-cadre: var(--nuit-filet); --g-grille: var(--nuit-filet);
+  --g-accent: var(--cobalt-clair);
+}
+.graphe svg { display: block; width: 100%; height: auto; }
+.graphe figcaption { font-size: 16px; margin-top: 14px; max-width: 68ch; }
+.graphe-source {
+  display: block; font-family: var(--f-mono); font-size: 11px;
+  color: var(--muted); margin-top: 8px;
+}
+.bande-nuit .graphe-source, .hero .graphe-source { color: var(--nuit-muet); }
+.graphe-accueil { max-width: 560px; }
+.g-nom { font-family: var(--f-body); font-size: 13px; fill: var(--g-texte); }
+.g-val, .g-echelle {
+  font-family: var(--f-mono); font-size: 11px; fill: var(--g-muet);
+}
+.g-grille { stroke: var(--g-grille); stroke-width: 1; }
+.g-trait { fill: var(--g-texte); stroke: none; }
+.g-bande { fill: none; stroke: var(--g-muet); stroke-width: 2; }
+.g-bande-mal { stroke-dasharray: 4 3; }
+/* La meme convention, hors des graphiques : les trois etats. */
+.carte.forme-determine { border-left: 3px solid var(--ink); }
+.carte.forme-mal { border-left: 3px dashed var(--muted); }
+.carte.forme-domaine { border-left: 6px double var(--muted); }
+.pastille.forme-determine { border: 2px solid var(--ink); color: var(--ink); }
+.pastille.forme-mal { border: 1px dashed var(--muted); color: var(--muted); }
+.pastille.forme-domaine { border: 1px solid var(--muted); color: var(--muted); }
+
 .illustration { width: 100%; height: auto; display: block; }
 
-.ill-cadre { fill: none; stroke: var(--line-strong); stroke-width: 1; }
+.ill-cadre { fill: none; stroke: var(--g-cadre); stroke-width: 1; }
 .ill-fond { fill: var(--nuit); }
-.ill-filet { stroke: var(--line-strong); stroke-width: 1; }
+.ill-filet { stroke: var(--g-cadre); stroke-width: 1; }
 
 /* LES GRAINS SONT ARDOISE, PAS BLANCS. Une premiere version les
    peignait en papier : le champ ressemblait a un ciel etoile.
@@ -238,33 +276,33 @@ code, .mono {
    poudre GRISE, alors qu'il s'agit de black mass. Les opacites
    sont divisees par deux - le relief reste, la masse redevient
    sombre. */
-.ill-grain-a { fill: var(--muted); opacity: .07; }
-.ill-grain-b { fill: var(--muted); opacity: .13; }
+.ill-grain-a { fill: var(--g-muet); opacity: .07; }
+.ill-grain-b { fill: var(--g-muet); opacity: .13; }
 .ill-grain-c { fill: var(--nuit-claire); opacity: .20; }
 
 .ill-titre {
   font-family: var(--f-mono); font-size: 11px; letter-spacing: .16em;
-  fill: var(--ink);
+  fill: var(--g-texte);
 }
-.ill-titre-haut { fill: var(--muted); }
+.ill-titre-haut { fill: var(--g-muet); }
 .ill-cle {
-  font-family: var(--f-body); font-size: 12px; fill: var(--muted);
+  font-family: var(--f-body); font-size: 11px; fill: var(--g-muet);
 }
 .ill-val {
-  font-family: var(--f-mono); font-size: 12px; fill: var(--ink);
+  font-family: var(--f-mono); font-size: 11px; fill: var(--g-texte);
 }
 
 /* « Non communiquee » : contour creux, gris neutre. La FORME dit la
    determination, la couleur dit le verdict ; une absence n'est ni un refus
    ni une alerte. */
-.ill-pastille { fill: none; stroke: var(--muted); stroke-width: 1; }
-.ill-val-absente { font-size: 11px; fill: var(--muted); }
+.ill-pastille { fill: none; stroke: var(--g-muet); stroke-width: 1; }
+.ill-val-absente { font-size: 11px; fill: var(--g-muet); }
 
-.ill-piece { fill: none; stroke: var(--muted); stroke-width: 1.3; }
-.ill-cellule { stroke: var(--cobalt); }
-.ill-amorce { stroke: var(--line-strong); stroke-width: 1; }
+.ill-piece { fill: none; stroke: var(--g-muet); stroke-width: 1; }
+.ill-cellule { stroke: var(--g-accent); }
+.ill-amorce { stroke: var(--g-cadre); stroke-width: 1; }
 .ill-repere {
-  font-family: var(--f-body); font-size: 11.5px; fill: var(--muted);
+  font-family: var(--f-body); font-size: 11px; fill: var(--g-muet);
 }
 
 .ill-duo {
@@ -288,48 +326,48 @@ code, .mono {
    ====================================================================== */
 .procede { width: 100%; height: auto; display: block; min-width: 760px; }
 
-.proc-cadre { fill: none; stroke: var(--line); stroke-width: 1; }
+.proc-cadre { fill: none; stroke: var(--g-grille); stroke-width: 1; }
 .proc-bande { stroke: none; }
 .proc-zone {
-  font-family: var(--f-mono); font-size: 10px; letter-spacing: .14em;
+  font-family: var(--f-mono); font-size: 11px; letter-spacing: .1em;
 }
 .proc-nom {
-  font-family: var(--f-body); font-size: 14px; font-weight: 600;
-  fill: var(--ink);
+  font-family: var(--f-body); font-size: 13px; font-weight: 600;
+  fill: var(--g-texte);
 }
 .proc-detail {
-  font-family: var(--f-body); font-size: 11.5px; fill: var(--muted);
+  font-family: var(--f-body); font-size: 11px; fill: var(--g-muet);
 }
 
 /* Les glyphes sont des traits, pas des aplats : la charte n'a ni
    degrade ni ombre, et un pictogramme plein jurerait avec le cube du
    logo, qui est un fil de fer. `proc-plein` est l'exception nommee. */
 .proc-glyphe {
-  fill: none; stroke-width: 1.6; stroke-linejoin: round;
+  fill: none; stroke-width: 2; stroke-linejoin: round;
   stroke-linecap: round;
 }
 .proc-glyphe.proc-plein { stroke: none; }
-.proc-glyphe.proc-fort { stroke-width: 2.4; }
+.proc-glyphe.proc-fort { stroke-width: 3; }
 
 /* LES TROIS ZONES. Le lot et le laboratoire sont en retrait - ils ne
    sont pas notre travail. Nos deux etapes portent l'orange de la
    marque. C'est la frontiere que le schema existe pour montrer. */
-.proc-zone.proc-lot,  .proc-glyphe.proc-lot  { stroke: var(--muted); }
-.proc-zone.proc-labo, .proc-glyphe.proc-labo { stroke: var(--ink); }
-.proc-zone.proc-nous, .proc-glyphe.proc-nous { stroke: var(--cobalt); }
-.proc-zone.proc-lot  { fill: var(--muted); stroke: none; }
-.proc-zone.proc-labo { fill: var(--ink); stroke: none; }
-.proc-zone.proc-nous { fill: var(--cobalt); stroke: none; }
-.proc-glyphe.proc-plein.proc-lot  { fill: var(--muted); }
-.proc-glyphe.proc-plein.proc-labo { fill: var(--ink); }
-.proc-glyphe.proc-plein.proc-nous { fill: var(--cobalt); }
-.proc-bande.proc-lot  { fill: var(--line-strong); }
-.proc-bande.proc-labo { fill: var(--ink); }
-.proc-bande.proc-nous { fill: var(--cobalt); }
-.proc-cadre.proc-nous { stroke: var(--cobalt); }
+.proc-zone.proc-lot,  .proc-glyphe.proc-lot  { stroke: var(--g-muet); }
+.proc-zone.proc-labo, .proc-glyphe.proc-labo { stroke: var(--g-texte); }
+.proc-zone.proc-nous, .proc-glyphe.proc-nous { stroke: var(--g-accent); }
+.proc-zone.proc-lot  { fill: var(--g-muet); stroke: none; }
+.proc-zone.proc-labo { fill: var(--g-texte); stroke: none; }
+.proc-zone.proc-nous { fill: var(--g-accent); stroke: none; }
+.proc-glyphe.proc-plein.proc-lot  { fill: var(--g-muet); }
+.proc-glyphe.proc-plein.proc-labo { fill: var(--g-texte); }
+.proc-glyphe.proc-plein.proc-nous { fill: var(--g-accent); }
+.proc-bande.proc-lot  { fill: var(--g-cadre); }
+.proc-bande.proc-labo { fill: var(--g-texte); }
+.proc-bande.proc-nous { fill: var(--g-accent); }
+.proc-cadre.proc-nous { stroke: var(--g-accent); }
 
 .proc-fleche {
-  fill: none; stroke: var(--line-strong); stroke-width: 1.4;
+  fill: none; stroke: var(--g-cadre); stroke-width: 1;
   stroke-linejoin: round; stroke-linecap: round;
 }
 
@@ -351,9 +389,9 @@ code, .mono {
    ====================================================================== */
 .cotations { width: 100%; height: auto; display: block; }
 
-.cot-grille { stroke: var(--line); stroke-width: 1; }
+.cot-grille { stroke: var(--g-grille); stroke-width: 1; }
 .cot-echelle, .cot-annee {
-  font-family: var(--f-mono); font-size: 11px; fill: var(--muted);
+  font-family: var(--f-mono); font-size: 11px; fill: var(--g-muet);
 }
 /* LE SELECTEUR PORTE LE NOM DE LA BALISE, ET CE N'EST PAS DU ZELE.
    Les classes de couleur ci-dessous posent `fill` pour les pastilles et
@@ -361,7 +399,7 @@ code, .mono {
    les courbes se remplissaient en aplats. Un selecteur `polyline.` passe
    devant sans recourir a `!important`. */
 polyline.cot-trace {
-  fill: none; stroke-width: 2.2;
+  fill: none; stroke-width: 2;
   stroke-linejoin: round; stroke-linecap: round;
 }
 .cot-point { stroke: none; }
@@ -375,11 +413,14 @@ line.cot-amorce { fill: none; stroke-width: 1; }
    plus epais. Les trois autres donnent l'echelle. Les classes portent le
    nom du METAL : « cobalt » designerait la couleur, qui est celle du
    lithium. Chaque nom est ecrit au bout de sa courbe, sans legende. */
-.cot-lithium { stroke: var(--cobalt); fill: var(--cobalt); }
+.cot-lithium { stroke: var(--g-accent); fill: var(--g-accent); }
 polyline.cot-trace.cot-lithium { stroke-width: 3; }
-.cot-cobalt-metal, .cot-nickel { stroke: var(--ink); fill: var(--ink); }
+.cot-cobalt-metal, .cot-nickel { stroke: var(--g-texte); fill: var(--g-texte); }
 polyline.cot-trace.cot-nickel { stroke-dasharray: 7 5; }
-.cot-cuivre { stroke: var(--muted); fill: var(--muted); }
+.cot-fenetre { fill: var(--g-muet); }
+.cot-rappel { fill: none; stroke: var(--g-muet); stroke-width: 1; }
+.cot-axe { font-family: var(--f-body); font-size: 13px; fill: var(--g-muet); }
+.cot-cuivre { stroke: var(--g-muet); fill: var(--g-muet); }
 text.cot-nom { stroke: none; }
 
 .cot-cadre { max-width: 900px; }
@@ -393,10 +434,9 @@ text.cot-nom { stroke: none; }
 }
 
 @media (max-width: 640px) {
-  /* Sur un ecran etroit, le viewBox se comprime et le texte du SVG
-     deviendrait minuscule. On l'agrandit en unites du viewBox. */
-  .cot-echelle, .cot-annee { font-size: 15px; }
-  .cot-nom { font-size: 17px; }
+  /* Sur un ecran etroit, le viewBox se comprime. Le texte passe au grand
+     corps : les noms et la fenetre de sept jours restent a l'ecran. */
+  .cot-echelle, .cot-annee, .cot-nom, .cot-axe { font-size: 20px; }
 }
 
 /* ======================================================================
@@ -576,37 +616,14 @@ text.cot-nom { stroke: none; }
 .pastille-determine { background: var(--cobalt-soft); color: var(--cobalt); }
 .pastille-mal { background: var(--amber-soft); color: var(--amber); }
 .pastille-domaine { background: var(--rust-soft); color: var(--rust); }
+/* Un compte de determinations n'est pas un verdict : contour creux, neutre. */
+.pastille-neutre { border: 1px solid currentColor; color: var(--muted); }
+.bande-nuit .pastille-neutre { color: var(--nuit-muet); }
 .pastille-ok { background: var(--green-soft); color: var(--green); }
 
 /* ---------- La figure qui porte la these ----------
    Un trait fin contre une bande large, a la meme echelle. C'est la seule
    chose que le visiteur doit comprendre avant de lire une ligne. */
-.regle { margin: 0; }
-.regle-ligne {
-  display: grid; grid-template-columns: 150px 1fr 116px;
-  align-items: center; gap: 16px;
-  padding: 13px 0; border-top: 1px solid var(--line);
-}
-.regle-ligne:last-child { border-bottom: 1px solid var(--line); }
-.regle-nom { font-size: 15px; }
-.regle-piste { position: relative; height: 15px; }
-.regle-piste::before {
-  content: ""; position: absolute; left: 0; right: 0; top: 7px;
-  height: 1px; background: var(--line);
-}
-.regle-trait, .regle-bande {
-  position: absolute; top: 3px; height: 9px; border-radius: 1px;
-}
-.regle-trait { width: 2px; }
-.regle-bande { opacity: 0.32; }
-.regle-trait.determine { background: var(--cobalt); }
-.regle-trait.mal { background: var(--amber); }
-.regle-bande.mal { background: var(--amber); }
-.regle-bande.domaine { background: var(--rust); }
-.regle-valeur {
-  font-family: var(--f-mono); font-variant-numeric: tabular-nums;
-  font-size: 13px; text-align: right; white-space: nowrap;
-}
 .regle-legende {
   font-family: var(--f-mono); font-size: 11px; color: var(--muted);
   margin-top: 14px; letter-spacing: 0.02em;
@@ -679,33 +696,25 @@ text.cot-nom { stroke: none; }
   font-family: var(--f-display); font-size: 13px; font-weight: 700;
   letter-spacing: .04em; fill: var(--ink);
 }
-.ape-lot, .ape-val {
-  font-family: var(--f-mono); font-size: 10.5px; fill: var(--muted);
-}
-.ape-filet, .ape-piste { stroke: var(--line); stroke-width: 1; }
+.ape-lot { font-family: var(--f-mono); font-size: 11px; fill: var(--muted); }
+.ape-filet { stroke: var(--line); stroke-width: 1; }
 .ape-titre {
   font-family: var(--f-display); font-size: 20px; font-weight: 600;
   fill: var(--ink);
 }
 .ape-verdict { fill: var(--green-soft); stroke: none; }
 .ape-verdict-filet { stroke: var(--green); stroke-width: 3; }
-.ape-cle {
-  font-family: var(--f-mono); font-size: 9px; letter-spacing: .12em;
-  fill: var(--muted);
+.ape-statut {
+  font-family: var(--f-body); font-size: 13px; font-weight: 700;
+  fill: var(--ink);
 }
 .ape-verdict-texte {
-  font-family: var(--f-body); font-size: 12px; font-weight: 600;
+  font-family: var(--f-body); font-size: 13px; font-weight: 600;
   fill: var(--green);
 }
 .ape-etat-alerte .ape-verdict { fill: var(--amber-soft); }
 .ape-etat-alerte .ape-verdict-filet { stroke: var(--amber); }
 .ape-etat-alerte .ape-verdict-texte { fill: var(--amber); }
-.ape-nom { font-family: var(--f-body); font-size: 11.5px; fill: var(--ink); }
-.ape-trait, .ape-bande { stroke: none; }
-.ape-bande { opacity: .32; }
-.ape-determine { fill: var(--cobalt); }
-.ape-mal { fill: var(--amber); }
-.ape-domaine { fill: var(--rust); }
 .ape-ligne { fill: var(--line); }
 
 /* ---------- Pied ---------- */
@@ -1173,12 +1182,12 @@ text.cot-nom { stroke: none; }
     background: none !important; color: var(--ink) !important;
   }
   /* Une barre qui porte une MESURE s'imprime, meme sans les fonds. */
-  .regle-trait, .regle-bande, .regle-piste::before,
   .jauge-piste, .jauge-part {
     print-color-adjust: exact; -webkit-print-color-adjust: exact;
   }
   /* Le papier ne defile pas : le schema tient dans la largeur. */
   .procede { min-width: 0; }
+  .graphe svg, .graphe figcaption { break-inside: avoid; }
 }
 """
 

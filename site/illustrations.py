@@ -40,6 +40,7 @@ from __future__ import annotations
 import math
 import random
 
+import figure
 import oreas
 
 # --------------------------------------------------------------------------
@@ -187,7 +188,7 @@ def echantillon(langue: str, textes) -> str:
 # --------------------------------------------------------------------------
 # Le module batterie, en vue eclatee
 # --------------------------------------------------------------------------
-MOD_L, MOD_H = 320, 250
+MOD_L, MOD_H = 320, 190
 
 #: Marge gauche, qui loge les etiquettes. ELLE EST UNE CONSTANTE
 #: pour que le test la LISE au lieu de la supposer : une premiere
@@ -263,7 +264,7 @@ APE_MARGE = 22
 #: de la figure d'accueil (`construire.AXE_MAX`) : les quatre grandeurs
 #: s'y lisent sur une echelle commune, c'est toute la demonstration.
 #: 60 et non plus 50 : la borne haute du NMC 811 d'OREAS depasse 50 %.
-APE_AXE = 60.0
+APE_AXE = figure.AXE
 
 #: Les quatre grandeurs de la figure d'accueil. C'EST LEUR SEULE SOURCE :
 #: la figure (`construire.page_index`), l'apercu ci-dessous et l'image de
@@ -310,43 +311,29 @@ def apercu(langue: str, textes) -> str:
         # bouclage accepte ; ambre, bouclage en alerte.
         f'<g class="ape-etat-{bouclage}">'
         f'<rect class="ape-verdict" x="{g}" y="94" width="{largeur}" '
-        f'height="40"></rect>',
+        f'height="50"></rect>',
         f'<line class="ape-verdict-filet" x1="{g + 1.5}" y1="94" '
-        f'x2="{g + 1.5}" y2="134"></line>',
-        f'<text class="ape-cle" x="{g + 14}" y="110">'
-        f'{textes("apercu.verdict", langue)}</text>',
-        f'<text class="ape-verdict-texte" x="{g + 14}" y="125">'
+        f'x2="{g + 1.5}" y2="144"></line>',
+        # La VRAIE premiere page : le statut du document, puis son motif.
+        f'<text class="ape-statut" x="{g + 14}" y="114">'
+        f'{oreas.statut_document(langue)}</text>',
+        f'<text class="ape-verdict-texte" x="{g + 14}" y="132">'
         f'{textes(f"apercu.verdict.{bouclage}", langue)}</text></g>',
     ]
 
     # Les quatre grandeurs. Le nom au-dessus, la piste en dessous : sur
     # une page de 300 de large, nom et piste cote a cote ne tiennent pas.
-    y = 166.0
+    y = 176.0
     for cle, bas, haut, statut in APE_GRANDEURS:
-        x_bas = g + largeur * bas / APE_AXE
-        x_haut = g + largeur * haut / APE_AXE
-        morceaux.append(
-            f'<text class="ape-nom" x="{g}" y="{y:.0f}">'
-            f'{textes(cle, langue)}</text>'
-            f'<text class="ape-val" x="{APE_L - g}" y="{y:.0f}" '
-            f'text-anchor="end">{pourcent(bas, haut, langue)}</text>'
-            f'<line class="ape-piste" x1="{g}" y1="{y + 11:.0f}" '
-            f'x2="{APE_L - g}" y2="{y + 11:.0f}"></line>')
-        if statut == "determine":
-            morceaux.append(
-                f'<rect class="ape-trait ape-{statut}" x="{x_bas - 1:.1f}" '
-                f'y="{y + 4:.0f}" width="2" height="14"></rect>')
-        else:
-            morceaux.append(
-                f'<rect class="ape-bande ape-{statut}" x="{x_bas:.1f}" '
-                f'y="{y + 5:.0f}" width="{x_haut - x_bas:.1f}" '
-                f'height="12"></rect>')
-        y += 40.0
+        morceaux.append(figure.grandeur(
+            textes(cle, langue), pourcent(bas, haut, langue), bas, haut,
+            statut, g, y, largeur))
+        y += 41.0
 
     # Le texte courant, en lignes grises de longueurs variees. Longueurs
     # FIXES : un tirage au sort ferait changer le site a chaque
     # construction, pour la meme raison que la graine des grains.
-    for k, part in enumerate((1.0, 0.92, 0.97, 0.6, 1.0, 0.84, 0.45)):
+    for k, part in enumerate((1.0, 0.92, 0.97, 0.6, 1.0, 0.84)):
         morceaux.append(
             f'<rect class="ape-ligne" x="{g}" y="{y + 6 + k * 13:.0f}" '
             f'width="{largeur * part:.0f}" height="5" rx="1"></rect>')
@@ -357,3 +344,68 @@ def apercu(langue: str, textes) -> str:
         f'{"".join(morceaux)}'
         f'</svg>'
     )
+
+
+# --------------------------------------------------------------------------
+# Les figures completes : dessin, lecture, source, valeurs
+# --------------------------------------------------------------------------
+
+def _valeurs(langue: str, textes) -> list[list[str]]:
+    return [[textes(cle, langue), pourcent(bas, haut, langue),
+             textes(f"index.tri.{statut}.nom", langue)]
+            for cle, bas, haut, statut in APE_GRANDEURS]
+
+
+def _entetes(langue: str, textes, *cles: str) -> list[str]:
+    return [textes(f"fig.col.{c}", langue) for c in cles]
+
+
+def figure_accueil(langue: str, textes) -> str:
+    """Les quatre grandeurs du meme bulletin, sur une echelle commune."""
+    largeur, marge = 360, 4
+    utile = largeur - 2 * marge
+    corps = "".join(
+        figure.grandeur(textes(cle, langue), pourcent(bas, haut, langue),
+                        bas, haut, statut, marge, 16 + 48 * k, utile)
+        for k, (cle, bas, haut, statut) in enumerate(APE_GRANDEURS))
+    bas_axe = 18 + 48 * len(APE_GRANDEURS)
+    for v in (0, 20, 40, 60):
+        x = marge + utile * v / figure.AXE
+        ancre = "start" if v == 0 else "end" if v == 60 else "middle"
+        corps += (f'<text class="g-echelle" x="{x:.1f}" y="{bas_axe}" '
+                  f'text-anchor="{ancre}">{pourcent(v, v, langue)}</text>')
+    nmc = next(g for g in APE_GRANDEURS if g[0] == "index.figure.nmc")
+    return figure.cadre(
+        figure.svg("g-accueil", largeur, bas_axe + 8,
+                   textes("fig.accueil.alt", langue), corps),
+        langue, textes, "accueil",
+        _entetes(langue, textes, "grandeur", "valeur", "etat"),
+        _valeurs(langue, textes), "graphe-accueil",
+        bas=pourcent(nmc[1], nmc[1], "en").rstrip("%"),
+        haut=pourcent(nmc[2], nmc[2], langue))
+
+
+def figure_apercu(langue: str, textes) -> str:
+    bouclage = oreas.verdict()["statut_bouclage"]
+    verdict = textes(f"apercu.verdict.{bouclage}", langue)
+    return figure.cadre(
+        apercu(langue, textes), langue, textes, "apercu",
+        _entetes(langue, textes, "grandeur", "valeur", "etat"),
+        _valeurs(langue, textes), "offre-apercu graphe-papier",
+        verdict=verdict[0].lower() + verdict[1:])
+
+
+def figure_echantillon(langue: str, textes) -> str:
+    return figure.cadre(
+        echantillon(langue, textes), langue, textes, "echantillon",
+        _entetes(langue, textes, "grandeur", "valeur"),
+        [[textes(f"ech.{c}", langue), textes(f"ech.{c}.valeur", langue)]
+         for c in ("lot", "granulo", "humidite")])
+
+
+def figure_module(langue: str, textes) -> str:
+    return figure.cadre(
+        module(langue, textes), langue, textes, "module",
+        _entetes(langue, textes, "rang", "couche"),
+        [[str(k), textes(cle, langue)]
+         for k, (cle, _, _) in enumerate(COUCHES, 1)])

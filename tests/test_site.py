@@ -71,9 +71,6 @@ IDENTIQUES_ADMISES = {
     "ech.titre",
     "ech.lot",
     "ech.lot.valeur",
-    # L'apercu du rapport : « Verdict » s'ecrit pareil dans les deux
-    # langues. Verifie, pas suppose.
-    "apercu.verdict",
 }
 
 
@@ -287,7 +284,10 @@ def test_toute_variable_citee_par_le_corps_est_definie():
     page qu'on ne regarde plus.
     """
     citees = set(re.findall(r"var\(--([a-z-]+)\)", charte.CORPS))
-    definies = set(charte.JETONS) | {f"f-{n}" for n in charte.POLICES}
+    # Les graphiques declarent leurs propres variables (`.graphe`).
+    definies = (set(charte.JETONS) | {f"f-{n}" for n in charte.POLICES}
+                | set(re.findall(r"^\s*--(g-[a-z]+):", charte.CORPS, re.M))
+                | set(re.findall(r"; --(g-[a-z]+):", charte.CORPS)))
     assert citees <= definies, (
         f"variables citees mais non definies : {sorted(citees - definies)}")
 

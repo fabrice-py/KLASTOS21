@@ -117,6 +117,17 @@ SHA256_DOCUMENTE = ("fb7fab6f2d106e8d6a5b78518c56f02e3617d51a37791c0c19921fa"
                     "4506e9364")
 
 
+def statut_document(langue: str) -> str:
+    """Le titre de premiere page du rapport OREAS, tel que le moteur l'ecrit."""
+    from klastos.report import mentions_de_statut
+    rapport = analyse().rapport
+    avant, rapport.langue = rapport.langue, langue
+    try:
+        return mentions_de_statut(rapport)[0][0].rstrip(".")
+    finally:
+        rapport.langue = avant
+
+
 def validation() -> dict:
     """
     Ce que la page Validation affiche, LU dans le depot et le moteur :

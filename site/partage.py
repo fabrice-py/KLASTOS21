@@ -138,11 +138,11 @@ def image(langue: str) -> Image.Image:
         xh = x0 + (x1 - x0) * haut / illustrations.APE_AXE
         if statut == "determine":
             d.rectangle([xb - 2, milieu - 12, xb + 2, milieu + 12],
-                        fill=_rgb(theme.COBALT))
+                        fill=encre)
         else:
-            teinte = theme.AMBRE if statut == "mal" else theme.ROUILLE
+            # Bande creuse : la forme dit la determination (figure.py).
             d.rectangle([xb, milieu - 10, xh, milieu + 10],
-                        fill=_lave(teinte, .32))
+                        fill=_rgb(theme.CARTE), outline=ardoise, width=3)
         y += 46
 
     d.line([(MARGE, HAUTEUR - 52), (LARGEUR - MARGE, HAUTEUR - 52)],

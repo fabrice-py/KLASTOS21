@@ -1074,15 +1074,6 @@ TEXTES: dict[str, dict[str, str]] = {
               "deux occupent la même hauteur.",
         "en": "Logarithmic scale: a doubling and a halving take the same "
               "height."},
-    "cot.source": {
-        "fr": "Source : USGS, Mineral Commodity Summaries 2026, moyennes "
-              "annuelles. Cotations London Metal Exchange, sauf lithium "
-              "(prix réel, qualité batterie). Les quatre métaux sont "
-              "classés minerais critiques 2025.",
-        "en": "Source: USGS, Mineral Commodity Summaries 2026, annual "
-              "averages. London Metal Exchange quotations, except lithium "
-              "(real price, battery grade). All four are listed 2025 "
-              "critical minerals."},
     "cot.alt": {
         "fr": "Évolution indexée du lithium, du cobalt, du nickel et du "
               "cuivre de 2021 à 2025, en base 100.",
@@ -1270,9 +1261,8 @@ TEXTES: dict[str, dict[str, str]] = {
         "fr": "Ce que l'extrait ne donne pas, et que nous ne devinons pas : "
               "la référence produit OREAS, le numéro et la date du "
               "certificat, le lot, la méthode de préparation.",
-        "en": "What the extract does not give, and what we do not guess: "
-              "the OREAS product reference, the certificate number and "
-              "date, the batch, the preparation method."},
+        "en": "What the extract does not give stays written as "
+              "“not provided”."},
     "validation.lecture.titre": {
         "fr": "La lecture du bulletin brut", "en": "Reading the raw bulletin"},
     "validation.lecture.f1": {
@@ -1468,6 +1458,124 @@ TEXTES: dict[str, dict[str, str]] = {
               "publiques ; à 950 €, sur vos cotations datées.",
         "en": "Same analysis, different price basis: at €490, on public "
               "averages; at €950, on your own dated quotations."},
+
+    "fig.accueil.lecture": {
+        "fr": "Nickel et cobalt sortent en un trait. NMC 811 peut "
+              "valoir de [bas] à [haut] : le bulletin ne tranche "
+              "pas.",
+        "en": "Nickel and cobalt come out as a line. NMC 811 can be "
+              "anywhere from [bas] to [haut]: the bulletin does not "
+              "settle it."},
+    "fig.accueil.source": {
+        "fr": "Source : extrait de données d'un matériau de "
+              "référence certifié OREAS, recalculé par le moteur. "
+              "Date du certificat : non communiquée.",
+        "en": "Source: data extract from an OREAS certified "
+              "reference material, recomputed by the engine. "
+              "Certificate date: not provided."},
+    "fig.accueil.alt": {
+        "fr": "Quatre grandeurs du même bulletin sur un axe de 0 à "
+              "60 % : nickel et cobalt en trait fin, NMC 811 et LFP "
+              "en bande creuse.",
+        "en": "Four quantities from the same bulletin on an axis "
+              "from 0 to 60%: nickel and cobalt as thin lines, NMC "
+              "811 and LFP as hollow bands."},
+    "fig.apercu.lecture": {
+        "fr": "Le verdict vient avant les chiffres : ici, "
+              "[verdict].",
+        "en": "The verdict comes before the figures: here, "
+              "[verdict]."},
+    "fig.apercu.source": {
+        "fr": "Dessin de la première page. Le document réel est sur "
+              "la page Rapport. Source : extrait de données d'un "
+              "matériau de référence certifié OREAS, recalculé par "
+              "le moteur. Date du certificat : non communiquée.",
+        "en": "Drawing of the first page. The real document is on "
+              "the Report page. Source: data extract from an OREAS "
+              "certified reference material, recomputed by the "
+              "engine. Certificate date: not provided."},
+    "fig.procede.lecture": {
+        "fr": "Nous ne voyons jamais le lot : nous lisons son "
+              "bulletin.",
+        "en": "We never see the lot: we read its bulletin."},
+    "fig.procede.source": {
+        "fr": "Schéma KLASTOS21, sans donnée mesurée.",
+        "en": "KLASTOS21 diagram, no measured data."},
+    "fig.echantillon.lecture": {
+        "fr": "Ce que l'extrait ne donne pas reste écrit « non "
+              "communiquée ».",
+        "en": "What the extract does not give stays written as "
+              "“not provided”."},
+    "fig.echantillon.source": {
+        "fr": "Schéma KLASTOS21, sans donnée mesurée.",
+        "en": "KLASTOS21 diagram, no measured data."},
+    "fig.module.lecture": {
+        "fr": "Les collecteurs de cuivre et d'aluminium partent "
+              "avec la poudre : le modèle les compte comme phases.",
+        "en": "The copper and aluminium collectors leave with the "
+              "powder: the model counts them as phases."},
+    "fig.module.source": {
+        "fr": "Schéma KLASTOS21, sans donnée mesurée.",
+        "en": "KLASTOS21 diagram, no measured data."},
+    "fig.prix.lecture": {
+        "fr": "Le lithium a été multiplié par [facteur] entre "
+              "[debut] et [fin].",
+        "en": "Lithium was multiplied by [facteur] between [debut] "
+              "and [fin]."},
+    "fig.prix.source": {
+        "fr": "Source : USGS, Mineral Commodity Summaries 2026, moyennes "
+              "annuelles. Cotations London Metal Exchange, sauf lithium "
+              "(prix réel, qualité batterie). Les quatre métaux sont "
+              "classés minerais critiques 2025.",
+        "en": "Source: USGS, Mineral Commodity Summaries 2026, annual "
+              "averages. London Metal Exchange quotations, except lithium "
+              "(real price, battery grade). All four are listed 2025 "
+              "critical minerals."},
+    "fig.col.grandeur": {
+        "fr": "Grandeur",
+        "en": "Quantity"},
+    "fig.col.valeur": {
+        "fr": "Valeur",
+        "en": "Value"},
+    "fig.col.etat": {
+        "fr": "État",
+        "en": "State"},
+    "fig.col.rang": {
+        "fr": "Rang",
+        "en": "Order"},
+    "fig.col.couche": {
+        "fr": "Couche",
+        "en": "Layer"},
+    "fig.col.zone": {
+        "fr": "Zone",
+        "en": "Area"},
+    "fig.col.etape": {
+        "fr": "Étape",
+        "en": "Step"},
+    "fig.col.role": {
+        "fr": "Contenu",
+        "en": "Scope"},
+    "fig.col.metal": {
+        "fr": "Métal",
+        "en": "Metal"},
+    "fig.col.unite": {
+        "fr": "Unité",
+        "en": "Unit"},
+    "cot.axe": {
+        "fr": "Indice, base 100 en 2021, échelle logarithmique",
+        "en": "Index, base 100 in 2021, logarithmic scale"},
+    "cot.fenetre": {
+        "fr": "7 jours, à l'échelle",
+        "en": "7 days, to scale"},
+    "cot.unite.dollars_per_metric_ton": {
+        "fr": "dollars par tonne",
+        "en": "dollars per tonne"},
+    "cot.unite.dollars_per_pound": {
+        "fr": "dollars par livre",
+        "en": "dollars per pound"},
+    "cot.unite.cents_per_pound": {
+        "fr": "cents par livre",
+        "en": "cents per pound"},
 
     "mentions-legales.titre_onglet": {
         "fr": "Mentions légales | KLASTOS21",
@@ -1757,9 +1865,6 @@ TEXTES: dict[str, dict[str, str]] = {
     "apercu.titre": {
         "fr": "Rapport d'analyse",
         "en": "Analysis report"},
-    "apercu.verdict": {
-        "fr": "Verdict",
-        "en": "Verdict"},
     # Le verdict suit le statut que rend le moteur sur le bulletin OREAS.
     "apercu.verdict.ok": {
         "fr": "Bouclage conforme",
@@ -1767,11 +1872,6 @@ TEXTES: dict[str, dict[str, str]] = {
     "apercu.verdict.alerte": {
         "fr": "Bouclage en alerte",
         "en": "Mass balance alert"},
-    "apercu.legende": {
-        "fr": "Dessin de la première page. Le document réel est sur la "
-              "page Rapport.",
-        "en": "Drawing of the first page. The real document is on the "
-              "Report page."},
 
     # ================================================================
     # Ce que nous garantissons, page Contact. Le frein principal a

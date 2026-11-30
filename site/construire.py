@@ -36,6 +36,7 @@ from klastos import marque                              # noqa: E402
 
 import charte                                           # noqa: E402
 import mouvement                                        # noqa: E402
+import figure                                           # noqa: E402
 import oreas                                            # noqa: E402
 import contenu                                          # noqa: E402
 import cotations                                        # noqa: E402
@@ -47,7 +48,7 @@ from contenu import PAGES, t                            # noqa: E402
 #: grandeurs de la page d'accueil se lisent sur la meme echelle - c'est
 #: toute la demonstration, donc l'echelle est une constante et non un
 #: cadrage automatique par ligne.
-AXE_MAX = 60.0     # le NMC 811 d'OREAS depasse 50 %
+AXE_MAX = figure.AXE
 
 #: Source des declinaisons matricielles de la marque. Elle vit HORS du
 #: dossier de sortie : `site/public` est un produit de construction, pas
@@ -415,30 +416,6 @@ def carte(titre_cle: str, texte_cle: str, langue: str,
     </div>"""
 
 
-def ligne_regle(nom_cle: str, langue: str, bas: float, haut: float,
-                teinte: str, valeur: str) -> str:
-    """
-    Une ligne de la figure : un trait fin si bas == haut, une bande sinon.
-
-    La position est calculee et sort en style en ligne, parce que c'est une
-    donnee et non une decision de style. Aucune couleur n'est posee ici :
-    `teinte` nomme une classe, et la classe seule connait le hex.
-    """
-    gauche = 100.0 * bas / AXE_MAX
-    if bas == haut:
-        trace = (f'<span class="regle-trait {teinte}" '
-                 f'style="left:{gauche:.2f}%"></span>')
-    else:
-        largeur = 100.0 * (haut - bas) / AXE_MAX
-        trace = (f'<span class="regle-bande {teinte}" '
-                 f'style="left:{gauche:.2f}%;width:{largeur:.2f}%"></span>')
-    return f"""<div class="regle-ligne">
-      <div class="regle-nom">{escape(t(nom_cle, langue))}</div>
-      <div class="regle-piste">{trace}</div>
-      <div class="regle-valeur">{escape(valeur)}</div>
-    </div>"""
-
-
 # ==========================================================================
 # Les six pages
 # ==========================================================================
@@ -604,10 +581,7 @@ def page_index(langue: str) -> str:
     # Les valeurs vivent dans `illustrations.APE_GRANDEURS`, une fois :
     # l'apercu du rapport et l'image de partage les dessinent aussi, et
     # trois copies finiraient par dire trois choses.
-    regle = "".join(
-        ligne_regle(cle, langue, bas, haut, statut,
-                    illustrations.pourcent(bas, haut, langue))
-        for cle, bas, haut, statut in illustrations.APE_GRANDEURS)
+    regle = illustrations.figure_accueil(langue, t)
 
     return chiffres_oreas(f"""<section class="hero">
   <div class="enveloppe">
@@ -629,7 +603,7 @@ def page_index(langue: str) -> str:
     <h2>{escape(t("index.figure.titre", langue))}</h2>
     <p class="chapeau" style="margin-bottom:34px">\
 {escape(t("index.figure.chapeau", langue))}</p>
-    <div class="regle">{regle}</div>
+    {regle}
     <p class="regle-legende">{escape(t("index.figure.legende", langue))}</p>
     <p class="renvois">{renvoi("etats", "methode.html#etats", langue)}
     {renvoi("oreas", "validation.html#oreas", langue)}</p>
@@ -721,10 +695,7 @@ def bloc_offre(langue: str) -> str:
 {escape(t("index.bouton_rapport", langue))}</a>
         </div>
       </div>
-      <figure class="offre-apercu">
-        {illustrations.apercu(langue, t)}
-        <figcaption>{escape(t("apercu.legende", langue))}</figcaption>
-      </figure>
+      {illustrations.figure_apercu(langue, t)}
     </div>
   </div>
 </section>"""
@@ -739,20 +710,20 @@ def page_methode(langue: str) -> str:
 </section>"""
 
     tri = "".join([
-        f"""<div class="carte statut statut-determine">
-      <span class="pastille pastille-determine">\
+        f"""<div class="carte statut forme-determine">
+      <span class="pastille forme-determine">\
 {escape(t("index.tri.determine.nom", langue))}</span>
       <div style="margin-top:14px">\
 {plie("index.tri.determine.texte", langue)}</div>
     </div>""",
-        f"""<div class="carte statut statut-mal">
-      <span class="pastille pastille-mal">\
+        f"""<div class="carte statut forme-mal">
+      <span class="pastille forme-mal">\
 {escape(t("index.tri.mal.nom", langue))}</span>
       <div style="margin-top:14px">\
 {plie("index.tri.mal.texte", langue)}</div>
     </div>""",
-        f"""<div class="carte statut statut-domaine">
-      <span class="pastille pastille-domaine">\
+        f"""<div class="carte statut forme-domaine">
+      <span class="pastille forme-domaine">\
 {escape(t("index.tri.domaine.nom", langue))}</span>
       <div style="margin-top:14px">\
 {plie("index.tri.domaine.texte", langue)}</div>
@@ -831,8 +802,8 @@ def page_rapport(langue: str) -> str:
     pct = f"{ecart.replace('.', ',')} %" if langue == "fr" else f"{ecart}%"
     verdict = [
         ("rapport.verdict.l1", "pastille-ok", "{} / {}".format(*v["totaux"])),
-        ("rapport.verdict.l2", "pastille-mal", "{} / {}".format(*v["phases"])),
-        ("rapport.verdict.l3", "pastille-domaine",
+        ("rapport.verdict.l2", "pastille-neutre", "{} / {}".format(*v["phases"])),
+        ("rapport.verdict.l3", "pastille-neutre",
          str(v["degenerescence"])),
         # Vert seulement si le moteur accepte le bouclage : sur OREAS il
         # le met en ALERTE, et une pastille verte le contredirait.
@@ -908,8 +879,8 @@ def bloc_illustrations(langue: str) -> str:
     <h2>{escape(t("ill.titre", langue))}</h2>
     <p class="chapeau mesure">{escape(t("ill.chapeau", langue))}</p>
     <div class="ill-duo">
-      <div>{illustrations.echantillon(langue, t)}</div>
-      <div>{illustrations.module(langue, t)}</div>
+      {illustrations.figure_echantillon(langue, t)}
+      {illustrations.figure_module(langue, t)}
     </div>
     <p class="ill-lecon">{escape(t("ill.lecon", langue))}</p>
   </div>
@@ -933,9 +904,7 @@ def bloc_procede(langue: str) -> str:
   <div class="enveloppe">
     <h2>{escape(t("proc.titre", langue))}</h2>
     <p class="chapeau mesure">{escape(t("proc.chapeau", langue))}</p>
-    <div class="defilant" style="margin-top:28px">
-      {procede.schema(langue, t)}
-    </div>
+    {procede.figure_schema(langue, t)}
     {detail(f'<p class="proc-lecon">{escape(t("proc.lecon", langue))}</p>', langue)}
   </div>
 </section>"""
@@ -956,11 +925,8 @@ def bloc_cotations(langue: str) -> str:
   <div class="enveloppe">
     <h2>{escape(t("cot.titre", langue))}</h2>
     <p class="chapeau mesure">{escape(t("cot.chapeau", langue))}</p>
-    <div class="cot-cadre defilant" style="margin-top:26px">
-      {cotations.graphique(series, langue, t)}
-    </div>
+    {cotations.figure_prix(series, langue, t)}
     <p class="cot-note">{escape(t("cot.echelle", langue))}</p>
-    <p class="cot-note">{escape(t("cot.source", langue))}</p>
     <p class="cot-lecon">{escape(t("cot.lecon", langue))}</p>
   </div>
 </section>"""

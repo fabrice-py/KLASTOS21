@@ -129,7 +129,7 @@ def test_l_etiquette_oreas_n_invente_rien(langue):
     assert "1 mm" not in svg
     assert svg.count('class="ill-pastille"') == 2
     bloc = charte.CORPS.split(".ill-pastille {", 1)[1].split("}")[0]
-    assert "fill: none" in bloc and "var(--muted)" in bloc
+    assert "fill: none" in bloc and "var(--g-muet)" in bloc
 
 
 def test_le_21_du_logo_passe_le_seuil_sans_dispense():
@@ -138,5 +138,5 @@ def test_le_21_du_logo_passe_le_seuil_sans_dispense():
 
 def test_l_impression_garde_les_barres_et_tout_le_schema():
     bloc = charte.CORPS.rsplit("@media print {", 1)[1]
-    assert re.search(r"\.regle-bande[^}]*print-color-adjust: exact", bloc)
+    assert re.search(r"\.jauge-part[^}]*print-color-adjust: exact", bloc)
     assert ".procede { min-width: 0; }" in bloc

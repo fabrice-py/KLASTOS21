@@ -39,6 +39,7 @@ couleurs viennent des jetons de la charte, jamais d'un hexadecimal.
 from __future__ import annotations
 
 import csv
+import datetime
 import math
 import pathlib
 
@@ -160,8 +161,11 @@ def lire_series(chemin: pathlib.Path | None = None) -> dict:
 #: Geometrie du trace, en unites de `viewBox`. Le SVG est fluide : il
 #: s'etire a la largeur de son conteneur, et ces nombres ne sont donc pas
 #: des pixels mais des proportions.
-LARGEUR, HAUTEUR = 760, 330
-MARGE_G, MARGE_D, MARGE_H, MARGE_B = 46, 96, 24, 38
+LARGEUR, HAUTEUR = 760, 368
+MARGE_G, MARGE_D, MARGE_H, MARGE_B = 46, 96, 62, 38
+
+#: La fenetre de fraicheur du moteur, A L'ECHELLE du temps trace.
+FENETRE_JOURS = 7
 
 #: Graduations de l'axe logarithmique, en indice base 100.
 PALIERS = (25, 50, 100, 200, 400)
@@ -209,7 +213,7 @@ def graphique(series: dict, langue: str, textes) -> str:
     # logarithmique : posees a leur hauteur exacte, les quatre noms se
     # superposent et deviennent illisibles. On les ecarte du minimum
     # necessaire, en partant du haut.
-    ECART = 15.0
+    ECART = 20.0
     fins = sorted(((d["indice"][-1], metal) for metal, d in series.items()),
                   reverse=True)
     hauteurs: dict[str, float] = {}
@@ -241,10 +245,48 @@ def graphique(series: dict, langue: str, textes) -> str:
               f'{textes(f"cot.{metal.lower()}", langue)}</text>'
         )
 
+    # LA FENETRE N'A PAS DE COURBE. Ce sont des moyennes annuelles : tracer
+    # un mouvement dans ces sept jours serait l'inventer. Sa petitesse est
+    # l'argument, et le rappel dit que ce n'est pas un defaut d'affichage.
+    fin = LARGEUR - MARGE_D
+    jours = (datetime.date(int(annees[-1]), 1, 1)
+             - datetime.date(int(annees[0]), 1, 1)).days
+    l7 = (fin - MARGE_G) * FENETRE_JOURS / jours
+    fenetre = (
+        f'<rect class="cot-fenetre" x="{fin - l7:.2f}" y="{MARGE_H}" '
+        f'width="{l7:.2f}" height="{HAUTEUR - MARGE_H - MARGE_B}"></rect>'
+        f'<path class="cot-rappel" d="M{fin - l7 / 2:.2f} {MARGE_H - 2} '
+        f'v-12 h-14"></path>'
+        f'<text class="cot-echelle" x="{fin - 20:.1f}" y="{MARGE_H - 10}" '
+        f'text-anchor="end">{textes("cot.fenetre", langue)}</text>'
+        f'<text class="cot-axe" x="0" y="18">{textes("cot.axe", langue)}'
+        f'</text>')
+
     return (
         f'<svg class="cotations" viewBox="0 0 {LARGEUR} {HAUTEUR}" '
         f'role="img" aria-label="'
         f'{textes("cot.alt", langue)}">'
-        f'{grille}{reperes}{"".join(traces)}'
+        f'{grille}{reperes}{fenetre}{"".join(traces)}'
         f'</svg>'
     )
+
+
+def figure_prix(series: dict, langue: str, textes) -> str:
+    import figure
+
+    def nombre(v: float) -> str:
+        brut = f"{v:,.2f}".rstrip("0").rstrip(".")
+        return (brut.replace(",", " ").replace(".", ",")
+                if langue == "fr" else brut)
+
+    li = series["Lithium"]["valeurs"]
+    annees = series["Lithium"]["annees"]
+    return figure.cadre(
+        graphique(series, langue, textes), langue, textes, "prix",
+        [textes("fig.col.metal", langue), textes("fig.col.unite", langue)]
+        + annees,
+        [[textes(f"cot.{m.lower()}", langue),
+          textes(f"cot.unite.{d['unite'].replace(' ', '_')}", langue)]
+         + [nombre(v) for v in d["valeurs"]] for m, d in series.items()],
+        "cot-cadre", facteur=nombre(round(li[1] / li[0], 1)),
+        debut=annees[0], fin=annees[1])

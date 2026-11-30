@@ -213,3 +213,14 @@ def schema(langue: str, textes) -> str:
         f'{"".join(bandes)}{"".join(fleches)}{"".join(cellules)}'
         f'</svg>'
     )
+
+
+def figure_schema(langue: str, textes) -> str:
+    import figure
+    return figure.cadre(
+        schema(langue, textes), langue, textes, "procede",
+        [textes(f"fig.col.{c}", langue) for c in ("zone", "etape", "role")],
+        [[textes(f"proc.zone.{zone}", langue),
+          textes(f"proc.{cle}.nom", langue),
+          textes(f"proc.{cle}.detail", langue)]
+         for cle, _, zone in ETAPES])
