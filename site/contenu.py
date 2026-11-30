@@ -1456,9 +1456,13 @@ TEXTES: dict[str, dict[str, str]] = {
         "en": "* Target, from receipt of a usable assay certificate."},
     "prix.tarif.note_opposable": {
         "fr": "Une valorisation n'est opposable qu'avec une attestation de "
-              "provenance et des cotations de sept jours au plus.",
-        "en": "A valuation is defensible only with a provenance attestation "
-              "and quotations no more than seven days old."},
+              "provenance, des cotations de sept jours au plus, des "
+              "conditions commerciales validées de soixante jours au plus et "
+              "un bouclage conforme.",
+        "en": "A valuation is defensible only with a provenance attestation, "
+              "quotations no more than seven days old, validated commercial "
+              "terms no more than sixty days old and a closure within "
+              "tolerance."},
     "prix.tarif.note_ecart": {
         "fr": "Même analyse, autre base de prix : à 490 €, sur moyennes "
               "publiques ; à 950 €, sur vos cotations datées.",

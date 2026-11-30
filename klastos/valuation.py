@@ -238,11 +238,35 @@ def value_lot(
 
     avertissements: list[str] = []
     provenance: list[str] = []
+    prix_utilises: list[dict] = []
 
+    # Une MOYENNE PUBLIQUE n'est pas une demonstration : c'est une vraie
+    # donnee, sourcee et datee, trop large pour etre opposee.
+    from .providers import PINK_SHEET_ATTRIBUTION, USGS_ATTRIBUTION
+    moyenne_publique = (not prices.is_production_source
+                        and prices.origin in (PINK_SHEET_ATTRIBUTION,
+                                              USGS_ATTRIBUTION))
     if not prices.is_production_source:
         avertissements.append(
-            f"Jeu de prix de demonstration : {prices.label}. "
-            "Resultat non opposable."
+            (f"Moyennes publiques : {prices.label}. "
+             if moyenne_publique
+             else f"Jeu de prix de demonstration : {prices.label}. ")
+            + "Resultat non opposable."
+        )
+
+    # UNE COTATION FUTURE N'EXISTE PAS. Seul l'age maximal etait controle :
+    # une date d'un an en avance donnait un age negatif, donc « frais ».
+    # `allow_stale` ne leve pas ce refus : ce n'est pas un prix ancien.
+    futurs = prices.futures(today)
+    if futurs:
+        raise StalePriceError(
+            f"Cotations datees apres l'analyse pour {futurs}. "
+            "Corriger la date dans le fichier de prix."
+        )
+    if terms.age_days(today) < 0:
+        raise StalePriceError(
+            f"Conditions commerciales datees apres l'analyse : "
+            f"{terms.market}, {terms.as_of.isoformat()}."
         )
 
     perimes = prices.stale(today)
@@ -253,7 +277,10 @@ def value_lot(
         )
     if perimes:
         avertissements.append(
-            f"Prix perimes utilises en mode demonstration : {', '.join(perimes)}."
+            (f"Moyennes de plus de {MAX_PRICE_AGE_DAYS} jours : "
+             if moyenne_publique
+             else "Prix perimes utilises en mode demonstration : ")
+            + f"{', '.join(perimes)}."
         )
 
     if terms.is_stale(today):
@@ -365,6 +392,12 @@ def value_lot(
             f"({p.value_per_tonne:,.0f} {p.currency}/t, {p.as_of.isoformat()}, "
             f"{p.source})"
         )
+        prix_utilises.append({
+            "metal": el, "reference": p.reference_name, "basis": p.basis,
+            "valeur": p.value_per_tonne, "unite": f"{p.currency}/t",
+            "date": p.as_of, "age": p.age_days(today), "source": p.source,
+            "payable": payable,
+        })
 
     if terms.lithium_included_in_ni_co and "Li" not in terms.payables:
         avertissements.append(
@@ -418,6 +451,11 @@ def value_lot(
         provenance=provenance,
         meta={
             "terms": terms,
+            "prix_utilises": prix_utilises,
+            "source_production": prices.is_production_source,
+            "moyenne_publique": moyenne_publique,
+            "prix_perimes": perimes,
+            "termes_perimes": terms.is_stale(today),
             "prices_label": prices.label,
             "prices_origin": prices.origin,
             # Statut de bouclage, sans sa prose : le rendu appartient au

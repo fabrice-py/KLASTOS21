@@ -36,7 +36,8 @@ from .report import (LIGNE_PAYABLE, SECTION_CONSEIL, SECTION_DIAGNOSTIC,
                      SECTION_DRX, SECTION_REDUIRE, SECTION_SCENARIO,
                      SECTION_SENSIBLES, SECTION_VALORISATION, TITRE_CONSEIL,
                      TITRE_DRX, TITRE_SCENARIO, LotReport, ReportRow,
-                     ReportSection)
+                     ReportSection, COLONNES_PRIX, STATUT_OPPOSABLE,
+                     lignes_de_prix, mentions_de_statut)
 
 # Statuts tels que le client les lit. Les tables portent desormais une CLE
 # i18n et non le texte : le libelle est resolu au rendu, dans la langue du
@@ -125,6 +126,7 @@ CSS = """
      portait donc deux sens sur le meme document, alors que l'ecran
      affichait bien du vert pour cet etat. */
   --green: #0E7A5F;
+  --green-soft: #E6F4EF;
   /* ORANGE DE LA MARQUE. Il n'est PAS un statut : il habille le logotype
      et rien d'autre. Les quatre couleurs ci-dessus sont lues par le client
      comme des etats ; celle-ci ne veut dire que « KLASTOS21 ». Voir
@@ -208,6 +210,10 @@ header { margin-bottom: 10mm; }
   font-size: 9.5pt;
 }
 .banniere b { font-family: var(--f-display); }
+.banniere-ok { background: var(--green-soft); border-left-color: var(--green); }
+.banniere-remede { margin: 2.5mm 0 1mm; font-weight: 500; }
+.banniere ul { font-size: 9pt; }
+.prix-utilises { font-size: 8.5pt; }
 
 /* ---------- Chiffre de tête ---------- */
 .verdict {
@@ -732,13 +738,17 @@ def to_html(rapport: LotReport) -> str:
         "</div>", "</header>",
     ]
 
-    if rapport.is_demo:
-        L.append(
-            '<div class="banniere"><b>Document de démonstration, non '
-            'opposable.</b> Il repose sur des données ou des prix non '
-            'destinés à la production, et ne constitue ni une offre '
-            'commerciale ni une évaluation opposable.</div>'
-        )
+    for titre, texte, remedes in mentions_de_statut(rapport):
+        ok = (" banniere-ok" if rapport.meta.get("statut") == STATUT_OPPOSABLE
+              and not rapport.is_demo else "")
+        L.append(f'<div class="banniere{ok}"><b>{_e(titre)}</b> '
+                 f'{_e(texte)}')
+        if remedes:
+            L.append('<p class="banniere-remede">'
+                     f'{_e(i18n.t("rapport.statut.remede.titre", lg))}</p><ul>'
+                     + "".join(f"<li>{_e(r)}</li>" for r in remedes)
+                     + "</ul>")
+        L.append("</div>")
 
     L.append(_verdict(rapport))
     L.append(_tuiles(rapport))
@@ -758,6 +768,20 @@ def to_html(rapport: LotReport) -> str:
         L.append("</section>")
 
     # --- annexes ---------------------------------------------------------
+    prix = lignes_de_prix(rapport)
+    if prix:
+        L.append("<section>")
+        L.append(f'<h2>{_e(i18n.t("rapport.section.prix", lg))}</h2>')
+        L.append('<table class="prix-utilises"><thead><tr>'
+                 + "".join(f'<th>{_e(i18n.t(f"rapport.prix.col_{c}", lg))}</th>'
+                           for c in COLONNES_PRIX)
+                 + "</tr></thead><tbody>")
+        L += ["<tr>" + "".join(f"<td>{_e(x)}</td>" for x in p) + "</tr>"
+              for p in prix]
+        L.append("</tbody></table>")
+        L.append(f'<p class="note">{_e(i18n.t("rapport.prix.note", lg))}</p>')
+        L.append("</section>")
+
     for cle_titre, elements, classe in (
         ("rapport.section.avertissements", rapport.warnings, "annexe avert"),
         ("rapport.section.limites", rapport.limitations, "annexe"),

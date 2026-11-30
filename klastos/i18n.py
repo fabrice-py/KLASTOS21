@@ -118,6 +118,150 @@ CATALOGUE: dict[str, dict[str, str]] = {
         "fr": "Avertissements",
         "en": "Warnings",
     },
+    "rapport.section.prix": {
+        "fr": 'Prix utilisés',
+        "en": 'Prices used',
+    },
+    "rapport.prix.col_metal": {
+        "fr": 'Métal',
+        "en": 'Metal',
+    },
+    "rapport.prix.col_reference": {
+        "fr": 'Cotation',
+        "en": 'Quotation',
+    },
+    "rapport.prix.col_valeur": {
+        "fr": 'Valeur',
+        "en": 'Value',
+    },
+    "rapport.prix.col_date": {
+        "fr": 'Date',
+        "en": 'Date',
+    },
+    "rapport.prix.col_age": {
+        "fr": 'Âge',
+        "en": 'Age',
+    },
+    "rapport.prix.col_source": {
+        "fr": 'Source',
+        "en": 'Source',
+    },
+    "rapport.prix.col_payable": {
+        "fr": 'Payable',
+        "en": 'Payable',
+    },
+    "rapport.prix.age": {
+        "fr": '{n} j',
+        "en": '{n} d',
+    },
+    "rapport.prix.note": {
+        "fr": 'Valeurs, dates et sources telles que déclarées dans le fichier de prix. KLASTOS21 contrôle leur âge et leur ordre de grandeur, pas leur exactitude.',
+        "en": 'Values, dates and sources as declared in the price file. KLASTOS21 checks their age and order of magnitude, not their accuracy.',
+    },
+    "rapport.statut.demonstration.titre": {
+        "fr": 'Document de démonstration, non opposable.',
+        "en": 'Demonstration document, not binding.',
+    },
+    "rapport.statut.demonstration.texte": {
+        "fr": 'Il repose sur des données ou des prix non destinés à la production, et ne constitue ni une offre commerciale ni une évaluation opposable.',
+        "en": 'It rests on data or prices not intended for production, and is neither a commercial offer nor a binding valuation.',
+    },
+    "rapport.statut.indicatif.titre": {
+        "fr": 'Valorisation indicative, non opposable.',
+        "en": 'Indicative valuation, not binding.',
+    },
+    "rapport.statut.non_opposable.titre": {
+        "fr": 'Document non opposable.',
+        "en": 'Document not binding.',
+    },
+    "rapport.statut.opposable.titre": {
+        "fr": 'Valorisation opposable, aux conditions suivantes.',
+        "en": 'Binding valuation, on the following terms.',
+    },
+    "rapport.statut.opposable.texte": {
+        "fr": "Provenance attestée par le client. Cotations de sept jours au plus, listées en annexe « Prix utilisés ». Conditions commerciales de soixante jours au plus. KLASTOS21 ne vérifie ni l'attestation ni l'exactitude des prix déclarés.",
+        "en": 'Provenance attested by the client. Quotations no more than seven days old, listed in the "Prices used" annex. Commercial terms no more than sixty days old. KLASTOS21 verifies neither the attestation nor the accuracy of the declared prices.',
+    },
+    "rapport.statut.limite_indicative": {
+        "fr": 'Valorisation indicative. Aucune valeur opposable.',
+        "en": 'Indicative valuation. No binding value.',
+    },
+    "rapport.statut.motif.sans_attestation": {
+        "fr": 'Aucune attestation de provenance.',
+        "en": 'No provenance attestation.',
+    },
+    "rapport.statut.motif.moyenne_publique": {
+        "fr": 'Prix établis sur des moyennes publiques.',
+        "en": 'Prices based on public averages.',
+    },
+    "rapport.statut.motif.prix_perimes": {
+        "fr": 'Cotations de plus de sept jours.',
+        "en": 'Quotations more than seven days old.',
+    },
+    "rapport.statut.motif.termes_perimes": {
+        "fr": 'Conditions commerciales de plus de soixante jours.',
+        "en": 'Commercial terms more than sixty days old.',
+    },
+    "rapport.statut.motif.termes_non_valides": {
+        "fr": 'Conditions commerciales non validées.',
+        "en": 'Commercial terms not validated.',
+    },
+    "rapport.statut.motif.bouclage": {
+        "fr": 'Bouclage en alerte.',
+        "en": 'Closure in alert.',
+    },
+    "rapport.statut.motif.residu": {
+        "fr": 'Adéquation du modèle en alerte.',
+        "en": 'Model adequacy in alert.',
+    },
+    "rapport.statut.motif.diagnostic": {
+        "fr": 'Diagnostic en alerte.',
+        "en": 'Diagnostic in alert.',
+    },
+    "rapport.statut.remede.titre": {
+        "fr": 'Pour le rendre opposable :',
+        "en": 'To make it binding:',
+    },
+    "rapport.statut.remede.bouclage": {
+        "fr": "Ramener l'écart de bouclage sous {seuil} % (ici {ecart} %). Aucune mesure ne le garantit d'avance.",
+        "en": 'Bring the closure gap below {seuil} % (here {ecart} %). No measurement guarantees this in advance.',
+    },
+    "rapport.statut.remede.doser": {
+        "fr": 'Doser les éléments du modèle que ce bulletin ne donne pas : {liste}.',
+        "en": 'Assay the model elements this certificate does not give: {liste}.',
+    },
+    "rapport.statut.remede.masse": {
+        "fr": "Tous les éléments attendus sont dosés : chercher la masse que le modèle n'explique pas (humidité, séparateur, liant, phase absente du modèle) et vérifier la provenance déclarée.",
+        "en": 'All expected elements are assayed: look for the mass the model does not explain (moisture, separator, binder, a phase absent from the model) and check the declared provenance.',
+    },
+    "rapport.statut.remede.residu": {
+        "fr": "Faire vérifier le bulletin : les teneurs dosées ne s'expliquent pas ensemble par les phases du modèle.",
+        "en": 'Have the certificate checked: the assayed grades cannot be explained together by the phases of the model.',
+    },
+    "rapport.statut.remede.diagnostic": {
+        "fr": "Lever l'alerte du diagnostic.",
+        "en": 'Clear the diagnostic alert.',
+    },
+    "rapport.statut.remede.sans_attestation": {
+        "fr": 'Fournir une attestation de provenance signée.',
+        "en": 'Provide a signed provenance attestation.',
+    },
+    "rapport.statut.remede.moyenne_publique": {
+        "fr": 'Fournir vos propres cotations, de sept jours au plus.',
+        "en": 'Supply your own quotations, no more than seven days old.',
+    },
+    "rapport.statut.remede.prix_perimes": {
+        "fr": 'Fournir des cotations de sept jours au plus.',
+        "en": 'Supply quotations no more than seven days old.',
+    },
+    "rapport.statut.remede.termes_perimes": {
+        "fr": 'Fournir des conditions commerciales de soixante jours au plus.',
+        "en": 'Supply commercial terms no more than sixty days old.',
+    },
+    "rapport.statut.remede.termes_non_valides": {
+        "fr": 'Faire valider les conditions commerciales.',
+        "en": 'Have the commercial terms validated.',
+    },
     "rapport.section.limites": {
         "fr": "Limites méthodologiques déclarées",
         "en": "Declared methodological limits",
@@ -258,12 +402,6 @@ CATALOGUE: dict[str, dict[str, str]] = {
     "rapport.doc.col_largeur": {
         "fr": "Largeur de la fourchette",
         "en": "Range width",
-    },
-    "rapport.doc.demo": {
-        "fr": "**DOCUMENT DE DÉMONSTRATION, NON OPPOSABLE.** Il repose sur "
-              "des données ou des prix non destinés à la production.",
-        "en": "**DEMONSTRATION DOCUMENT, NOT BINDING.** It rests on data or "
-              "prices not intended for production use.",
     },
     "rapport.doc.pied": {
         "fr": "Rapport produit par KLASTOS21. Les grandeurs marquées non "
@@ -1686,10 +1824,6 @@ CATALOGUE: dict[str, dict[str, str]] = {
     "ui.verdict.rejet_sous": {
         "fr": "Le bouclage est hors tolérance.",
         "en": "The closure is out of tolerance.",
-    },
-    "ui.demo.avert": {
-        "fr": "Document de démonstration, non opposable.",
-        "en": "Demonstration document, not binding.",
     },
 
     # -------------------------------------------------------------- onglets

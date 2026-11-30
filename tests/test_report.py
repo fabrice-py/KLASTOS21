@@ -63,7 +63,7 @@ def rapport(contexte):
                   spec=REFERENCE_SPECS["ncm_cif_coree"],
                   processing_cost=350.0, margin_rate=0.15, today=AUJ)
     return build_report("LOT-001", "Client Test", rep, v, journal,
-                        issued_on=AUJ)
+                        issued_on=AUJ, attestee=True)
 
 
 # ==========================================================================

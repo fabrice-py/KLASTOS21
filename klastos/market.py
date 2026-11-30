@@ -133,6 +133,11 @@ class PriceSet:
             m for m, p in self.prices.items() if p.is_stale(today, max_age)
         )
 
+    def futures(self, today: _dt.date | None = None) -> list[str]:
+        """Metaux dont la cotation est datee APRES la date d'analyse."""
+        return sorted(m for m, p in self.prices.items()
+                      if p.age_days(today) < 0)
+
     def check_currency(self) -> None:
         mauvaises = {p.currency for p in self.prices.values()} - {self.currency}
         if mauvaises:

@@ -326,11 +326,12 @@ def analyser(demande: Demande) -> Analyse:
     """
     lecture = lire(demande)
 
-    cles, exclues, journal = ProvenanceDeclaration(
+    declaration = ProvenanceDeclaration(
         profile_key=demande.provenance,
         attested=demande.attestee,
         declared_grades=demande.grades_declares,
-    ).resolve(
+    )
+    cles, exclues, journal = declaration.resolve(
         # Le journal de provenance ouvre la tracabilite du rapport :
         # il sort dans la langue du document.
         langue=demande.langue)
@@ -490,6 +491,9 @@ def analyser(demande: Demande) -> Analyse:
         issued_on=demande.emis_le,
         allow_demo=demande.autoriser_demo,
         destinataire=demande.destinataire,
+        # Une case cochee sur un profil qui n'atteste rien n'est pas une
+        # attestation : le document n'en cite alors aucune.
+        attestee=declaration.atteste_effectivement,
         conseil=conseil,
         plausibilite=plausibilite,
         langue=demande.langue,

@@ -29,7 +29,8 @@ from dataclasses import dataclass, field
 
 from . import i18n
 from .identifiability import NOTE_CARBONE, NOTE_NON_IDENTIFIABLE
-from .solver import RESIDU_ALERTE, RESIDU_REJET
+from .elements import ELEMENTS
+from .solver import (CLOSURE_ALERT, RESIDU_ALERTE, RESIDU_REJET, STATUT_OK)
 from .uncertainty import (SOURCE_STRUCTURELLE, WELL_DETERMINED_WIDTH,
                           UncertaintyReport)
 from .valuation import ECART_DOSAGE_MODELE, Valuation
@@ -98,6 +99,7 @@ LIGNE_BOUCLAGE_SEC = "diagnostic_bouclage_sec"
 #: le rendu la cherche pour la peindre, et un libelle traduit ne se
 #: retrouve pas en anglais.
 LIGNE_RESIDU = "diagnostic_residu"
+LIGNE_BOUCLAGE = "diagnostic_bouclage"
 #: N'apparait QUE si l'appelant a declare des couts. Le logiciel n'en
 #: invente aucun.
 LIGNE_PRIX_NET = "valorisation_prix_net"
@@ -298,8 +300,14 @@ class LotReport:
               f"**{tr('rapport.doc.emis_le')}** : "
               f"{self.issued_on.isoformat()}", ""]
 
-        if self.is_demo:
-            L += [f"> {tr('rapport.doc.demo')}", ""]
+        # La mention ouvre le document. `is_demo` pose a la main reste
+        # honore : un rapport de demonstration ne peut pas perdre la sienne.
+        for titre, texte, remedes in mentions_de_statut(self):
+            L += [f"> **{titre.upper()}** {texte}"]
+            if remedes:
+                L += [">", f"> {tr('rapport.statut.remede.titre')}", ">"]
+                L += [f"> - {r}" for r in remedes]
+            L += [""]
 
         entete = (f"| {tr('rapport.doc.col_grandeur')} "
                   f"| {tr('rapport.doc.col_valeur')} "
@@ -326,6 +334,15 @@ class LotReport:
             L += [f"## {tr('rapport.section.limites')}", ""]
             L += [f"- {m}" for m in self.limitations] + [""]
 
+        prix = lignes_de_prix(self)
+        if prix:
+            cols = [tr(f"rapport.prix.col_{c}") for c in COLONNES_PRIX]
+            L += [f"## {tr('rapport.section.prix')}", "",
+                  "| " + " | ".join(cols) + " |",
+                  "|" + "---|" * len(cols)]
+            L += ["| " + " | ".join(p) + " |" for p in prix] + [""]
+            L += [f"*{tr('rapport.prix.note')}*", ""]
+
         if self.traceability:
             L += [f"## {tr('rapport.section.tracabilite')}", ""]
             L += [f"- {t}" for t in self.traceability] + [""]
@@ -338,6 +355,134 @@ class LotReport:
 # ==========================================================================
 # Assemblage
 # ==========================================================================
+
+
+STATUT_DEMONSTRATION = "demonstration"
+STATUT_INDICATIF = "indicatif"
+STATUT_NON_OPPOSABLE = "non_opposable"
+STATUT_OPPOSABLE = "opposable"
+
+COLONNES_PRIX = ("metal", "reference", "valeur", "date", "age", "source",
+                 "payable")
+
+
+def _diagnostics_en_alerte(section) -> list[str]:
+    """
+    Les motifs que le DIAGNOSTIC impose au document.
+
+    Le statut se lit sur les lignes memes que le client voit : il ne peut
+    pas les contredire. Une ligne de diagnostic ajoutee demain, en alerte,
+    interdit donc « opposable » sans que personne ait a y penser.
+    """
+    motifs = []
+    for r in section.rows:
+        if r.severity in ("", "neutre", STATUT_OK):
+            continue
+        motifs.append({LIGNE_BOUCLAGE: "bouclage",
+                       LIGNE_RESIDU: "residu"}.get(r.cle, "diagnostic"))
+    return motifs
+
+
+def _statut_document(valuation, attestee: bool, diagnostics: list[str],
+                     demonstration: bool) -> tuple[str, list[str]]:
+    """
+    Le statut du document, et ses motifs. Le doute va au plus contraignant.
+
+    « Opposable » exige TOUT : une source de production, des prix et des
+    conditions commerciales dans leurs delais, des conditions validees, et
+    une attestation de provenance appliquee.
+    """
+    m = valuation.meta if valuation is not None else {}
+    motifs = list(dict.fromkeys(diagnostics))
+    if not attestee:
+        motifs.append("sans_attestation")
+    if m.get("moyenne_publique"):
+        motifs.append("moyenne_publique")
+    elif m.get("prix_perimes"):
+        motifs.append("prix_perimes")
+    if m.get("termes_perimes"):
+        motifs.append("termes_perimes")
+    elif valuation is not None and not m["terms"].validated:
+        motifs.append("termes_non_valides")
+
+    if demonstration or (m and not m.get("source_production")
+                         and not m.get("moyenne_publique")):
+        statut = STATUT_DEMONSTRATION
+    elif m.get("moyenne_publique") or m.get("prix_perimes"):
+        statut = STATUT_INDICATIF
+    elif motifs:
+        statut = STATUT_NON_OPPOSABLE
+    else:
+        # Sans valorisation, il n'y a rien dont declarer l'opposabilite.
+        statut = STATUT_OPPOSABLE if valuation is not None else ""
+    return statut, motifs
+
+
+def _remedes(motifs: list[str], bouclage, uncertainty, lg: str) -> list[str]:
+    """
+    Ce qui rendrait le document opposable, un remede par motif.
+
+    Un document non opposable n'est pas un document rate : il dit quoi
+    faire. Aucun remede de bouclage n'est promis - personne ne sait, avant
+    de l'avoir mesuree, d'ou vient la masse manquante.
+    """
+    doses = {r.key[3:] for r in uncertainty.results
+             if r.key.startswith("el_") and r.assay_lower is not None}
+    # Ni oxygene ni hydrogene : aucun bulletin de routine ne les dose, et
+    # le bouclage se juge sur les phases, qui les portent deja.
+    manquants = [e for e in ELEMENTS if e not in doses and e not in "OH"]
+    out = []
+    for m in motifs:
+        if m == "bouclage":
+            if bouclage is None:
+                continue
+            champs = dict(ecart=f"{bouclage.gap * 100:.2f}",
+                          seuil=f"{CLOSURE_ALERT * 100:g}")
+            # Un seuil durci a la main peut alerter sous la reference : dire
+            # « sous 6 % (ici 5,6 %) » n'aurait aucun sens.
+            if bouclage.gap >= CLOSURE_ALERT:
+                out.append(i18n.t("rapport.statut.remede.bouclage", lg,
+                                  **champs))
+            if manquants:
+                out.append(i18n.t("rapport.statut.remede.doser", lg,
+                                  liste=", ".join(manquants)))
+            elif bouclage.signed_gap < 0:
+                out.append(i18n.t("rapport.statut.remede.masse", lg))
+        else:
+            out.append(i18n.t(f"rapport.statut.remede.{m}", lg))
+    return out
+
+
+def mentions_de_statut(rapport) -> list[tuple[str, str, list[str]]]:
+    """Les mentions de tete : (titre, motifs, remedes). Lues par les rendus."""
+    lg = i18n.langue_valide(rapport.langue)
+    statut = rapport.meta.get("statut", "")
+    if rapport.is_demo and statut not in (STATUT_DEMONSTRATION,
+                                          STATUT_INDICATIF):
+        statut = STATUT_DEMONSTRATION
+    if not statut:
+        return []
+    # Les deux autres statuts s'expliquent par leurs seuls motifs.
+    texte = (i18n.t(f"rapport.statut.{statut}.texte", lg)
+             if statut in (STATUT_DEMONSTRATION, STATUT_OPPOSABLE) else "")
+    motifs = [i18n.t(f"rapport.statut.motif.{m}", lg)
+              for m in rapport.meta.get("motifs", [])]
+    remedes = (rapport.meta.get("remedes", [])
+               if statut in (STATUT_INDICATIF, STATUT_NON_OPPOSABLE) else [])
+    return [(i18n.t(f"rapport.statut.{statut}.titre", lg),
+             " ".join([texte] + motifs).strip(), remedes)]
+
+
+def lignes_de_prix(rapport) -> list[tuple[str, ...]]:
+    """L'annexe « Prix utilises », une ligne par metal PAYE."""
+    lg = i18n.langue_valide(rapport.langue)
+    return [(p["metal"],
+             p["reference"] + (f" ({p['basis']})" if p["basis"] != "metal"
+                               else ""),
+             f"{p['valeur']:,.0f} {p['unite']}", p["date"].isoformat(),
+             i18n.t("rapport.prix.age", lg, n=p["age"]), p["source"],
+             f"{p['payable'] * 100:.2f} %")
+            for p in rapport.meta.get("prix_utilises", [])]
 
 
 def _remonter_les_notes(section: "ReportSection") -> None:
@@ -416,6 +561,7 @@ def build_report(
     issued_on: _dt.date | None = None,
     allow_demo: bool = False,
     destinataire: str = DESTINATAIRE_TIERS,
+    attestee: bool = False,
     conseil=None,
     plausibilite=None,
     langue: str = i18n.DEFAUT,
@@ -432,6 +578,10 @@ def build_report(
         "interne" s'il reste chez vous. Le systeme ne peut pas le deviner,
         donc il le demande. Le defaut est le cas reel - un rapport se
         fabrique pour un client - et c'est aussi le plus contraignant.
+
+    attestee : une attestation de provenance a ete fournie ET appliquee. Le
+        defaut est le plus contraignant : sans elle, le document porte
+        « non opposable » en premiere page.
 
     Raises
     ------
@@ -460,7 +610,11 @@ def build_report(
 
     if valuation is not None:
         label = valuation.meta.get("prices_label", "")
-        if any("demonstration" in w.lower() for w in valuation.warnings):
+        # Une moyenne publique reste `is_demo` : le drapeau est lu par
+        # l'historique et l'interface, et il veut dire « non opposable ».
+        if (not valuation.meta.get("source_production", True)
+                or any("demonstration" in w.lower()
+                       for w in valuation.warnings)):
             if not allow_demo:
                 raise ReportRefused(
                     i18n.t("rapport.refus.prix_demo", lg, label=label))
@@ -493,11 +647,18 @@ def build_report(
             i18n.t("rapport.refus.residu", lg,
                    valeur=residu.reduced, seuil=RESIDU_REJET))
 
+    # Un controle FORCE par `allow_demo` marque le document : il sortait
+    # sinon sans aucune mention.
+    force = any(c is not None and not c.is_exploitable
+                for c in (bouclage, residu))
+    demo = demo or force
     rapport = LotReport(
         lot_id=lot_id, client=client, issued_on=issued_on, is_demo=demo,
         langue=lg,
         meta={"degeneracy": uncertainty.degeneracy,
-              "n_draws": uncertainty.n_draws},
+              "n_draws": uncertainty.n_draws,
+              "prix_utilises": (valuation.meta.get("prix_utilises", [])
+                                if valuation is not None else [])},
     )
 
     def _statut(r) -> str:
@@ -521,6 +682,7 @@ def build_report(
                          title=i18n.t("rapport.section.diagnostic", lg))
     if bouclage is not None:
         diag.rows.append(ReportRow(
+            cle=LIGNE_BOUCLAGE,
             label="Bouclage massique",
             value=f"{bouclage.total * 100:.2f} %",
             # PAS DE NOTE ICI : le message de bouclage est deja emis en
@@ -951,9 +1113,27 @@ def build_report(
         i18n.t("rapport.note.non_identifiable", lg),
         i18n.t("rapport.mention.detection", lg),
     ]
+    # LE STATUT SE CALCULE EN DERNIER, sur le diagnostic deja ecrit. Il en
+    # DECOULE : calcule a cote, il a produit un bandeau vert au-dessus d'un
+    # bouclage en alerte a 87 %.
+    diagnostics = _diagnostics_en_alerte(diag)
+    # Un seuil d'alerte relache a la main ne rend pas un lot opposable :
+    # seul le seuil de reference compte pour cela.
+    if (bouclage is not None and "bouclage" not in diagnostics
+            and bouclage.gap >= CLOSURE_ALERT):
+        diagnostics.append("bouclage")
+    statut, motifs = _statut_document(
+        valuation, attestee, diagnostics,
+        demonstration=force or (lot is not None and demo))
+    rapport.meta.update(
+        statut=statut, motifs=motifs,
+        remedes=_remedes(motifs, bouclage, uncertainty, lg))
+
     if demo:
         rapport.limitations.insert(
-            0, "Document de demonstration. Aucune valeur opposable."
+            0, i18n.t("rapport.statut.limite_indicative", lg)
+            if statut == STATUT_INDICATIF
+            else "Document de demonstration. Aucune valeur opposable."
         )
 
     # Les notes de LIGNE remontent en notes de SECTION, dedoublonnees. Sans

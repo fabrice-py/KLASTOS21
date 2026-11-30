@@ -171,6 +171,12 @@ class ProvenanceDeclaration:
             )
         return PROVENANCE_PROFILES[self.profile_key]
 
+    @property
+    def atteste_effectivement(self) -> bool:
+        """L'attestation est signee ET porte sur quelque chose."""
+        return bool(self.attested and self.profile.attestation_text
+                    and self._excluded())
+
     def _excluded(self) -> tuple[str, ...]:
         """Phases que le profil propose d'exclure, avant controle d'attestation."""
         prof = self.profile
