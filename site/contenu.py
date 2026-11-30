@@ -194,6 +194,13 @@ TEXTES: dict[str, dict[str, str]] = {
         "en": "Most phases are determined. Notice when it tips: rank rises "
               "by exactly one per assay, but determination arrives all at "
               "once."},
+    "console.verdict.legende": {
+        "fr": "Vert : 12 phases sur 12 déterminées. Ambre : de 1 à 11. "
+              "Rouille : aucune. Aucune des 2 047 combinaisons de "
+              "dosages n'atteint le vert.",
+        "en": "Green: 12 phases out of 12 determined. Amber: 1 to 11. "
+              "Rust: none. Not one of the 2,047 assay combinations "
+              "reaches green."},
     "console.lecon.titre": {
         "fr": "Un dosage de plus ne détermine pas toujours une phase de plus",
         "en": "One more assay does not always determine one more phase"},
@@ -938,16 +945,18 @@ TEXTES: dict[str, dict[str, str]] = {
     "ech.lot": {"fr": "Lot", "en": "Lot"},
     "ech.lot.valeur": {"fr": "OREAS", "en": "OREAS"},
     "ech.granulo": {"fr": "Granulométrie", "en": "Particle size"},
-    "ech.granulo.valeur": {"fr": "< 1 mm", "en": "< 1 mm"},
+    "ech.granulo.valeur": {
+        "fr": "non communiquée", "en": "not provided"},
     "ech.humidite": {"fr": "Humidité", "en": "Moisture"},
-    "ech.humidite.valeur": {"fr": "déclarée", "en": "declared"},
+    "ech.humidite.valeur": {
+        "fr": "non communiquée", "en": "not provided"},
     "ech.alt": {
         "fr": "Illustration d'un échantillon de black mass : une poudre "
-              "noire à grains fins, sous une étiquette portant le numéro "
-              "de lot, la granulométrie et l'humidité.",
+              "noire à grains fins, sous une étiquette portant le nom du "
+              "lot ; granulométrie et humidité non communiquées.",
         "en": "Illustration of a black mass sample: a fine-grained black "
-              "powder, under a label carrying the lot number, particle "
-              "size and moisture."},
+              "powder, under a label carrying the lot name; particle "
+              "size and moisture not provided."},
 
     "mod.titre": {
         "fr": "MODULE, VUE ÉCLATÉE",

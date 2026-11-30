@@ -328,7 +328,7 @@ def entete(page: str, langue: str, boutons: str = "") -> str:
     cle = f"{page}.chapeau"
     chapeau = (plie(cle, langue, "chapeau") if cle in VISIBLES
                else f'<p class="chapeau">{escape(t(cle, langue))}</p>')
-    return f"""<section class="bande section">
+    return f"""<section class="bande bande-entete section">
   <div class="enveloppe mesure">
     <p class="surtitre">{escape(t(f"{page}.surtitre", langue))}</p>
     <h1>{escape(t(f"{page}.h1", langue))}</h1>
@@ -580,6 +580,8 @@ def console(langue: str) -> str:
            data-rien="{escape(t("console.verdict.rien", langue))}"
            data-partiel="{escape(t("console.verdict.partiel", langue))}"
            data-large="{escape(t("console.verdict.large", langue))}"></p>
+        <p class="el-note" style="margin-top:14px">\
+{escape(t("console.verdict.legende", langue))}</p>
       </div>
     </div>
     <div class="mesure" data-reveler="1" style="margin-top:46px">
@@ -701,7 +703,7 @@ def bloc_offre(langue: str) -> str:
     ferme sur ce que le visiteur recoit, dessine, et sur les trois
     engagements que la page Contact repete mot pour mot.
     """
-    return f"""<section class="bande bande-lavee section">
+    return f"""<section class="bande section">
   <div class="enveloppe">
     <div class="offre">
       <div>
@@ -763,7 +765,7 @@ def page_methode(langue: str) -> str:
 
 {etape("un")}
 
-<section class="bande section" id="refus">
+<section class="bande bande-lavee section" id="refus">
   <div class="enveloppe">
     <p class="surtitre">{escape(t("index.refus.surtitre", langue))}</p>
     <h2 class="mesure">{escape(t("index.refus.titre", langue))}</h2>
@@ -778,7 +780,7 @@ def page_methode(langue: str) -> str:
 
 {etape("deux")}
 
-<section class="bande section" id="etats">
+<section class="bande bande-lavee section" id="etats">
   <div class="enveloppe">
     <p class="surtitre">{escape(t("index.tri.surtitre", langue))}</p>
     <h2 class="mesure">{escape(t("index.tri.titre", langue))}</h2>
@@ -788,7 +790,7 @@ def page_methode(langue: str) -> str:
 
 {etape("trois")}
 
-<section class="bande section">
+<section class="bande bande-nuit section">
   <div class="enveloppe mesure">
     <h2>{escape(t("methode.quatre.titre", langue))}</h2>
     <div style="margin-top:26px">
@@ -853,7 +855,7 @@ def page_rapport(langue: str) -> str:
 
 {bloc_illustrations(langue)}
 
-<section class="bande bande-lavee section">
+<section class="bande bande-nuit section">
   <div class="enveloppe">
     <h2>{escape(t("rapport.verdict.titre", langue))}</h2>
     <div class="defilant" style="margin-top:26px;max-width:620px">
@@ -950,7 +952,7 @@ def bloc_cotations(langue: str) -> str:
     USGS que le projet embarque, et portent leur source.
     """
     series = cotations.lire_series()
-    return f"""<section class="bande section" id="cotations">
+    return f"""<section class="bande bande-lavee section" id="cotations">
   <div class="enveloppe">
     <h2>{escape(t("cot.titre", langue))}</h2>
     <p class="chapeau mesure">{escape(t("cot.chapeau", langue))}</p>
@@ -991,7 +993,7 @@ def bloc_tarifs(langue: str) -> str:
         <tbody>{lignes}</tbody>
       </table>
     </div>
-    <p class="el-note" style="margin-top:14px">{escape(t("ml.editeur.tva", langue))}</p>
+    <p class="regle-legende">{escape(t("ml.editeur.tva", langue))}</p>
   </div>
 </section>"""
 
@@ -1016,7 +1018,7 @@ def page_prix(langue: str) -> str:
 
 {bloc_cotations(langue)}
 
-<section class="bande bande-lavee section">
+<section class="bande section">
   <div class="enveloppe">
     <div class="grille grille-2" style="gap:40px">
       <div>
@@ -1031,7 +1033,7 @@ def page_prix(langue: str) -> str:
   </div>
 </section>
 
-<section class="bande section">
+<section class="bande bande-nuit section">
   <div class="enveloppe">
     <h2>{escape(t("prix.licence.titre", langue))}</h2>
     <p class="chapeau">{escape(t("prix.licence.texte", langue))}</p>
@@ -1051,18 +1053,25 @@ def page_prix(langue: str) -> str:
 
 def page_missions(langue: str) -> str:
     blocs = "".join([
-        carte("missions.un.titre", "missions.un.texte", langue,
-              "determine"),
         carte("missions.deux.titre", "missions.deux.texte", langue,
-              "mal"),
+              "neutre"),
         carte("missions.trois.titre", "missions.trois.texte", langue,
-              "domaine"),
+              "neutre"),
     ])
     return f"""{entete("missions", langue)}
 
+<section class="bande bande-nuit section">
+  <div class="enveloppe">
+    <div class="statut statut-neutre mesure">
+      <h2>{escape(t("missions.un.titre", langue))}</h2>
+      {plie("missions.un.texte", langue, "chapeau")}
+    </div>
+  </div>
+</section>
+
 <section class="bande bande-lavee section">
   <div class="enveloppe">
-    <div class="grille grille-3">{blocs}</div>
+    <div class="grille grille-2">{blocs}</div>
   </div>
 </section>"""
 
@@ -1354,7 +1363,7 @@ def page_contact(langue: str) -> str:
   </div>
 </section>
 
-<section class="bande section">
+<section class="bande bande-nuit section">
   <div class="enveloppe">
     <h2>{escape(t("contact.confiance.titre", langue))}</h2>
     <div style="margin-top:26px;max-width:72ch">
@@ -1487,7 +1496,7 @@ def page_validation(langue: str) -> str:
   </div>
 </section>
 
-<section class="bande bande-lavee section" id="oreas">
+<section class="bande section" id="oreas">
   <div class="enveloppe">
     <p class="surtitre">{escape(t("index.ferme.surtitre", langue))}</p>
     <h2 class="mesure">{escape(t("index.ferme.titre", langue))}</h2>
@@ -1501,7 +1510,7 @@ def page_validation(langue: str) -> str:
   </div>
 </section>
 
-<section class="bande section">
+<section class="bande bande-nuit section">
   <div class="enveloppe mesure">
     <h2>{escape(t("validation.limites.titre", langue))}</h2>
     <div style="margin-top:26px">{faits(["validation.limites.f1",
@@ -1518,13 +1527,13 @@ def page_validation(langue: str) -> str:
 def page_legale(page: str, langue: str) -> str:
     """Corps d'une page legale. `{courriel}` devient l'adresse en lien."""
     rubriques = "".join(
-        f"""<section class="bande section">
+        f"""<section class="bande{("", " bande-lavee")[i % 2]} section">
   <div class="enveloppe mesure">
     <h2>{escape(t(titre, langue))}</h2>
     <div style="margin-top:26px">{faits(cles, langue)}</div>
   </div>
 </section>
-""" for titre, cles in _RUBRIQUES_LEGALES[page])
+""" for i, (titre, cles) in enumerate(_RUBRIQUES_LEGALES[page]))
     corps = f"{entete(page, langue)}\n\n{rubriques}"
     return corps.replace(
         "{courriel}",

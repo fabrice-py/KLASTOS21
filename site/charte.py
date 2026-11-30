@@ -45,7 +45,9 @@ JETONS: dict[str, str] = {
     "amber-soft": theme.AMBRE_PALE,
     # ORANGE DE LA MARQUE. Il vient du logo, pas de la palette
     # semantique : il n'est le statut de rien.
-    "marque": marque.ORANGE_MARQUE,
+    # L'orange de la marque, fonce d'un cran : en TEXTE (le « 21 »),
+    # #B4632B donnait 4,41 sur blanc, sous le seuil de 4,5.
+    "marque": "#AC5E29",
     "rust": theme.ROUILLE,
     "rust-soft": theme.ROUILLE_PALE,
     "green": theme.VERT,
@@ -201,7 +203,7 @@ code, .mono {
   text-underline-offset: 3px; text-decoration-thickness: 1px;
   word-break: break-all;
 }
-.adresse a:hover { text-decoration-color: var(--marque); }
+.adresse a:hover { text-decoration-color: var(--cobalt); }
 .adresse-pied { margin-top: 12px; }
 .adresse-pied a { font-size: 15.5px; color: var(--muted); }
 .adresse-pied a:hover { color: var(--ink); }
@@ -252,8 +254,14 @@ code, .mono {
   font-family: var(--f-mono); font-size: 12px; fill: var(--ink);
 }
 
+/* « Non communiquee » : contour creux, gris neutre. La FORME dit la
+   determination, la couleur dit le verdict ; une absence n'est ni un refus
+   ni une alerte. */
+.ill-pastille { fill: none; stroke: var(--muted); stroke-width: 1; }
+.ill-val-absente { font-size: 11px; fill: var(--muted); }
+
 .ill-piece { fill: none; stroke: var(--muted); stroke-width: 1.3; }
-.ill-cellule { stroke: var(--marque); }
+.ill-cellule { stroke: var(--cobalt); }
 .ill-amorce { stroke: var(--line-strong); stroke-width: 1; }
 .ill-repere {
   font-family: var(--f-body); font-size: 11.5px; fill: var(--muted);
@@ -264,7 +272,7 @@ code, .mono {
   gap: 46px; align-items: start; max-width: 760px; margin-top: 30px;
 }
 .ill-lecon {
-  border-left: 3px solid var(--marque); padding: 2px 0 2px 18px;
+  border-left: 3px solid var(--cobalt); padding: 2px 0 2px 18px;
   margin: 30px 0 0; max-width: 68ch;
 }
 
@@ -308,17 +316,17 @@ code, .mono {
    marque. C'est la frontiere que le schema existe pour montrer. */
 .proc-zone.proc-lot,  .proc-glyphe.proc-lot  { stroke: var(--muted); }
 .proc-zone.proc-labo, .proc-glyphe.proc-labo { stroke: var(--ink); }
-.proc-zone.proc-nous, .proc-glyphe.proc-nous { stroke: var(--marque); }
+.proc-zone.proc-nous, .proc-glyphe.proc-nous { stroke: var(--cobalt); }
 .proc-zone.proc-lot  { fill: var(--muted); stroke: none; }
 .proc-zone.proc-labo { fill: var(--ink); stroke: none; }
-.proc-zone.proc-nous { fill: var(--marque); stroke: none; }
+.proc-zone.proc-nous { fill: var(--cobalt); stroke: none; }
 .proc-glyphe.proc-plein.proc-lot  { fill: var(--muted); }
 .proc-glyphe.proc-plein.proc-labo { fill: var(--ink); }
-.proc-glyphe.proc-plein.proc-nous { fill: var(--marque); }
+.proc-glyphe.proc-plein.proc-nous { fill: var(--cobalt); }
 .proc-bande.proc-lot  { fill: var(--line-strong); }
 .proc-bande.proc-labo { fill: var(--ink); }
-.proc-bande.proc-nous { fill: var(--marque); }
-.proc-cadre.proc-nous { stroke: var(--marque); }
+.proc-bande.proc-nous { fill: var(--cobalt); }
+.proc-cadre.proc-nous { stroke: var(--cobalt); }
 
 .proc-fleche {
   fill: none; stroke: var(--line-strong); stroke-width: 1.4;
@@ -326,7 +334,7 @@ code, .mono {
 }
 
 .proc-lecon {
-  border-left: 3px solid var(--marque); padding: 2px 0 2px 18px;
+  border-left: 3px solid var(--cobalt); padding: 2px 0 2px 18px;
   margin: 26px 0 0; max-width: 70ch;
 }
 
@@ -363,13 +371,16 @@ line.cot-amorce { fill: none; stroke-width: 1; }
   font-family: var(--f-body); font-size: 13px; font-weight: 600;
 }
 
-/* Le lithium est le sujet du graphique : il porte l'orange de la marque
-   et un trait plus epais. Les trois autres donnent l'echelle. */
-.cot-marque { stroke: var(--marque); fill: var(--marque); }
-polyline.cot-trace.cot-marque { stroke-width: 3; }
-.cot-cobalt { stroke: var(--cobalt); fill: var(--cobalt); }
-.cot-green  { stroke: var(--green);  fill: var(--green); }
-.cot-muted  { stroke: var(--muted);  fill: var(--muted); }
+/* Le lithium est le sujet du graphique : il porte l'accent et un trait
+   plus epais. Les trois autres donnent l'echelle. Les classes portent le
+   nom du METAL : « cobalt » designerait la couleur, qui est celle du
+   lithium. Chaque nom est ecrit au bout de sa courbe, sans legende. */
+.cot-lithium { stroke: var(--cobalt); fill: var(--cobalt); }
+polyline.cot-trace.cot-lithium { stroke-width: 3; }
+.cot-cobalt-metal, .cot-nickel { stroke: var(--ink); fill: var(--ink); }
+polyline.cot-trace.cot-nickel { stroke-dasharray: 7 5; }
+.cot-cuivre { stroke: var(--muted); fill: var(--muted); }
+text.cot-nom { stroke: none; }
 
 .cot-cadre { max-width: 900px; }
 .cot-note {
@@ -377,7 +388,7 @@ polyline.cot-trace.cot-marque { stroke-width: 3; }
   line-height: 1.6; margin: 14px 0 0; max-width: 72ch;
 }
 .cot-lecon {
-  border-left: 3px solid var(--marque); padding: 2px 0 2px 18px;
+  border-left: 3px solid var(--cobalt); padding: 2px 0 2px 18px;
   margin: 26px 0 0; max-width: 68ch;
 }
 
@@ -458,11 +469,11 @@ polyline.cot-trace.cot-marque { stroke-width: 3; }
 .nav-liens a.nav-contact::after {
   content: ""; display: inline-block; width: 5px; height: 5px;
   margin-left: 7px; vertical-align: 2px;
-  border-top: 1.5px solid var(--marque);
-  border-right: 1.5px solid var(--marque);
+  border-top: 1.5px solid var(--cobalt);
+  border-right: 1.5px solid var(--cobalt);
   transform: rotate(45deg);
 }
-.nav-liens a.nav-contact:hover { border-bottom-color: var(--marque); }
+.nav-liens a.nav-contact:hover { border-bottom-color: var(--cobalt); }
 .nav-liens a[aria-current="page"] {
   color: var(--ink); border-bottom-color: var(--ink);
 }
@@ -554,6 +565,8 @@ polyline.cot-trace.cot-marque { stroke-width: 3; }
 .statut-mal { border-left-color: var(--amber); }
 .statut-domaine { border-left-color: var(--rust); }
 .statut-ok { border-left-color: var(--green); }
+/* Un filet qui SEPARE, sans etat : gris, jamais une couleur d'etat. */
+.statut-neutre { border-left-color: var(--line-strong); }
 
 .pastille {
   display: inline-block; padding: 3px 10px; border-radius: 999px;
@@ -744,8 +757,18 @@ polyline.cot-trace.cot-marque { stroke-width: 3; }
 }
 .bande-nuit h1, .bande-nuit h2, .bande-nuit h3 { color: var(--nuit-fort); }
 .bande-nuit .chapeau { color: var(--nuit-muet); }
-.bande-nuit .surtitre { color: var(--nuit-faible); }
+.bande-nuit .surtitre { color: var(--nuit-muet); }
 .bande-nuit a { color: var(--cobalt-clair); }
+.bande-nuit .statut, .bande-nuit .chapeau { color: var(--nuit-muet); }
+.bande-nuit .faits li, .bande-nuit .tableau td, .bande-nuit .tableau th {
+  border-color: var(--nuit-filet);
+}
+.bande-nuit .tableau th { color: var(--nuit-muet); }
+/* La couture entre deux sections sombres : sans elle, le hero et la
+   console ne font qu'un seul pave. */
+.hero + .bande-nuit { border-top: 3px solid var(--cobalt-clair); }
+/* L'en-tete des pages interieures. */
+.bande-entete { background: var(--cobalt-soft); }
 
 /* ======================================================================
    HERO
@@ -770,7 +793,7 @@ polyline.cot-trace.cot-marque { stroke-width: 3; }
   letter-spacing: -0.02em; max-width: 17ch;
 }
 .hero .chapeau { color: var(--nuit-muet); max-width: 54ch; }
-.hero .surtitre { color: var(--marque); }
+.hero .surtitre { color: var(--cobalt-clair); }
 
 /* Le bandeau de preuve, sous le hero : trois chiffres du lot reel. */
 .preuves {
@@ -787,8 +810,17 @@ polyline.cot-trace.cot-marque { stroke-width: 3; }
 }
 .preuve-cle {
   font-family: var(--f-display); font-weight: 700; font-size: 10px; letter-spacing: .025em;
-  text-transform: uppercase; color: var(--nuit-faible); margin-top: 8px;
+  text-transform: uppercase; color: var(--nuit-muet); margin-top: 8px;
   line-height: 1.5;
+}
+
+/* Le bouton plein du hero : l'encre de `.bouton` s'y confond avec la nuit. */
+.hero .bouton:not(.bouton-creux) {
+  background: var(--cobalt-clair); border-color: var(--cobalt-clair);
+  color: var(--nuit);
+}
+.hero .bouton:not(.bouton-creux):hover {
+  background: var(--nuit-fort); border-color: var(--nuit-fort);
 }
 
 /* Le bouton creux est dessine pour le blanc : pose sur l'encre du hero,
@@ -941,10 +973,10 @@ polyline.cot-trace.cot-marque { stroke-width: 3; }
   background: var(--cobalt); border-color: var(--cobalt);
   color: var(--nuit-fort);
 }
-.el:focus-visible { outline: 2px solid var(--marque); outline-offset: 3px; }
+.el:focus-visible { outline: 2px solid var(--cobalt-clair); outline-offset: 3px; }
 .el-note {
   font-family: var(--f-display); font-weight: 700; font-size: 10px; letter-spacing: .025em;
-  text-transform: uppercase; color: var(--nuit-faible);
+  text-transform: uppercase; color: var(--nuit-muet);
   margin-bottom: 10px;
 }
 
@@ -960,7 +992,7 @@ polyline.cot-trace.cot-marque { stroke-width: 3; }
   color: var(--nuit-fort); border-color: var(--nuit-filet);
 }
 .console-actions button:focus-visible {
-  outline: 2px solid var(--marque); outline-offset: 3px;
+  outline: 2px solid var(--cobalt-clair); outline-offset: 3px;
 }
 
 .console-mesures {
@@ -981,7 +1013,7 @@ polyline.cot-trace.cot-marque { stroke-width: 3; }
 }
 .console-mesure-cle {
   font-family: var(--f-display); font-weight: 700; font-size: 9.5px; letter-spacing: .025em;
-  text-transform: uppercase; color: var(--nuit-faible);
+  text-transform: uppercase; color: var(--nuit-muet);
   margin-top: 9px; line-height: 1.5;
 }
 
@@ -1019,12 +1051,12 @@ polyline.cot-trace.cot-marque { stroke-width: 3; }
 .phase-ferme .phase-nom { color: var(--nuit-fort); }
 .phase-formule {
   font-family: var(--f-mono); font-size: 10px;
-  color: var(--nuit-faible); margin-top: 5px; word-break: break-all;
+  color: var(--nuit-muet); margin-top: 5px; word-break: break-all;
 }
 .phase-etat {
   font-family: var(--f-display); font-weight: 700; font-size: 9px; letter-spacing: .025em;
   text-transform: uppercase; margin-top: 9px;
-  color: var(--nuit-faible);
+  color: var(--nuit-muet);
 }
 .phase-ferme .phase-etat { color: var(--cobalt-clair); }
 .phase-etat::after { content: attr(data-ouvert); }
@@ -1032,10 +1064,22 @@ polyline.cot-trace.cot-marque { stroke-width: 3; }
 
 .verdict-console {
   margin-top: 26px; padding: 16px 20px; border-radius: 9px;
-  border-left: 3px solid var(--marque); background: var(--nuit-claire);
-  font-size: 15.5px; line-height: 1.55; color: var(--nuit-texte);
+  border-left: 3px solid var(--line-strong); background: var(--paper);
+  font-size: 15.5px; line-height: 1.55; color: var(--ink);
 }
-.verdict-console[data-etat="large"] { border-left-color: var(--cobalt); }
+/* La couleur SUIT le resultat, sur le fond clair de son etat : posees sur
+   la nuit, les couleurs d'etat tombent sous 3:1. Le vert est
+   DEFINI, meme si aucune des 2 047 combinaisons ne l'atteint : toutes les
+   phases determinees, lu sur les cartes elles-memes. */
+.verdict-console[data-etat="rien"] {
+  border-left-color: var(--rust); background: var(--rust-soft);
+}
+.verdict-console[data-etat="partiel"], .verdict-console[data-etat="large"] {
+  border-left-color: var(--amber); background: var(--amber-soft);
+}
+.console:not(:has(.phase:not(.phase-ferme))) .verdict-console[data-etat] {
+  border-left-color: var(--green); background: var(--green-soft);
+}
 
 /* ======================================================================
    CARTES, AU SURVOL
@@ -1103,6 +1147,33 @@ polyline.cot-trace.cot-marque { stroke-width: 3; }
      utiles : on lui rend sa pleine largeur. */
   h1 { font-size: 40px; }
   .section { padding: 48px 0; }
+}
+
+/* ======================================================================
+   IMPRESSION
+   ----------------------------------------------------------------------
+   Un navigateur n'imprime pas les fonds. Les sections sombres repassent
+   donc en encre sur blanc, jeton par jeton : un texte clair sortirait
+   blanc sur blanc.
+   ====================================================================== */
+@media print {
+  .hero, .bande-nuit {
+    --nuit: var(--bg); --nuit-claire: var(--bg); --cobalt-fonce: var(--bg);
+    --nuit-texte: var(--ink); --nuit-fort: var(--ink);
+    --nuit-muet: var(--muted); --nuit-faible: var(--muted);
+    --nuit-filet: var(--line-strong); --bord-nuit: var(--line);
+    --cobalt-clair: var(--cobalt);
+  }
+  .bouton, .el, .langues a {
+    background: none !important; color: var(--ink) !important;
+  }
+  /* Une barre qui porte une MESURE s'imprime, meme sans les fonds. */
+  .regle-trait, .regle-bande, .regle-piste::before,
+  .jauge-piste, .jauge-part {
+    print-color-adjust: exact; -webkit-print-color-adjust: exact;
+  }
+  /* Le papier ne defile pas : le schema tient dans la largeur. */
+  .procede { min-width: 0; }
 }
 """
 

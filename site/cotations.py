@@ -58,20 +58,19 @@ ENCODAGE_SOURCE = "cp1252"
 #: donnerait un graphique qui change au gre de l'ordre des lignes.
 #:
 #: Pour chaque metal : la cle USGS, le fragment qui identifie la serie,
-#: le jeton de couleur, et l'ordre de dessin.
+#: la classe du trace (dans la charte), et l'ordre de dessin.
 #: Le fragment porte sur `Statistics_detail`. Il ne suffit PAS pour le
 #: nickel, dont les deux cotations partagent le meme intitule et ne
 #: different que par l'unite - une tonne ou une livre. Le filtre porte
 #: donc aussi sur l'unite, faute de quoi la serie retenue dependrait de
 #: l'ordre des lignes du fichier.
 SERIES: tuple[tuple[str, str, str, str], ...] = (
-    ("Lithium", "battery-grade lithium", "dollars per metric ton", "marque"),
-    ("Cobalt", "London Metal Exchange", "dollars per pound", "cobalt"),
-    ("Nickel", "London Metal Exchange", "dollars per metric ton", "green"),
+    ("Lithium", "battery-grade lithium", "dollars per metric ton", "lithium"),
+    ("Cobalt", "London Metal Exchange", "dollars per pound", "cobalt-metal"),
+    ("Nickel", "London Metal Exchange", "dollars per metric ton", "nickel"),
     # Le cuivre est la ligne de REFERENCE : c'est celle qui ne bouge
-    # pas. Une teinte neutre le dit, et l'ambre etait de toute facon
-    # indistinguable de l'orange de la marque a deux pixels de trait.
-    ("Copper", "London Metal Exchange", "cents per pound", "muted"),
+    # pas. Une teinte neutre le dit.
+    ("Copper", "London Metal Exchange", "cents per pound", "cuivre"),
 )
 
 #: Annee de reference de la base 100.

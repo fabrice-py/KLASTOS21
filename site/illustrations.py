@@ -135,19 +135,31 @@ def echantillon(langue: str, textes) -> str:
 
     ELLE RESSEMBLE A CE QU'ELLE EST. Un sachet de pulpe pose sur une
     paillasse, avec son numero de lot - pas une photographie truquee.
-    L'etiquette porte les grandeurs qu'un bulletin porte vraiment.
+    L'etiquette ne porte que ce que le bulletin donne : le reste s'ecrit
+    « non communiquee », dans un contour creux et neutre.
     """
     lignes = [
         ("ech.lot", "ech.lot.valeur"),
         ("ech.granulo", "ech.granulo.valeur"),
         ("ech.humidite", "ech.humidite.valeur"),
     ]
+
+    def valeur(cle: str, y: int) -> str:
+        texte = textes(cle, langue)
+        if cle == "ech.lot.valeur":
+            return (f'<text class="ill-val" x="{ECH_L - 16}" y="{y}" '
+                    f'text-anchor="end">{texte}</text>')
+        # IBM Plex Mono : 0,6 em par caractere, en 11 px.
+        large = len(texte) * 6.6 + 14
+        return (f'<rect class="ill-pastille" x="{ECH_L - 16 - large:.1f}" '
+                f'y="{y - 11.5}" width="{large:.1f}" height="15" rx="7.5">'
+                f'</rect><text class="ill-val ill-val-absente" '
+                f'x="{ECH_L - 23}" y="{y}" text-anchor="end">{texte}</text>')
+
     etiquette = "".join(
         f'<text class="ill-cle" x="16" y="{ECH_TITRE + 22 + k * 17}">'
         f'{textes(cle, langue)}</text>'
-        f'<text class="ill-val" x="{ECH_L - 16}" '
-        f'y="{ECH_TITRE + 22 + k * 17}" text-anchor="end">'
-        f'{textes(val, langue)}</text>'
+        f'{valeur(val, ECH_TITRE + 22 + k * 17)}'
         for k, (cle, val) in enumerate(lignes))
 
     return (
