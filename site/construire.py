@@ -968,32 +968,39 @@ def bloc_cotations(langue: str) -> str:
 
 #: Les lignes du bloc de prix : (prestation, montant). AUCUN MONTANT N'EST
 #: PUBLIE SANS ACCORD (audit du 29 novembre 2026, point 2.4).
-TARIFS: tuple[tuple[str, str], ...] = (
-    ("prix.tarif.premier", "prix.tarif.premier.montant"),
-    ("prix.tarif.unite", "prix.tarif.unite.montant"),
-)
+TARIFS: tuple[str, ...] = ("premier", "criblage", "client", "methode",
+                           "contre")
 
 
 def bloc_tarifs(langue: str) -> str:
     """Le prix de la prestation, avant les sources de cotation."""
     lignes = "".join(
         f"""<tr>
-          <td>{escape(t(nom, langue))}</td>
-          <td class="num">{escape(t(montant, langue))}</td>
-        </tr>""" for nom, montant in TARIFS)
+          <td><b>{escape(t(f"prix.tarif.{p}", langue))}</b></td>
+          <td>{escape(t(f"prix.tarif.{p}.contenu", langue))}</td>
+          <td class="num">{escape(t(f"prix.tarif.{p}.montant", langue))}</td>
+          <td>{escape(t(f"prix.tarif.{p}.delai", langue))}</td>
+        </tr>""" for p in TARIFS)
     return f"""<section class="bande section">
   <div class="enveloppe">
     <h2>{escape(t("prix.tarif.titre", langue))}</h2>
     <div class="defilant" style="margin-top:30px">
-      <table class="tableau">
+      <table class="tableau tableau-tarifs">
         <thead><tr>
           <th>{escape(t("prix.tarif.col_prestation", langue))}</th>
-          <th>{escape(t("prix.tarif.col_prix", langue))}</th>
+          <th>{escape(t("prix.tarif.col_contenu", langue))}</th>
+          <th class="num">{escape(t("prix.tarif.col_prix", langue))}</th>
+          <th>{escape(t("prix.tarif.col_delai", langue))}</th>
         </tr></thead>
         <tbody>{lignes}</tbody>
       </table>
     </div>
+    <p class="regle-legende">{escape(t("prix.tarif.note_delai", langue))}</p>
+    <p class="regle-legende">{escape(t("prix.tarif.note_opposable", langue))}</p>
     <p class="regle-legende">{escape(t("ml.editeur.tva", langue))}</p>
+    <p style="margin-top:26px;max-width:68ch">\
+{escape(t("prix.tarif.note_ecart", langue))}
+      <a href="#licence">{escape(t("prix.licence.titre", langue))}</a></p>
   </div>
 </section>"""
 
@@ -1033,7 +1040,7 @@ def page_prix(langue: str) -> str:
   </div>
 </section>
 
-<section class="bande bande-nuit section">
+<section class="bande bande-nuit section" id="licence">
   <div class="enveloppe">
     <h2>{escape(t("prix.licence.titre", langue))}</h2>
     <p class="chapeau">{escape(t("prix.licence.texte", langue))}</p>

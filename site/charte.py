@@ -645,6 +645,11 @@ text.cot-nom { stroke: none; }
   font-family: var(--f-mono); font-variant-numeric: tabular-nums;
   text-align: right; white-space: nowrap;
 }
+/* La grille des tarifs : sur un ecran etroit, elle defile au lieu d'ecraser
+   la colonne du contenu. Le papier, lui, ne defile pas. */
+.tableau-tarifs td:last-child { white-space: nowrap; }
+.tableau-tarifs .num { text-align: right; padding-right: 28px; }
+@media screen { .tableau-tarifs { min-width: 640px; } }
 .defilant { overflow-x: auto; }
 
 /* ---------- Liste de faits ---------- */

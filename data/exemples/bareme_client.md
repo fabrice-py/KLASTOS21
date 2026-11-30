@@ -1,7 +1,8 @@
 # Barème client — mode d'emploi
 
 KLASTOS21 n'impose aucune source de prix. Trois routes coexistent, et
-celle-ci est la seule qui soit **gratuite, opposable et immédiate**.
+celle-ci est la seule qui soit **sans licence de données à acquérir,
+opposable et immédiate**.
 
 ---
 

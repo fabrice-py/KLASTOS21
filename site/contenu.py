@@ -542,9 +542,9 @@ TEXTES: dict[str, dict[str, str]] = {
               "an identified quotation is not produced."},
     "methode.quatre.f4": {
         "fr": "<b>Aucun rapport opposable sans attestation de provenance.</b> "
-              "Le document le dit sur sa première page.",
+              "Le document mentionne l'attestation, ou son absence.",
         "en": "<b>No binding report without a provenance attestation.</b> "
-              "The document says so on its first page."},
+              "The document states the attestation, or its absence."},
 
     # ================================================================
     # Un rapport réel
@@ -690,12 +690,15 @@ TEXTES: dict[str, dict[str, str]] = {
               "rapport remis à un tiers, d'autres le réservent à un usage "
               "interne. KLASTOS21 distingue les deux et marque le rapport "
               "en conséquence, pour que vous ne découvriez pas la "
-              "contrainte après avoir envoyé le document.",
+              "contrainte après avoir envoyé le document. Un prix que "
+              "vous fournissez n'est pas une cotation que nous "
+              "rediffusons.",
         "en": "Not every quotation source may be redistributed. Some permit "
               "reproducing a figure in a report handed to a third party; "
               "others restrict it to internal use. KLASTOS21 distinguishes "
               "the two and marks the report accordingly, so you do not "
-              "discover the constraint after sending the document."},
+              "discover the constraint after sending the document. A "
+              "price you supply is not a quotation we redistribute."},
     "prix.licence.col_source": {
         "fr": "Source",
         "en": "Source"},
@@ -1360,21 +1363,107 @@ TEXTES: dict[str, dict[str, str]] = {
     "phase.Fe_metal.formule": {
         "fr": "Fe (usure, boîtiers)", "en": "Fe (wear, casings)"},
 
-    # Bloc de prix de la page Prix (point 2.4). 250 EUR HT le 29 novembre
-    # 2026, 710 EUR HT le 30. Aucun montant n'est change sans accord.
+    # La grille tarifaire, arretee le 30 novembre 2026 : celle du dossier de
+    # viabilite et du plan de creation. Aucun montant n'est change sans accord.
     "prix.tarif.titre": {
         "fr": "Le prix de la prestation",
         "en": "What the service costs"},
-    "prix.tarif.col_prestation": {"fr": "Prestation", "en": "Service"},
-    "prix.tarif.col_prix": {"fr": "Prix", "en": "Price"},
+    "prix.tarif.col_prestation": {
+        "fr": "Prestation",
+        "en": "Service"},
+    "prix.tarif.col_contenu": {
+        "fr": "Contenu",
+        "en": "Scope"},
+    "prix.tarif.col_prix": {
+        "fr": "Prix HT",
+        "en": "Price excl. VAT"},
+    "prix.tarif.col_delai": {
+        "fr": "Délai",
+        "en": "Turnaround"},
     "prix.tarif.premier": {
         "fr": "Premier bulletin, rapport complet",
         "en": "First bulletin, full report"},
-    "prix.tarif.premier.montant": {"fr": "Gratuit", "en": "Free"},
-    "prix.tarif.unite": {
-        "fr": "Analyse d'un bulletin, à l'unité",
-        "en": "Analysis of one bulletin, per unit"},
-    "prix.tarif.unite.montant": {"fr": "710 € HT", "en": "€710 excl. VAT"},
+    "prix.tarif.premier.contenu": {
+        "fr": "Pour un premier lot.",
+        "en": "For a first lot."},
+    "prix.tarif.premier.montant": {
+        "fr": "Gratuit",
+        "en": "Free"},
+    "prix.tarif.premier.delai": {
+        "fr": "48 h ouvrées*",
+        "en": "2 working days*"},
+    "prix.tarif.criblage": {
+        "fr": "Criblage de lot",
+        "en": "Lot screening"},
+    "prix.tarif.criblage.contenu": {
+        "fr": "Grandeurs déterminées, contrôle de cohérence, domaines "
+              "compatibles, recommandation de dosages "
+              "complémentaires, valorisation indicative.",
+        "en": "Determined quantities, consistency check, compatible "
+              "ranges, recommended additional assays, indicative "
+              "valuation."},
+    "prix.tarif.criblage.montant": {
+        "fr": "490 €",
+        "en": "€490"},
+    "prix.tarif.criblage.delai": {
+        "fr": "48 h ouvrées*",
+        "en": "2 working days*"},
+    "prix.tarif.client": {
+        "fr": "Analyse sur prix client",
+        "en": "Analysis on client-supplied prices"},
+    "prix.tarif.client.contenu": {
+        "fr": "Même analyse, établie sur le fichier de prix que "
+              "vous fournissez. Aucune licence de données à acquérir.",
+        "en": "The same analysis, built on the price file you supply. "
+              "No data licence to acquire."},
+    "prix.tarif.client.montant": {
+        "fr": "950 €",
+        "en": "€950"},
+    "prix.tarif.client.delai": {
+        "fr": "48 h ouvrées*",
+        "en": "2 working days*"},
+    "prix.tarif.methode": {
+        "fr": "Journée de méthode",
+        "en": "Method audit (one day)"},
+    "prix.tarif.methode.contenu": {
+        "fr": "Audit du protocole analytique : quels éléments doser, "
+              "dans quel ordre, et lesquels ne servent à rien.",
+        "en": "Audit of the analytical protocol: which elements to "
+              "assay, in which order, and which serve no purpose."},
+    "prix.tarif.methode.montant": {
+        "fr": "650 €",
+        "en": "€650"},
+    "prix.tarif.methode.delai": {
+        "fr": "1 jour",
+        "en": "1 day"},
+    "prix.tarif.contre": {
+        "fr": "Contre-expertise",
+        "en": "Independent counter-assessment"},
+    "prix.tarif.contre.contenu": {
+        "fr": "Instruction d'un litige sur un lot livré, rapport "
+              "contradictoire et pièces annexes.",
+        "en": "Examination of a dispute over a delivered lot, "
+              "adversarial report and supporting documents."},
+    "prix.tarif.contre.montant": {
+        "fr": "2 500 €",
+        "en": "€2,500"},
+    "prix.tarif.contre.delai": {
+        "fr": "2 semaines",
+        "en": "2 weeks"},
+    "prix.tarif.note_delai": {
+        "fr": "* Délai visé, à compter de la réception d'un bulletin "
+              "exploitable.",
+        "en": "* Target, from receipt of a usable assay certificate."},
+    "prix.tarif.note_opposable": {
+        "fr": "Une valorisation n'est opposable qu'avec une attestation de "
+              "provenance et des cotations de sept jours au plus.",
+        "en": "A valuation is defensible only with a provenance attestation "
+              "and quotations no more than seven days old."},
+    "prix.tarif.note_ecart": {
+        "fr": "Même analyse, autre base de prix : à 490 €, sur moyennes "
+              "publiques ; à 950 €, sur vos cotations datées.",
+        "en": "Same analysis, different price basis: at €490, on public "
+              "averages; at €950, on your own dated quotations."},
 
     "mentions-legales.titre_onglet": {
         "fr": "Mentions légales | KLASTOS21",
