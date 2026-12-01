@@ -133,7 +133,7 @@ def _glyphe(nom: str, cx: float, cy: float, zone: str) -> str:
 # Texte
 # --------------------------------------------------------------------------
 
-def _lignes(texte: str, par_ligne: int = 20, maxi: int = 3) -> list[str]:
+def _lignes(texte: str, par_ligne: int = 20, maxi: int = 4) -> list[str]:
     """
     Coupe un libelle en lignes courtes.
 

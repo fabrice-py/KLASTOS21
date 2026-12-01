@@ -1043,12 +1043,14 @@ TEXTES: dict[str, dict[str, str]] = {
         "en": "Assayed elements, not phases"},
     "proc.deconvolution.nom": {"fr": "Déconvolution", "en": "Deconvolution"},
     "proc.deconvolution.detail": {
-        "fr": "Ce que la donnée porte, et ce qu'elle ne porte pas",
-        "en": "What the data carries, and what it does not"},
+        "fr": "Un domaine quand la donnée ne tranche pas, "
+              "une valeur quand elle tranche",
+        "en": "A compatible range where the data does not "
+              "decide, a value where it does"},
     "proc.valeur.nom": {"fr": "Valeur payable", "en": "Payable value"},
     "proc.valeur.detail": {
-        "fr": "Une fourchette opposable, jamais un point",
-        "en": "A defensible range, never a point"},
+        "fr": "Une fourchette, jamais un point",
+        "en": "A range, never a point"},
     "cot.titre": {
         "fr": "Ce que vaut un prix d'il y a un mois",
         "en": "What a month-old price is worth"},

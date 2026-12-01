@@ -163,7 +163,7 @@ def test_aucun_libelle_ne_deborde_de_sa_cellule(cle, langue):
     """
     nom = contenu.t(f"proc.{cle}.nom", langue)
     detail = contenu.t(f"proc.{cle}.detail", langue)
-    for texte, par_ligne, maxi in ((nom, 16, 2), (detail, 21, 3)):
+    for texte, par_ligne, maxi in ((nom, 16, 2), (detail, 21, 4)):
         lignes = procede._lignes(texte, par_ligne, maxi)
         assert len(lignes) <= maxi, (
             f"{cle} [{langue}] : {len(lignes)} lignes pour {texte!r}")
