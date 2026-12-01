@@ -1,0 +1,40 @@
+Privacy | KLASTOS21
+KLASTOS21WHAT THE ASSAY PROVES
+HomeMethodA real reportPrices and sourcesOur missionContact
+fren
+Privacy
+Your bulletins are not ours.
+What we receive, why, where it is stored, for how long, and how to exercise your rights.
+Data controller
+The site publisher, identified in the legal notice. Contact: contact@klastos21.fr.
+Data received
+Through the form: name, organisation, profile, email, message and, where provided, the attached assay bulletin. The bulletin holds business data that belongs to your organisation.
+Purpose and legal basis
+Answering your request and producing the analysis report for the bulletin sent. No other use.
+Legal basis: steps taken at your request prior to entering into a contract (article 6(1)(b) GDPR).
+Where the data is stored
+In the publisher's Google Workspace account: the bulletin in Google Drive, the form fields in a Google Sheets spreadsheet, and an email notification carrying the link to the bulletin, not the file.
+Transfer outside the European Union: possible. These services are provided by Google. The site hosting terms name Google LLC, established in the United States, and provide that Google may process and store the data anywhere Google or its agents maintain facilities.
+Fonts are loaded from Google Fonts, a Google LLC service: each time a page is displayed, your browser sends your IP address to Google.
+Retention period
+The bulletin is moved to the Google Drive trash 30 days after it is received. Google Drive deletes it permanently 30 days later.
+The form fields are deleted 60 days after they are received. The notification email is moved to the trash 30 days after it is received, and Gmail deletes it permanently 30 days later.
+Your rights
+You may request access to your data, its rectification or erasure, the restriction of its processing, object to it or obtain its portability, by writing to contact@klastos21.fr.
+You may also lodge a complaint with the CNIL, the French data protection authority (cnil.fr).
+KLASTOS21
+WHAT THE ASSAY PROVES
+Secondary raw materials
+contact@klastos21.fr
+Product
+Method
+A real report
+OREAS check
+Prices and sources
+Company
+Our mission
+Contact
+Legal
+Legal notice
+Privacy
+KLASTOS21 is a decision-support tool. A report produced without a provenance attestation, or marked non-binding, is not a contractual document. Quoted prices come from the sources declared on the Prices and sources page, with their date and redistribution licence.

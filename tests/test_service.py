@@ -59,7 +59,8 @@ def _bulletin_present():
 
 def _demande(**kw) -> Demande:
     base = dict(bulletin=BULLETIN, provenance="vehicule_electrique",
-                attestee=True, tirages=30, graine=0, emis_le=AUJ)
+                attestee=True, tirages=30, graine=0, emis_le=AUJ,
+                client="Essai")
     base.update(kw)
     return Demande(**base)
 
@@ -236,7 +237,7 @@ def test_un_bulletin_en_memoire_donne_le_meme_resultat_qu_un_fichier():
 
     par_fichier = analyser(_demande())
     par_memoire = analyser(_demande(bulletin=None, lignes=lignes,
-                                    lot_id=par_fichier.rapport.lot_id))
+                                    fichier=BULLETIN.name))
 
     assert (par_memoire.lecture.measured_elements
             == par_fichier.lecture.measured_elements)

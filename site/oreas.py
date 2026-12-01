@@ -44,7 +44,7 @@ _FIGURE = (
 @functools.lru_cache(maxsize=1)
 def analyse() -> Analyse:
     return analyser(Demande(bulletin=BULLETIN, provenance=PROVENANCE,
-                            attestee=False))
+                            attestee=False, exemple=True))
 
 
 def _resultat(cle: str):
@@ -119,14 +119,16 @@ SHA256_DOCUMENTE = ("fb7fab6f2d106e8d6a5b78518c56f02e3617d51a37791c0c19921fa"
 
 
 def statut_document(langue: str) -> str:
-    """Le titre de premiere page du rapport OREAS, tel que le moteur l'ecrit."""
-    from klastos.report import mentions_de_statut
-    rapport = analyse().rapport
-    avant, rapport.langue = rapport.langue, langue
-    try:
-        return mentions_de_statut(rapport)[0][0].rstrip(".")
-    finally:
-        rapport.langue = avant
+    """L'estampille, puis le statut, tels que le moteur les ecrit."""
+    from klastos import i18n
+    r = analyse().rapport
+    statut = i18n.t(f"rapport.statut.{r.meta['statut']}.titre", langue)
+    return statut.rstrip(".")
+
+
+def estampille(langue: str) -> str:
+    from klastos import i18n
+    return i18n.t(f"rapport.{analyse().rapport.estampille}.page", langue)
 
 
 def validation() -> dict:

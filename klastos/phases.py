@@ -112,13 +112,13 @@ PHASES: dict[str, dict] = {
     },
     # ---- Collecteurs de courant -------------------------------------------
     "Cu_metal": {
-        "label": "Cuivre metallique",
+        "label": "Cuivre métallique",
         "formula": "Cu (collecteur anode)",
         "group": GROUP_COLLECTEUR,
         "composition": {"Cu": 1.0},
     },
     "Al_metal": {
-        "label": "Aluminium metallique",
+        "label": "Aluminium métallique",
         "formula": "Al (collecteur cathode)",
         "group": GROUP_COLLECTEUR,
         "composition": {"Al": 1.0},
@@ -131,15 +131,15 @@ PHASES: dict[str, dict] = {
         "composition": {"C": 2.0, "H": 2.0, "F": 2.0},
     },
     "LiPF6": {
-        "label": "Sel d'electrolyte residuel",
+        "label": "Sel d'électrolyte résiduel",
         "formula": "LiPF6",
         "group": GROUP_ELECTROLYTE,
         "composition": {"Li": 1.0, "P": 1.0, "F": 6.0},
     },
     # ---- Impuretes --------------------------------------------------------
     "Fe_metal": {
-        "label": "Fer metallique",
-        "formula": "Fe (usure, boitiers)",
+        "label": "Fer métallique",
+        "formula": "Fe (usure, boîtiers)",
         "group": GROUP_IMPURETE,
         "composition": {"Fe": 1.0},
     },

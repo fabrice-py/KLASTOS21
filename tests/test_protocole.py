@@ -385,12 +385,13 @@ def test_le_module_pricing_a_bien_disparu():
 # ==========================================================================
 
 def test_les_trois_statuts_sont_documentes(texte):
-    from klastos.report import MENTION_MAL_DETERMINE
+    from klastos import i18n
 
-    assert contient(texte, "ferme mais mal déterminée")
+    assert contient(texte, "mal déterminée")
     assert contient(texte, "déterminée en théorie, fourchette trop large en pratique")
     assert contient(texte, "non identifiable")
-    assert "mal determinee" in MENTION_MAL_DETERMINE.replace("é", "e")
+    assert "Mal déterminé" in i18n.t("rapport.note.criteres", "fr",
+                                     plancher="0,5")
 
 
 def test_le_critere_d_exploitabilite_est_relatif(texte):
@@ -606,8 +607,8 @@ def test_une_largeur_n_est_jamais_etiquetee_ferme(texte):
 def test_le_critere_de_decision_du_dosage_est_ecrit(texte):
     """Une demi-plage : le seul nombre dont le client ait besoin."""
     assert contient(texte, "Ce qu'un dosage d'oxygène apporterait")
-    assert contient(texte, "Le critère de décision est une demi-plage")
-    assert contient(texte, "u < plage / 2")
+    assert contient(texte, "Le critère de décision est un demi-domaine")
+    assert contient(texte, "u < domaine / 2")
 
 
 def test_le_verrou_contre_la_precision_fictive_est_ecrit(texte):
@@ -620,7 +621,7 @@ def test_le_verrou_contre_la_precision_fictive_est_ecrit(texte):
     assert contient(texte, "Le scénario balaie, il ne se pose jamais sur un point")
     assert contient(texte, "piège du sommet dans sa forme la plus pure")
     assert "ne réinjecte jamais" in MENTION_SCENARIO_PIEGE
-    assert "balayant toute la plage compatible" in MENTION_SCENARIO_PIEGE
+    assert "balayant tout le domaine compatible" in MENTION_SCENARIO_PIEGE
 
 
 def test_l_inutilite_du_dosage_sur_la_ventilation_est_declaree(texte):

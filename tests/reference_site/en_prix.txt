@@ -1,0 +1,125 @@
+Prices and sources | KLASTOS21
+KLASTOS21WHAT THE ASSAY PROVES
+HomeMethodA real reportPrices and sourcesOur missionContact
+fren
+Prices and sources
+A valuation is worth its source.
+Every price KLASTOS21 displays carries its source, its date and its redistribution licence. A price whose origin we cannot state is not displayed.
+What the service costs
+Service
+Scope
+Price excl. VAT
+Turnaround
+First bulletin, full report
+For a first lot.
+Free
+2 working days*
+Lot screening
+Determined quantities, consistency check, compatible ranges, recommended additional assays, indicative valuation.
+€490
+2 working days*
+Analysis on client-supplied prices
+The same analysis, built on the price file you supply. No data licence to acquire.
+€950
+2 working days*
+Method audit (one day)
+Audit of the analytical protocol: which elements to assay, in which order, and which serve no purpose.
+€650
+1 day
+Independent counter-assessment
+Examination of a dispute over a delivered lot, adversarial report and supporting documents.
+€2,500
+2 weeks
+* Target, from receipt of a usable assay certificate.
+A valuation is defensible only with a provenance attestation, quotations no more than seven days old and validated commercial terms no more than sixty days old. The mass the bulletin does not explain widens the range.
+VAT not applicable, article 293 B of the French tax code (CGI).
+Same analysis, different price basis: at €490, on public averages; at €950, on your own dated quotations.
+What the licence changes
+What a month-old price is worth
+Four payable metals, rebased to 100 in 2021. Battery-grade lithium carbonate went from 11,700 to 63,700 dollars per tonne in a year, then down to 9,000 four years later. Over the same period copper moved by 9 %.
+25
+50
+100
+200
+400
+2021
+2022
+2023
+2024
+2025
+7 days, to scale
+Index, base 100 in 2021, logarithmic scale
+Lithium
+Cobalt
+Nickel
+Copper
+Lithium was multiplied by 5.4 between 2021 and 2022.Source: USGS, Mineral Commodity Summaries 2026, annual averages. London Metal Exchange quotations, except lithium (real price, battery grade). All four are listed 2025 critical minerals.
+In detail
+Metal
+Unit
+2021
+2022
+2023
+2024
+2025
+Lithium
+dollars per tonne
+11,700
+63,700
+39,000
+11,800
+9,000
+Cobalt
+dollars per pound
+23.17
+28.83
+15.48
+11.84
+15
+Nickel
+dollars per tonne
+18,476
+25,815
+21,495
+16,812
+15,000
+Copper
+cents per pound
+422.5
+399.8
+384.8
+414.7
+440
+Logarithmic scale: a doubling and a halving take the same height.
+This is why KLASTOS21 refuses to value a lot on a quotation older than seven days. The refusal is not for show: on this market a stale price is not an approximate price, it is a different price.
+The dollar as pivot, and why
+The tool's plausibility bands are denominated in dollars. Converting a valuation into another currency is therefore possible, but goes through an explicit pivot, with a dated rate that you supply. KLASTOS21 integrates no rate source, and that is a decision: a rate silently fetched over a network is a figure nobody answers for. A rate that is too old is flagged.
+History is kept
+The quotations and rates used are recorded with their date. A report issued six months ago can therefore be re-read with the prices of the time, not today's, which is the only honest way to revisit a past decision.
+What the licence changes
+Not every quotation source may be redistributed. Some permit reproducing a figure in a report handed to a third party; others restrict it to internal use. KLASTOS21 distinguishes the two and marks the report accordingly, so you do not discover the constraint after sending the document. A price you supply is not a quotation we redistribute.
+Source
+Coverage
+Redistribution
+World Bank Pink Sheet
+Aluminium, copper, nickel
+Permitted
+Internal record
+As supplied
+To be declared
+KLASTOS21
+WHAT THE ASSAY PROVES
+Secondary raw materials
+contact@klastos21.fr
+Product
+Method
+A real report
+OREAS check
+Prices and sources
+Company
+Our mission
+Contact
+Legal
+Legal notice
+Privacy
+KLASTOS21 is a decision-support tool. A report produced without a provenance attestation, or marked non-binding, is not a contractual document. Quoted prices come from the sources declared on the Prices and sources page, with their date and redistribution licence.

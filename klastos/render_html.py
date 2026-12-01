@@ -32,8 +32,10 @@ import html as _html
 import re as _re
 
 from . import i18n, marque
+from .conclusion import EN_TETE
 from .report import (LIGNE_PAYABLE, SECTION_CONSEIL, SECTION_DIAGNOSTIC,
-                     SECTION_DRX, SECTION_REDUIRE, SECTION_SCENARIO,
+                     SECTION_DRX, SECTION_FERMES,
+                     SECTION_MAL_DETERMINEES, SECTION_REDUIRE, SECTION_SCENARIO,
                      SECTION_SENSIBLES, SECTION_VALORISATION, TITRE_CONSEIL,
                      TITRE_DRX, TITRE_SCENARIO, LotReport, ReportRow,
                      ReportSection, COLONNES_PRIX, STATUT_OPPOSABLE,
@@ -212,11 +214,20 @@ header { margin-bottom: 10mm; }
 }
 .banniere b { font-family: var(--f-display); }
 .banniere-ok { background: var(--green-soft); border-left-color: var(--green); }
-.conclusion { margin: 4mm 0; break-inside: avoid; }
-.conclusion h3, .suite h3 {
-  font-family: var(--f-display); font-size: 9pt; margin: 2.5mm 0 1mm;
+.epreuve { background: var(--rust-soft); border-left-color: var(--rust); }
+.conclusion { margin: 4mm 0 5mm; break-inside: avoid; }
+/* Le niveau le plus fort de la page, apres le titre du document. */
+.conclusion h3 {
+  font-size: 13.5pt; line-height: 1.15; letter-spacing: -0.01em;
+  margin: 3.5mm 0 1.5mm; padding-top: 1.6mm; border-top: 1.5pt solid var(--ink);
 }
-.conclusion ul { font-size: 8.5pt; }
+.suite h3 { font-size: 9pt; margin: 2.5mm 0 1mm; }
+.conclusion ul { font-size: 9pt; }
+.grades { display: flex; flex-wrap: wrap; gap: 0 6mm; margin: 0 0 1.5mm; }
+.grades span { font-family: var(--f-mono); font-size: 8.5pt; }
+.grades i { font-style: normal; color: var(--muted); margin-right: 1.4mm; }
+.grades-1 span { font-size: 12pt; font-weight: 500; }
+.grades-n { font-size: 9pt; margin-bottom: 1mm; }
 .suite { break-inside: avoid; }
 .conclusion li { margin-bottom: .6mm; }
 .prix-utilises { font-size: 8.5pt; }
@@ -255,6 +266,12 @@ header { margin-bottom: 10mm; }
   font-family: var(--f-mono); font-size: 13pt; font-weight: 500;
   margin-top: 1.5mm; font-variant-numeric: tabular-nums;
 }
+/* L'etat s'ecrit, avec une forme : la couleur seule ne se lit pas. */
+.tuile-e { font-size: 8.5pt; margin-top: .8mm; }
+.tuile.ok .tuile-e { color: var(--green); }
+.tuile.alerte .tuile-e { color: var(--amber); }
+.tuile.rejet .tuile-e { color: var(--rust); }
+.tuile.neutre .tuile-e { color: var(--muted); }
 .tuile.ok .tuile-v { color: var(--green); }
 .tuile.alerte .tuile-v { color: var(--amber); }
 .tuile.rejet .tuile-v { color: var(--rust); }
@@ -265,7 +282,11 @@ header { margin-bottom: 10mm; }
 
 /* ---------- Sections ---------- */
 section { margin-bottom: 9mm; }
-.intro { font-size: 9.5pt; color: var(--muted); margin-bottom: 4mm; }
+.intro { font-size: 9.5pt; color: var(--muted); max-width: 110mm; }
+.tete { margin-bottom: 3mm; }
+.tete-barre { display: flex; justify-content: space-between; letter-spacing: .02em; }
+.ident { display: grid; grid-template-columns: auto auto; gap: 0 3mm; text-align: left; }
+tr.suite-t { display: none; }
 
 table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
 th {
@@ -296,7 +317,7 @@ tr:last-child td { border-bottom: 0; }
   text-transform: uppercase;
 }
 .st-ferme  { color: var(--accent); }
-.st-large  { color: var(--amber); }
+.st-large  { color: var(--accent); }
 .st-ouvert { color: var(--rust); }
 
 /* ---------- Barres d'intervalle ----------
@@ -320,9 +341,11 @@ tr:last-child td { border-bottom: 0; }
   border: 0.5pt solid var(--line-strong);
   /* Reperes au quart. Ils situent la valeur sans qu'on ait a lire les
      bornes de l'echelle sous le tableau. */
-  background-image: repeating-linear-gradient(
-    to right, transparent 0 calc(25% - 0.25pt),
-    var(--line) calc(25% - 0.25pt) 25%);
+  background:
+    linear-gradient(var(--line-strong), var(--line-strong)) 25% 0 / .5pt 100% no-repeat,
+    linear-gradient(var(--line-strong), var(--line-strong)) 50% 0 / .5pt 100% no-repeat,
+    linear-gradient(var(--line-strong), var(--line-strong)) 75% 0 / .5pt 100% no-repeat,
+    var(--paper);
 }
 .bande {
   position: absolute; top: 1.5pt; bottom: 1.5pt;
@@ -338,7 +361,19 @@ tr:last-child td { border-bottom: 0; }
 /* Une grandeur FERME est un trait net : largeur minimale genereuse, pour
    qu'elle se lise comme une certitude et non comme une bande ecrasee. */
 .b-ferme  { background: var(--accent); min-width: 3pt; }
-.b-large  { background: var(--amber); min-width: 3pt; }
+/* LA FORME DIT LA DETERMINATION : plein pour ferme, hachure pour mal
+   determine, meme couleur. Se lit aussi en noir et blanc. */
+.b-large  {
+  background: repeating-linear-gradient(
+    -45deg, var(--accent) 0 1.2pt, var(--bg) 1.2pt 2.8pt);
+  border: 0.75pt solid var(--accent); min-width: 3pt;
+}
+/* Au-dela de l'echelle : la barre est pleine, et une fleche le dit. */
+.deborde::after {
+  content: "\203A"; position: absolute; right: 1pt; top: -3.5pt;
+  font: 700 10pt var(--f-body); color: var(--ink); background: var(--bg);
+  line-height: 1; padding: 0 1pt; top: 0;
+}
 /* Un DOMAINE COMPATIBLE est une bande pleine et translucide, pas un
    contour vide : « large et flou » doit se voir comme tel. Le contour
    seul se lisait comme une boite, donc comme une borne nette. */
@@ -347,9 +382,6 @@ tr:last-child td { border-bottom: 0; }
   border: 0.5pt solid var(--rust); min-width: 3pt;
 }
 .b-irr    { background: var(--rust); min-width: 3pt; }
-/* Les bornes de l'echelle sont DANS la cellule de la piste : leur
-   alignement ne depend donc d'aucune largeur declaree. */
-tfoot td { border: 0; padding-top: 1.5mm; padding-bottom: 0; }
 .echelle {
   display: flex; justify-content: space-between;
   font-family: var(--f-mono); font-size: 6.5pt; color: var(--muted);
@@ -364,7 +396,11 @@ tfoot td { border: 0; padding-top: 1.5mm; padding-bottom: 0; }
   vertical-align: -0.5pt;
 }
 .lg-ferme { background: var(--accent); }
-.lg-large { background: var(--amber); }
+.lg-large {
+  background: repeating-linear-gradient(
+    -45deg, var(--accent) 0 1.2pt, var(--bg) 1.2pt 2.8pt);
+  border: 0.75pt solid var(--accent);
+}
 .lg-ouvert { background: var(--rust); opacity: 0.30;
              border: 0.5pt solid var(--rust); }
 .lg-irr { background: var(--rust); }
@@ -377,6 +413,7 @@ tfoot td { border: 0; padding-top: 1.5mm; padding-bottom: 0; }
 /* ---------- Notes, listes, annexes ---------- */
 .note {
   font-size: 8.5pt; color: var(--muted); font-style: italic;
+  max-width: 98mm;
   margin-top: 3mm; padding-left: 3mm; border-left: 1.5pt solid var(--line-strong);
 }
 ul { margin: 0; padding-left: 5mm; font-size: 9.5pt; }
@@ -391,7 +428,16 @@ footer {
 }
 
 /* ---------- Impression ---------- */
-@page { size: A4; margin: 14mm 12mm 16mm; }
+/* NOS MARGES. Des qu'une page en declare, en haut ET en bas, Edge et Chrome
+   retirent leur en-tete et leur pied - adresse du fichier, heure,
+   pagination - y compris a l'impression manuelle. `__HAUT__` et `__PIED__`
+   sont remplaces au rendu. */
+@page {
+  size: A4; margin: 14mm 12mm 16mm;
+  @top-left { content: "__HAUT__"; font: bold 9pt "Times New Roman", serif; color: #9D3A1C; }
+  @bottom-left { content: "__PIED__"; font: 7.5pt "Times New Roman", serif; color: #5A6472; }
+  @bottom-right { content: counter(page) " / " counter(pages); font: 7.5pt "Times New Roman", serif; color: #5A6472; }
+}
 @media print {
   html, body { background: #FFF; }
   /* Le filet lateral de 0,75 pt n'est pas de la coquetterie : sans lui, les
@@ -403,8 +449,35 @@ footer {
      pouvoir se couper : une section plus longue qu'une page, declaree
      insecable, est repoussee en entier et laisse une demi-page blanche. */
   .verdict, .tuiles, .banniere { break-inside: avoid; }
-  tr, h2, .legende, .note { break-inside: avoid; }
-  h2 { break-after: avoid; }
+  tr, h2, .legende, .note, .intro { break-inside: avoid; }
+  h2, h3, .intro, thead { break-after: avoid; }
+  .legende { break-before: avoid; }
+  table.entier { break-inside: avoid; }
+  /* Trois lignes au moins de chaque cote d'une coupure. */
+  tr.debut { break-after: avoid; }
+  tr.fin { break-before: avoid; }
+  /* LE TITRE « (suite) ». La ligne fait partie de l'en-tete, que le
+     navigateur reprend sur chaque page ; sur la premiere, le bloc de titre,
+     opaque, la recouvre. */
+  .tete-suite { position: relative; z-index: 1; background: #FFF; padding-bottom: 6mm; margin-bottom: -6mm; break-after: avoid; }
+  tr.suite-t { display: table-row; }
+  tr.suite-t th {
+    height: 6mm; padding: 0; vertical-align: top; border: 0;
+    font: 700 12pt var(--f-display); letter-spacing: 0;
+    text-transform: none; color: var(--ink);
+  }
+  section { margin-bottom: 6mm; }
+  header { margin-bottom: 3mm; }
+  .titre-bloc { margin-top: 0; padding-bottom: 2.5mm; }
+  .soustitre { margin-top: 2.5mm; }
+  .banniere { margin: 2mm 0; padding: 2.5mm 4mm; }
+  .verdict { margin: 0 0 4mm; padding: 3mm 5mm; }
+  .verdict-v { margin-top: 0; }
+  .verdict-n { margin-top: .5mm; }
+  .tuiles { margin-bottom: 4mm; }
+  .tuile { padding: 2.5mm 4mm; }
+  .conclusion { margin: 2mm 0 3mm; }
+  .conclusion h3 { margin-top: 2.5mm; }
   thead { display: table-header-group; }   /* en-tetes repris apres un saut */
   a { color: inherit; text-decoration: none; }
 }
@@ -433,6 +506,15 @@ def _sans_commentaires(css: str) -> str:
 
 #: Ce qui part reellement dans le document livre. Calcule une fois.
 CSS_LIVRE = _sans_commentaires(CSS)
+
+
+def _css(rapport: LotReport, lg: str) -> str:
+    """La feuille livree, marges de page comprises."""
+    num = rapport.meta.get("numero", "")
+    pied = "KLASTOS21" + (f" \u00b7 {num}" if num else "")
+    e = rapport.estampille
+    haut = i18n.t(f"rapport.{e}.page", lg) if e else ""
+    return CSS_LIVRE.replace("__HAUT__", haut).replace("__PIED__", pied)
 
 
 def _e(texte: object) -> str:
@@ -504,6 +586,25 @@ def _barre(ligne: ReportRow, echelle: float, vocabulaire: dict | None = None) ->
             f'style="left:{gauche:.2f}%;width:{largeur:.2f}%"></span></div>')
 
 
+#: Echelle COMMUNE des barres de precision : ± 40 %.
+ECHELLE_PRECISION = 0.40
+
+
+def _barre_precision(ligne: ReportRow) -> str:
+    """
+    Pour une grandeur ferme, la PRECISION et non la magnitude : sur une
+    echelle de 0 a 60 %, P a 0,14 % et C a 54 % ne peuvent pas coexister.
+    """
+    if not ligne.has_bar or not ligne.point or ligne.point <= 0:
+        return ""
+    part = (ligne.high - ligne.low) / 2.0 / ligne.point / ECHELLE_PRECISION
+    classe = "b-ferme" if ligne.status == "ferme" else "b-large"
+    if part > 1.0:
+        classe += " deborde"
+    return (f'<div class="piste"><span class="bande {classe}" '
+            f'style="left:0;width:{min(part, 1.0) * 100:.2f}%"></span></div>')
+
+
 def _precision(ligne: ReportRow, lg: str) -> str:
     """
     La demi-largeur de l'intervalle, en pourcentage de la valeur centrale.
@@ -535,6 +636,15 @@ def _precision(ligne: ReportRow, lg: str) -> str:
     return f"± {relatif * 100:.0f} %"
 
 
+#: En dessous, un tableau ne se coupe pas.
+LIGNES_INSECABLES = 6
+
+
+def _insecable(section: ReportSection) -> bool:
+    return (len(section.rows) < LIGNES_INSECABLES
+            or section.cle == SECTION_REDUIRE)
+
+
 def _tableau(section: ReportSection, lg: str = i18n.DEFAUT) -> str:
     echelle = _echelle(section)
     avec_barres = any(r.has_bar for r in section.rows)
@@ -542,13 +652,30 @@ def _tableau(section: ReportSection, lg: str = i18n.DEFAUT) -> str:
     vocabulaire = VOCABULAIRE_LARGEUR.get(section.cle)
     largeur = vocabulaire is not None
 
-    L: list[str] = ["<table>", "<thead><tr>",
+    prec = section.cle == SECTION_FERMES
+    n = len(section.rows)
+    cols = 3 + avec_barres + (not largeur and any(
+        r.point is not None and r.low is not None for r in section.rows))
+    entier = _insecable(section)
+    suite = i18n.t("rapport.doc.suite", lg, titre=section.title)
+    L: list[str] = ['<table class="entier">' if entier else "<table>",
+                    "<thead>" + ("" if entier else
+                     f'<tr class="suite-t" aria-hidden="true">'
+                     f'<th colspan="{cols}">{_e(suite)}</th></tr>') + "<tr>",
                     f'<th class="c-lab">'
                     f'{_e(i18n.t("rapport.doc.col_grandeur", lg))}</th>']
     if avec_barres:
-        entete = i18n.t("rapport.doc.col_largeur" if largeur
+        entete = i18n.t("rapport.doc.col_incertitude" if prec
+                        else "rapport.doc.col_largeur" if largeur
                         else "rapport.doc.col_domaine", lg)
-        L.append(f'<th class="c-bar">{_e(entete)}</th>')
+        unite = i18n.t("rapport.doc.unite_points", lg) if largeur else "%"
+        haut = (f"± {ECHELLE_PRECISION * 100:.0f} %" if prec
+                else f"{echelle * 100:.0f} {unite}")
+        # L'echelle est DANS la cellule d'en-tete de la piste : elle se lit
+        # avant les barres, et son alignement ne depend d'aucun calcul.
+        L.append(f'<th class="c-bar">{_e(entete)}'
+                 f'<div class="echelle"><span>0</span>'
+                 f'<span>{_e(haut)}</span></div></th>')
     # La colonne n'apparait que si la section porte de vraies VALEURS
     # CENTRALES. Deux cas l'excluent, et le second etait un piege.
     #
@@ -571,16 +698,21 @@ def _tableau(section: ReportSection, lg: str = i18n.DEFAUT) -> str:
     L += [f'<th class="c-st">{_e(i18n.t("rapport.doc.col_statut", lg))}</th>',
           "</tr></thead><tbody>"]
 
-    for r in section.rows:
+    for k, r in enumerate(section.rows):
         if largeur:
             cle_st, classe, _ = vocabulaire.get(r.status, ("", "", ""))
         else:
             cle_st, classe = STATUTS.get(r.status, ("", ""))
+            if section.cle == SECTION_MAL_DETERMINEES:
+                cle_st = "rapport.statut.mal_determinee"
         libelle = i18n.t(cle_st, lg) if cle_st else ""
-        L.append("<tr>")
+        L.append('<tr class="debut">' if k < 2 else
+                 '<tr class="fin">' if k >= n - 2 else "<tr>")
         L.append(f'<td class="c-lab">{_e(r.label)}</td>')
         if avec_barres:
-            L.append(f'<td class="c-bar">{_barre(r, echelle, vocabulaire)}</td>')
+            barre = (_barre_precision(r) if prec
+                     else _barre(r, echelle, vocabulaire))
+            L.append(f'<td class="c-bar">{barre}</td>')
         L.append(f'<td class="c-val val">{_e(r.value)}</td>')
         if avec_precision:
             L.append(f'<td class="c-prec prec">'
@@ -590,21 +722,6 @@ def _tableau(section: ReportSection, lg: str = i18n.DEFAUT) -> str:
         L.append("</tr>")
     L.append("</tbody>")
 
-    # Les bornes de l'echelle vont DANS le tableau, en pied de la colonne de
-    # la piste. Posees dessous en bloc libre, elles s'etalaient sur toute la
-    # largeur : le « 0 % » tombait sous les libelles et le maximum sous les
-    # statuts, soit de part et d'autre d'une piste qui n'occupe qu'un quart
-    # de la ligne. Les caler sur les largeurs declarees ne suffisait pas :
-    # quand la colonne de precision manque, les colonnes ne somment plus a
-    # 100 % et le navigateur redistribue le reste a sa guise. Dans une
-    # cellule, l'alignement ne depend plus d'aucun calcul.
-    if avec_barres:
-        unite = i18n.t("rapport.doc.unite_points", lg) if largeur else "%"
-        apres_piste = 2 + (1 if avec_precision else 0)
-        L.append(f'<tfoot><tr><td></td><td class="c-bar">'
-                 f'<div class="echelle"><span>0 {_e(unite)}</span>'
-                 f'<span>{echelle * 100:.0f} {_e(unite)}</span></div>'
-                 f'</td><td colspan="{apres_piste}"></td></tr></tfoot>')
     L.append("</table>")
     if avec_barres:
         statuts = {r.status for r in section.rows if r.has_bar}
@@ -644,6 +761,11 @@ def _tableau(section: ReportSection, lg: str = i18n.DEFAUT) -> str:
     return "".join(L)
 
 
+#: Une forme par etat : l'etat se lit sans la couleur.
+FORME_ETAT = {"ok": "\u25cf", "alerte": "\u25b2", "rejet": "\u25a0",
+              "neutre": "\u25cb"}
+
+
 def _tuiles(rapport: LotReport) -> str:
     """
     Bandeau de diagnostic, extrait de la première section.
@@ -661,6 +783,7 @@ def _tuiles(rapport: LotReport) -> str:
     # le bouclage apres conversion, que le lecteur prenait alors pour le
     # verdict alors que celui-ci porte sur le bulletin tel que lu.
     autorisees = {"ok", "alerte", "rejet", "neutre"}
+    lg = i18n.langue_valide(rapport.langue)
     colonnes = max(1, min(4, len(diag.rows)))
     L = [f'<div class="tuiles" style="grid-template-columns:'
          f'repeat({colonnes},1fr)">']
@@ -669,7 +792,9 @@ def _tuiles(rapport: LotReport) -> str:
         L.append(
             f'<div class="tuile {classe}">'
             f'<div class="tuile-k">{_e(r.label)}</div>'
-            f'<div class="tuile-v">{_e(r.value)}</div></div>'
+            f'<div class="tuile-v">{_e(r.value)}</div>'
+            f'<div class="tuile-e">{FORME_ETAT[classe]} '
+            f'{_e(i18n.t(f"rapport.etat.{classe}", lg))}</div></div>'
         )
     L.append("</div>")
     return "".join(L)
@@ -708,6 +833,21 @@ def _verdict(rapport: LotReport) -> str:
     )
 
 
+def _teneurs(teneurs, lg: str) -> str:
+    """Les teneurs fermes, les metaux payables d'abord et en plus grand."""
+    L = ['<p class="grades-n">'
+         + _e(i18n.t("rapport.conclusion.teneurs_tete", lg, n=len(teneurs)))
+         + "</p>"]
+    for k, groupe in (
+            (1, [x for x in teneurs if x[0] in EN_TETE]),
+            (2, [x for x in teneurs if x[0] not in EN_TETE])):
+        if groupe:
+            L.append(f'<div class="grades grades-{k}">' + "".join(
+                f"<span><i>{_e(el)}</i>{_e(v)}</span>" for el, v in groupe)
+                + "</div>")
+    return "".join(L)
+
+
 def to_html(rapport: LotReport) -> str:
     """Rend le rapport en un document HTML autonome, prêt à imprimer."""
     lg = i18n.langue_valide(rapport.langue)
@@ -715,12 +855,13 @@ def to_html(rapport: LotReport) -> str:
         "<!doctype html>", f'<html lang="{lg}">', "<head>",
         '<meta charset="utf-8">',
         '<meta name="viewport" content="width=device-width, initial-scale=1">',
-        f"<title>KLASTOS21 : lot {_e(rapport.lot_id)}</title>",
+        f"<title>KLASTOS21 : "
+        f"{_e(rapport.meta.get('numero') or rapport.lot_id)}</title>",
         '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
         '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?'
         'family=Archivo:wght@600;700&family=IBM+Plex+Mono:wght@400;500&'
         'family=IBM+Plex+Sans:wght@400;500&display=swap">',
-        f"<style>{CSS_LIVRE}</style>", "</head>", "<body>",
+        "<style>" + _css(rapport, lg) + "</style>", "</head>", "<body>",
     ]
 
     # --- en-tête ---------------------------------------------------------
@@ -731,14 +872,10 @@ def to_html(rapport: LotReport) -> str:
         f'<div class="soustitre">'
         f'{_e(i18n.t("rapport.doc.soustitre", lg))}</div>',
         '<div class="titre-bloc">',
-        f'<h1>{_e(i18n.t("rapport.doc.titre_nu", lg))}<br>'
-        f"{_e(rapport.lot_id)}</h1>",
-        '<div class="meta">'
-        f'{_e(i18n.t("rapport.doc.client", lg))}&nbsp;: '
-        f"<b>{_e(rapport.client)}</b><br>"
-        f'{_e(i18n.t("rapport.doc.emis_le", lg))} '
-        f"<b>{_e(rapport.issued_on.isoformat())}</b>"
-        "</div>",
+        f'<h1>{_e(i18n.t("rapport.doc.titre_nu", lg))}</h1>',
+        '<div class="meta ident">' + "".join(
+            f"<span>{_e(k)}</span><b>{_e(v)}</b>"
+            for k, v in rapport.identite()) + "</div>",
         "</div>", "</header>",
     ]
 
@@ -746,14 +883,21 @@ def to_html(rapport: LotReport) -> str:
             mentions_de_statut(rapport)):
         ok = (" banniere-ok" if k == 0 and rapport.meta.get("statut") == STATUT_OPPOSABLE
               and not rapport.is_demo else "")
+        if k == 0 and rapport.estampille:
+            ok = " epreuve"
         L.append(f'<div class="banniere{ok}"><b>{_e(titre)}</b> '
                  f'{_e(texte)}</div>')
     blocs = blocs_de_conclusion(rapport)
     if blocs:
         L.append('<div class="conclusion">')
-        for titre, lignes in blocs:
-            L.append(f"<h3>{_e(titre)}</h3><ul>"
-                     + "".join(f"<li>{_e(x)}</li>" for x in lignes) + "</ul>")
+        teneurs = rapport.meta["conclusion"].teneurs
+        for k, (titre, lignes) in enumerate(blocs):
+            L.append(f"<h3>{_e(titre)}</h3>")
+            if k == 0 and teneurs:
+                L.append(_teneurs(teneurs, lg))
+                lignes = lignes[1:]        # la meme liste, en phrase
+            L.append("<ul>" + "".join(f"<li>{_e(x)}</li>" for x in lignes)
+                     + "</ul>")
         L.append("</div>")
 
     L.append(_verdict(rapport))
@@ -768,9 +912,11 @@ def to_html(rapport: LotReport) -> str:
         if s.cle == SECTION_DIAGNOSTIC:
             continue                      # déjà rendu en tuiles
         L.append("<section>")
-        L.append(f"<h2>{_e(s.title)}</h2>")
+        recouvre = " tete-suite" if s.rows and not _insecable(s) else ""
+        L.append(f'<div class="tete{recouvre}"><h2>{_e(s.title)}</h2>')
         if s.intro:
             L.append(f'<p class="intro">{_e(s.intro)}</p>')
+        L.append("</div>")
         if s.rows:
             L.append(_tableau(s, lg))
         for n in s.notes:

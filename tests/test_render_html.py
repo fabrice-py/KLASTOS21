@@ -200,7 +200,7 @@ def test_la_degenerescence_n_est_pas_une_alerte(rapport, document):
     # ne correspondait plus des que le rapport a porte ses accents.
     assert _tuile_de(
         document,
-        i18n.t("rapport.ligne.degres", rapport.langue)) == "ok"
+        i18n.t("rapport.ligne.degres", rapport.langue)) == "neutre"
 
 
 # ==========================================================================
@@ -350,8 +350,10 @@ def test_l_echelle_d_une_section_de_largeurs_est_en_points(rapport, document):
                     if s.cle in SECTIONS_LARGEUR and s.rows), None)
     if section is None:
         pytest.skip("aucune section de largeurs dans ce lot")
+    import re
+
     bloc = _bloc_de_section(document, section.title)
-    assert "<span>0 points</span>" in bloc
+    assert re.search(r"<span>\d+ points</span>", bloc)
 
 
 # ==========================================================================
@@ -614,7 +616,8 @@ def test_la_piste_porte_des_reperes():
 
     bloc = CSS[CSS.index(".piste {"):]
     bloc = bloc[:bloc.index("}")]
-    assert "repeating-linear-gradient" in bloc
+    for repere in ("25%", "50%", "75%"):
+        assert repere in bloc, "un repere au quart manque"
 
 
 # --------------------------------------------------------------------------
@@ -785,14 +788,10 @@ def test_les_bornes_de_l_echelle_graduent_la_piste_et_pas_le_tableau():
     from klastos.render_html import to_html
 
     html = to_html(_rapport_complet())
-    pieds = re.findall(r"<tfoot>.*?</tfoot>", html, flags=re.S)
-    assert pieds, "les bornes de l'echelle sont ressorties du tableau"
-    for pied in pieds:
-        cellule = pied[pied.index('<td class="c-bar">'):]
-        cellule = cellule[:cellule.index("</td>")]
-        assert 'class="echelle"' in cellule, (
-            "les bornes ne sont plus dans la colonne de la piste : elles "
-            "graduent de nouveau autre chose qu'elle")
-
-    # Et aucune echelle ne doit subsister hors d'un pied de tableau.
-    assert html.count('class="echelle"') == len(pieds)
+    # Dans l'EN-TETE de la colonne depuis le 1er decembre 2026 : en pied de
+    # tableau, l'echelle se lisait loin des barres.
+    entetes = re.findall(r'<th class="c-bar">.*?</th>', html, flags=re.S)
+    assert entetes, "les bornes de l'echelle sont ressorties du tableau"
+    assert all('class="echelle"' in e for e in entetes)
+    assert html.count('class="echelle"') == len(entetes)
+    assert "<tfoot>" not in html

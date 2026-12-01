@@ -1,0 +1,187 @@
+KLASTOS21 | Predictive analysis of black mass
+KLASTOS21WHAT THE ASSAY PROVES
+HomeMethodA real reportPrices and sourcesOur missionContact
+fren
+Predictive analysis of secondary raw materials
+A figure you can stand behind, or nothing at all.
+KLASTOS21 reads a black mass assay bulletin and states what the data carries, then what it does not. A determined quantity comes out as a thin line.
+In detail
+A quantity the bulletin fails to constrain comes out as a band. And when mass balance does not hold, the tool refuses to issue the report.
+How it works
+See a real report
+1
+phase determined out of 14, on an OREAS certified material
+4
+composition directions the measurements do not separate
+48
+hours, two working days: our target to return the verdict on a bulletin
+Try the identifiability console
+Try it yourself
+Tick what your laboratory assays. Read what stays undetermined.
+The answers below are not a mock-up: they come from the engine that produces client reports, computed for all 2,047 possible combinations.
+In detail
+Declared provenance electric vehicle, twelve admissible phases.
+The interactive demonstration could not load. The page's reasoning stands without it.
+Elements assayed by the bulletin
+Li
+Ni
+Mn
+Co
+Al
+Fe
+Cu
+P
+F
+C
+O
+Typical bulletin
+Assay everything
+0
+elements assayed
+0
+system rank
+0
+degrees of freedom
+0
+phases determined
+The twelve admissible phases
+NMC 111
+LiNi(1/3)Mn(1/3)Co(1/3)O2
+NMC 532
+LiNi0.5Mn0.3Co0.2O2
+NMC 622
+LiNi0.6Mn0.2Co0.2O2
+NMC 811
+LiNi0.8Mn0.1Co0.1O2
+NCA
+LiNi0.8Co0.15Al0.05O2
+LFP
+LiFePO4
+Total carbon
+C (graphite + carbon black)
+Metallic copper
+Cu (anode current collector)
+Metallic aluminium
+Al (cathode current collector)
+PVDF (binder)
+(C2H2F2)n
+Residual electrolyte salt
+LiPF6
+Metallic iron
+Fe (wear, casings)
+Green: 12 phases out of 12 determined. Amber: 1 to 11. Rust: none. Not one of the 2,047 assay combinations reaches green.
+One more assay does not always determine one more phase
+Each added assay buys exactly one rank: the progression is perfectly regular, and that is what misleads. Determination is not regular at all. It does not follow: depending on the elements chosen, six assays determine from 0 to 5 phases.
+In detail
+A buyer who orders one more analysis without knowing which one often pays and gets nothing. That is precisely what KLASTOS21 computes: which measurement, and in what order.
+Beyond a 20% mass balance gap, there is no report: why
+Who it is for
+The same bulletin does not ask everyone the same question.
+You sell black mass
+Know before the buyer does which grades cannot be challenged, and which assay to order to settle the rest.
+Send a bulletin
+You buy it
+Separate what the seller's bulletin determines from what it leaves open.
+In detail
+On your volumes, a reading error adds up over the year, not per lot.
+Send a bulletin
+You trade it
+Your margin lies in the gap between the price paid and the real content.
+In detail
+KLASTOS21 measures the share of that gap that comes from analytical uncertainty.
+Send a bulletin
+You analyse it
+Your clients draw conclusions from your bulletins that the measurement does not always support.
+In detail
+The tool names, with figures, the extra assay that would justify them.
+Send a bulletin
+The same lot: two determined quantities, two that are not
+Four quantities from the same bulletin, at the same scale. The first two are measured and determined. The next two are not determined by the data supplied: showing them as a single number would be an invention.
+Total nickel
+22.9%
+Total cobalt
+6%
+NMC 811 phase
+0 – 55.3%
+LFP phase
+0 – 2.3%
+0%
+20%
+40%
+60%
+Nickel and cobalt come out as a line. NMC 811 can be anywhere from 0 to 55.3%: the bulletin does not settle it.Source: data extract from an OREAS certified reference material, recomputed by the engine. Certificate date: not provided.
+In detail
+Quantity
+Value
+State
+Total nickel
+22.9%
+Determined
+Total cobalt
+6%
+Determined
+NMC 811 phase
+0 – 55.3%
+Compatible range
+LFP phase
+0 – 2.3%
+Compatible range
+Thin line: determined quantity. Band: compatible range given the measurements. Every value in the band explains the bulletin just as well as any other.
+Determined, poorly determined or compatible: the three states
+What the OREAS bulletin establishes, and what it does not
+First analysis free
+Send a bulletin. We aim to return the verdict within two working days.
+An anonymised bulletin is enough. You receive the full report, including when it concludes that your data fall short, and you do what you like with it.
+Free for the first bulletin, no commitment
+Target: two working days to return the report
+Confidential: non-disclosure agreement on request, data sent through the form erased no later than 61 days after receipt
+Who attests to what: the two statements
+Send a bulletin
+See a real report
+KLASTOS21
+OREAS
+Analysis report
+Document not yet defensible
+Demonstration example
+Mass balance within threshold
+Total nickel
+22.9%
+Total cobalt
+6%
+NMC 811 phase
+0 – 55.3%
+LFP phase
+0 – 2.3%
+The verdict comes before the figures: here, mass balance within threshold.Drawing of the first page. The real document is on the Report page. Source: data extract from an OREAS certified reference material, recomputed by the engine. Certificate date: not provided.
+In detail
+Quantity
+Value
+State
+Total nickel
+22.9%
+Determined
+Total cobalt
+6%
+Determined
+NMC 811 phase
+0 – 55.3%
+Compatible range
+LFP phase
+0 – 2.3%
+Compatible range
+KLASTOS21
+WHAT THE ASSAY PROVES
+Secondary raw materials
+contact@klastos21.fr
+Product
+Method
+A real report
+OREAS check
+Prices and sources
+Company
+Our mission
+Contact
+Legal
+Legal notice
+Privacy
+KLASTOS21 is a decision-support tool. A report produced without a provenance attestation, or marked non-binding, is not a contractual document. Quoted prices come from the sources declared on the Prices and sources page, with their date and redistribution licence.

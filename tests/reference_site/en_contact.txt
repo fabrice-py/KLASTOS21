@@ -1,0 +1,59 @@
+Contact | KLASTOS21
+KLASTOS21WHAT THE ASSAY PROVES
+HomeMethodA real reportPrices and sourcesOur missionContact
+fren
+Contact
+Send a bulletin, get a verdict.
+The fastest way to judge the tool is to give it one of your own lots. You will get the full report, including if it concludes that your data is not enough, which is in fact the most instructive case.
+What to send
+The assay bulletin, as CSV or Excel. Column headings do not need to be normalised.
+The assay unit, if it is not in the file: percent, ppm or g/t.
+The lot's provenance, if you want a defensible report. Without it, the document is produced but marked not yet defensible.
+An XRD quantification, if you have one. It is not required and changes a great deal.
+By email
+Write to us with the bulletin attached. We reply with the report and, where relevant, the list of assays that would lift the indeterminacy.
+Compose a message
+Copy the address
+contact@klastos21.fr
+A bulletin template
+If you would rather start from a format known to work, a CSV template accepted by the tool ships with the project, at data/exemples/bulletin_modele.csv. It avoids the two commonest formatting traps.
+What we guarantee
+The first analysis is free, with no commitment.
+We aim to return the report within two working days of receiving a complete bulletin.
+A non-disclosure agreement is signed on request, before anything is sent.
+The analysis runs on our own machine, never on an online service, and the bulletin sent through the form is erased no later than 61 days after receipt.
+For a sensitive lot, attach nothing to the form: ask for the non-disclosure agreement first, the bulletin can follow.
+Or send it from this page
+If you have no mail application at hand. The bulletin attaches directly, as CSV or Excel.
+Your name
+Your name (required)
+Organisation
+You are
+Choose
+Black mass seller (pre-processor, recycler)
+Buyer (refiner, recycler)
+Trader
+Laboratory
+Other
+Your email address (required)
+Message (required)
+Assay unit, lot provenance, and anything else you find relevant.
+The assay bulletin
+CSV or Excel, 10 MB maximum. Optional: you may also send it afterwards by email.
+Send
+KLASTOS21
+WHAT THE ASSAY PROVES
+Secondary raw materials
+contact@klastos21.fr
+Product
+Method
+A real report
+OREAS check
+Prices and sources
+Company
+Our mission
+Contact
+Legal
+Legal notice
+Privacy
+KLASTOS21 is a decision-support tool. A report produced without a provenance attestation, or marked non-binding, is not a contractual document. Quoted prices come from the sources declared on the Prices and sources page, with their date and redistribution licence.

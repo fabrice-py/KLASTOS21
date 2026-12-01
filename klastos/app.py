@@ -155,13 +155,17 @@ def construire_demande(
     conseil_drx: bool = False,
     incertitude_drx: float = CONSEIL_U_DEFAUT,
     langue: str = i18n.DEFAUT,
+    fichier: str = "",
+    revision: int = 0,
 ) -> Demande:
     """Assemble la demande. Fonction pure : c'est elle qui est testee."""
     return Demande(
         lignes=lignes,
         langue=langue,
         lot_id=lot_id.strip(),
-        client=client.strip() or "Client",
+        client=client.strip(),
+        fichier=fichier,
+        revision=revision,
         provenance=provenance,
         attestee=attestee,
         grades_declares=grades,
@@ -359,9 +363,10 @@ def _page_analyse(reglages: dict) -> None:
         with st.container(border=True):
             st.markdown(_carte_titre("2", T("ui.lot.titre")),
                         unsafe_allow_html=True)
-            lot_id = st.text_input(T("ui.lot.identifiant"),
-                                   value=pathlib.Path(fichier.name).stem)
-            client = st.text_input(T("ui.lot.client"), value="Client")
+            lot_id = st.text_input(T("ui.lot.identifiant"))
+            client = st.text_input(T("ui.lot.client"))
+            revision = int(st.number_input(T("ui.lot.revision"), min_value=0,
+                                           value=0, step=1))
 
         with st.container(border=True):
             st.markdown(
@@ -411,6 +416,7 @@ def _page_analyse(reglages: dict) -> None:
     if lancer:
         demande = construire_demande(
             lignes, lot_id=lot_id, client=client,
+            fichier=fichier.name, revision=revision,
             provenance=reglages["provenance"], attestee=reglages["attestee"],
             grades=reglages["grades"], tirages=reglages["tirages"],
             graine=reglages["graine"], seuil_alerte=reglages["seuil_alerte"],

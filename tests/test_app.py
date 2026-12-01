@@ -180,7 +180,8 @@ def test_un_fichier_televerse_donne_le_meme_resultat_qu_un_chemin():
     par_interface = analyser(construire_demande(
         lignes, lot_id="L", client="C", provenance="vehicule_electrique",
         attestee=True, grades=None, tirages=25, graine=0,
-        seuil_alerte=0.06, seuil_rejet=0.20, emis_le=AUJ))
+        seuil_alerte=0.06, seuil_rejet=0.20, emis_le=AUJ,
+        fichier=BULLETIN.name))
     par_fichier = analyser(Demande(
         bulletin=BULLETIN, lot_id="L", client="C",
         provenance="vehicule_electrique", attestee=True, tirages=25,
@@ -208,8 +209,9 @@ def test_les_espaces_autour_des_saisies_sont_retires():
     assert d.client == "Negociant"
 
 
-def test_un_client_vide_recoit_une_valeur_neutre():
-    assert _demande(client="   ").client == "Client"
+def test_un_client_vide_reste_vide():
+    """« Client : Client » est parti chez un client. Vide : epreuve."""
+    assert _demande(client="   ").client == ""
 
 
 def test_l_attestation_non_cochee_est_transmise_telle_quelle():

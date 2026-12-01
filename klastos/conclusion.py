@@ -42,6 +42,9 @@ MESURABLES: list[str] = [e for e in ELEMENTS if e != "H"]
 
 _TOL = 1e-9
 
+#: Les teneurs affichees les premieres.
+EN_TETE = ("Ni", "Co", "Li", "Mn")
+
 
 @dataclass
 class Conclusion:
@@ -49,6 +52,8 @@ class Conclusion:
     indetermine: list[str] = field(default_factory=list)
     leviers: list[str] = field(default_factory=list)
     consequences: list[str] = field(default_factory=list)
+    #: (element, teneur), dans l'ordre d'affichage.
+    teneurs: list[tuple[str, str]] = field(default_factory=list)
 
     def blocs(self) -> list[tuple[str, list[str]]]:
         return [(c, getattr(self, c)) for c in
@@ -132,8 +137,13 @@ def conclure(uncertainty, cles: list[str], doses: list[str], attestee: bool,
     teneurs = [r for r in res if r.key.startswith("el_") and r.identifiable
                and r.well_determined]
     if teneurs:
+        # Les metaux payables d'abord, le reste dans l'ordre du bulletin.
+        c.teneurs = sorted(
+            ((r.key[3:], f"{r.median * 100:.2f}") for r in teneurs),
+            key=lambda x: (EN_TETE.index(x[0]) if x[0] in EN_TETE
+                           else len(EN_TETE)))
         c.etabli.append(t("teneurs", n=len(teneurs), liste=", ".join(
-            f"{r.key[3:]} {r.median * 100:.2f}" for r in teneurs)))
+            f"{el} {v}" for el, v in c.teneurs)))
     fermes = [r for r in res if not r.key.startswith("el_")
               and r.identifiable and r.well_determined]
     if fermes:
@@ -166,6 +176,13 @@ def conclure(uncertainty, cles: list[str], doses: list[str], attestee: bool,
         c.indetermine.append(t("jamais", liste=liste(sans)))
     if avec:
         c.indetermine.append(f"{liste(avec)}.")
+    larges = [r for r in res if r.domaine_seul]
+    if larges:
+        c.indetermine.append(t("trop_large", liste=", ".join(
+            f"{_court(r)} " + ("0" if r.total_lower <= ZERO else
+                               f"{r.total_lower * 100:.2f}")
+            + f" – {r.total_upper * 100:.2f} %"
+            for r in sorted(larges, key=lambda x: -x.total_upper))))
 
     # --- 3. Ce qui leverait l'indetermination, par rendement et cout -----
     if d > 0:

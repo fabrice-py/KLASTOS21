@@ -1,0 +1,90 @@
+OREAS check | KLASTOS21
+KLASTOS21WHAT THE ASSAY PROVES
+HomeMethodA real reportPrices and sourcesOur missionContact
+fren
+OREAS check
+What we checked, and what we could not check.
+The tool was run on the raw bulletin of an OREAS certified reference material. Here is what this test establishes, and what it does not.
+The material
+OREAS certified reference material: a lithium-ion battery black mass. The certificate's data extract has been held as supplied in the KLASTOS21 repository since 23 October 2026.
+SHA-256 fingerprint of the file supplied: fb7fab6f2d106e8d6a5b78518c56f02e3617d51a37791c0c19921fa4506e9364.
+What the extract does not give stays written as “not provided”.
+Reading the raw bulletin
+Before 22 October 2026, this file was refused, for six reasons of form: semicolon separator, "wt.%" and "ppm" units, full element name after its symbol, censored value "
+10 elements match the model and are kept. The other 25 are listed in the report, never guessed.
+Certified values and reconstruction
+Provenance not declared: no phase is excluded. Grades in mass %, gap in points. The largest gap is 0.00 point.
+Element
+Certified value (%)
+Engine reconstruction (%)
+Gap (point)
+Li
+4.13
+4.13
+0.00
+Ni
+23.11
+23.11
+0.00
+Mn
+5.35
+5.35
+0.00
+Co
+6.09
+6.09
+0.00
+Al
+7.46
+7.46
+0.00
+Fe
+1.11
+1.11
+0.00
+P
+0.35
+0.35
+0.00
+Cu
+2.34
+2.34
+0.00
+C
+21.39
+21.39
+0.00
+F
+2.44
+2.44
+0.00
+Mass balance
+The reconstructed phases explain 93.95% of the bulletin's mass; 5.22% is assayed outside the model and 0.83% remains unexplained. Status assigned by the engine: accepted.
+What remains determined
+On the OREAS bulletin, 1 phase out of 14 is determined and 0 poorly determined. The 10 elemental totals, however, are determined.
+This is the kind of verdict an obliging tool never gives. Even on a certified reference material, the bulletin leaves 4 composition directions the measurements do not separate. KLASTOS21 names them, and says what would lift them: XRD or a provenance attestation, not an oxygen assay. The 10 elemental totals remain determined, and they are enough to trade on.
+Degeneracy 4: 4 directions not separated by the measurements, each one named
+Each added assay buys exactly 1 rank, so the tool tells you which one to order first
+10 determined elemental totals: the basis of the valuation
+See a real report
+What this test does not prove
+The certified values are the tool's input data. The gap measures how consistent the reconstruction is, not whether the result is right.
+The phase breakdown, which is what the tool produces, has no certified value to compare against on this material.
+Without the certificate itself, this bulletin is not a defensible metrological reference.
+Figures recomputed by the engine at every publication of the site. Last computed: 2026-12-01.
+KLASTOS21
+WHAT THE ASSAY PROVES
+Secondary raw materials
+contact@klastos21.fr
+Product
+Method
+A real report
+OREAS check
+Prices and sources
+Company
+Our mission
+Contact
+Legal
+Legal notice
+Privacy
+KLASTOS21 is a decision-support tool. A report produced without a provenance attestation, or marked non-binding, is not a contractual document. Quoted prices come from the sources declared on the Prices and sources page, with their date and redistribution licence.

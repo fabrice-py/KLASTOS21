@@ -322,7 +322,7 @@ mal conditionné. Le rapport distingue donc trois statuts :
 | Statut | Signification |
 |---|---|
 | **ferme** | déterminée et exploitable |
-| **ferme mais mal déterminée** | déterminée en théorie, fourchette trop large en pratique |
+| **mal déterminée** | déterminée en théorie, fourchette trop large en pratique |
 | **non identifiable** | domaine compatible, jamais un chiffre |
 
 Le critère d'exploitabilité est **relatif**, pas absolu. Un critère absolu
@@ -500,13 +500,13 @@ ne permet pas de tenir.
 Le client peut commander un dosage d'oxygène. Le rapport chiffre ce qu'il y
 gagnerait, **et ce qu'il n'y gagnerait pas**, au lieu de le laisser deviner.
 
-**Le critère de décision est une demi-plage.** La reconstitution, sans avoir
+**Le critère de décision est un demi-domaine.** La reconstitution, sans avoir
 dosé l'oxygène, le contraint déjà à un intervalle. Une grandeur que le dosage
 rendrait ferme est fonction affine de la teneur dosée : sa largeur ouverte
-vaut |levier| × plage, et un dosage d'incertitude type u la ramène à
-|levier| × 2u. Il y a donc gain si et seulement si u < plage / 2. Le
+vaut |levier| × domaine, et un dosage d'incertitude type u la ramène à
+|levier| × 2u. Il y a donc gain si et seulement si u < domaine / 2. Le
 levier disparaît de l'inégalité : **le critère est le même pour toutes les
-grandeurs concernées et ne dépend que de la plage compatible de l'oxygène.**
+grandeurs concernées et ne dépend que du domaine compatible de l'oxygène.**
 
 **Le dosage n'apporte rien à la ventilation par grade.** Mesuré : les largeurs
 des grades NMC sont strictement inchangées par le conditionnement. Cette
@@ -521,7 +521,7 @@ exactement déterminées, d'une précision qui n'est qu'un artefact du point
 retenu par le solveur, puisque cette valeur sort de la solution elle-même.
 C'est le piège du sommet dans sa forme la plus pure, et c'est la manière
 simple et fausse de produire cette section. Les largeurs rapportées sont donc
-obtenues en balayant toute la plage compatible, et la plus défavorable est
+obtenues en balayant tout le domaine compatible, et la plus défavorable est
 retenue.
 
 **Le balayage est raffiné, parce que trois points ne suffisent pas.** Notons
@@ -534,7 +534,7 @@ manque toujours par en dessous, il annonce donc un gain plus grand que le
 gain réel, c'est-à-dire exactement le biais qu'un rapport commercial ne doit
 pas avoir. Mesure sur un lot de provenance non déclarée, grade NMC 811 :
 trois points donnent 26,18 points quand le maximum réel vaut 27,21 points,
-atteint à 42 % de la plage. La concavité fournit aussi la parade, sur une
+atteint à 42 % du domaine. La concavité fournit aussi la parade, sur une
 grille, le maximum réel est encadré par les deux voisins du maximum de grille
 et le balayage procède par passes de resserrement successives.
 

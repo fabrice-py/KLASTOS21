@@ -1,0 +1,80 @@
+Un rapport réel | KLASTOS21
+KLASTOS21WHAT THE ASSAY PROVES
+AccueilLa méthodeUn rapport réelPrix et sourcesNos missionsContact
+fren
+Un rapport réel
+Le document, tel qu'il sort.
+Ce bulletin est celui d'un matériau de référence certifié OREAS, une black mass de batteries lithium-ion, versé tel quel. Il dose dix éléments du modèle, mais pas l'oxygène, comme tout bulletin de routine : c'est le cas qui montre ce que l'outil détermine, et ce qu'il laisse ouvert, sur une donnée de qualité certifiée.
+Ce que vous nous envoyez
+Une poudre, et le bulletin qui la décrit. Les deux illustrations ci-dessous sont dessinées, pas photographiées : nous préférons un schéma juste à une photographie approximative.
+BLACK MASS
+Lot
+OREAS
+Granulométrie
+non communiquée
+Humidité
+non communiquée
+Ce que l'extrait ne donne pas reste écrit « non communiquée ».Schéma KLASTOS21, sans donnée mesurée.
+En détail
+Grandeur
+Valeur
+Lot
+OREAS
+Granulométrie
+non communiquée
+Humidité
+non communiquée
+MODULE, VUE ÉCLATÉE
+Boîtier
+Collecteur Al
+Cellules
+Collecteur Cu
+Boîtier
+Les collecteurs de cuivre et d'aluminium partent avec la poudre : le modèle les compte comme phases.Schéma KLASTOS21, sans donnée mesurée.
+En détail
+Rang
+Couche
+1
+Boîtier
+2
+Collecteur Al
+3
+Cellules
+4
+Collecteur Cu
+5
+Boîtier
+Les collecteurs partent avec la poudre, en fines de cuivre et d'aluminium. C'est pourquoi le modèle les porte comme phases à part entière, et pourquoi leur teneur figure dans le rapport.
+Le verdict, en cinq lignes
+Grandeur
+État
+Totaux élémentaires dosés
+10 / 10
+Phases quantifiables
+1 / 14
+Dégénérescence
+4
+Masse inexpliquée
+0,83 %
+Rapport opposable
+Non, sans attestation de provenance
+Ce que l'outil a répondu à « que dois-je commander ? »
+4 directions restent libres. Un dosage d'oxygène ne rendrait ferme aucune des grandeurs ouvertes : seules une DRX ou une attestation de provenance les départagent.
+Six formes qui faisaient refuser ce fichier
+Avant le 22 octobre 2026, ce fichier était refusé, pour six raisons de forme : séparateur point-virgule, unités « wt.% » et « ppm », nom complet de l'élément après son symbole, valeur censurée « < 0.050 », incertitude « IND ». Les six sont désormais lues, et les 25 éléments hors modèle sont listés, jamais devinés.
+KLASTOS21
+WHAT THE ASSAY PROVES
+Matières premières secondaires
+contact@klastos21.fr
+Produit
+La méthode
+Un rapport réel
+Vérification OREAS
+Prix et sources
+La maison
+Nos missions
+Contact
+Informations légales
+Mentions légales
+Confidentialité
+KLASTOS21 est un outil d'aide à la décision. Un rapport produit sans attestation de provenance, ou marqué non opposable, ne constitue pas un document contractuel. Les cotations affichées proviennent des sources déclarées sur la page Prix et sources, avec leur date et leur licence de rediffusion.

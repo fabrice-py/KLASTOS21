@@ -158,25 +158,39 @@ CATALOGUE: dict[str, dict[str, str]] = {
         "fr": 'Valeurs, dates et sources telles que déclarées dans le fichier de prix. KLASTOS21 contrôle leur âge et leur ordre de grandeur, pas leur exactitude.',
         "en": 'Values, dates and sources as declared in the price file. KLASTOS21 checks their age and order of magnitude, not their accuracy.',
     },
+    "rapport.statut.demonstration.titre_prix": {
+        "fr": "Document de démonstration.",
+        "en": "Demonstration document.",
+    },
+    "rapport.statut.demonstration.texte_prix": {
+        "fr": "Prix illustratifs : la valorisation ne porte aucun statut "
+              "opposable.",
+        "en": "Illustrative prices: the valuation carries no defensible "
+              "status.",
+    },
+    "rapport.statut.limite_demonstration": {
+        "fr": "Document de démonstration. Aucune valeur opposable.",
+        "en": "Demonstration document. No defensible value.",
+    },
     "rapport.statut.demonstration.titre": {
         "fr": 'Document de démonstration, non opposable.',
-        "en": 'Demonstration document, not binding.',
+        "en": 'Demonstration document, not defensible.',
     },
     "rapport.statut.demonstration.texte": {
         "fr": 'Il repose sur des données ou des prix non destinés à la production, et ne constitue ni une offre commerciale ni une évaluation opposable.',
-        "en": 'It rests on data or prices not intended for production, and is neither a commercial offer nor a binding valuation.',
+        "en": 'It rests on data or prices not intended for production, and is neither a commercial offer nor a defensible valuation.',
     },
     "rapport.statut.indicatif.titre": {
         "fr": 'Valorisation indicative, non opposable.',
-        "en": 'Indicative valuation, not binding.',
+        "en": 'Indicative valuation: it carries no defensible status.',
     },
     "rapport.statut.non_opposable.titre": {
         "fr": 'Document non opposable.',
-        "en": 'Document not binding.',
+        "en": 'Document not yet defensible.',
     },
     "rapport.statut.opposable.titre": {
         "fr": 'Valorisation opposable, aux conditions suivantes.',
-        "en": 'Binding valuation, on the following terms.',
+        "en": 'Defensible valuation, on the following terms.',
     },
     "rapport.statut.opposable.texte": {
         "fr": "Provenance attestée par le client. Cotations de sept jours au plus, listées en annexe « Prix utilisés ». Conditions commerciales de soixante jours au plus. Masse inexpliquée comprise dans la fourchette. KLASTOS21 ne vérifie ni l'attestation ni l'exactitude des prix déclarés.",
@@ -184,7 +198,7 @@ CATALOGUE: dict[str, dict[str, str]] = {
     },
     "rapport.statut.limite_indicative": {
         "fr": 'Valorisation indicative. Aucune valeur opposable.',
-        "en": 'Indicative valuation. No binding value.',
+        "en": 'Indicative valuation. No defensible value.',
     },
     "rapport.statut.motif.sans_attestation": {
         "fr": 'Aucune attestation de provenance.',
@@ -208,23 +222,23 @@ CATALOGUE: dict[str, dict[str, str]] = {
     },
     "rapport.statut.motif.bouclage": {
         "fr": 'Bouclage au-delà du seuil de rejet.',
-        "en": 'Closure beyond the rejection threshold.',
+        "en": 'Mass balance beyond the rejection threshold.',
     },
     "rapport.statut.motif.residu": {
         "fr": 'Adéquation du modèle en alerte.',
-        "en": 'Model adequacy in alert.',
+        "en": 'Model adequacy: alert.',
     },
     "rapport.statut.motif.diagnostic": {
         "fr": 'Diagnostic en alerte.',
-        "en": 'Diagnostic in alert.',
+        "en": 'Diagnostic: alert.',
     },
     "rapport.statut.remede.titre": {
         "fr": 'Pour le rendre opposable :',
-        "en": 'To make it binding:',
+        "en": 'To make it defensible:',
     },
     "rapport.statut.remede.bouclage": {
         "fr": "Ramener l'écart de bouclage sous {seuil} % (ici {ecart} %). Aucune mesure ne le garantit d'avance.",
-        "en": 'Bring the closure gap below {seuil} % (here {ecart} %). No measurement guarantees this in advance.',
+        "en": 'Bring the mass balance gap below {seuil} % (here {ecart} %). No measurement guarantees this in advance.',
     },
     "rapport.statut.remede.doser": {
         "fr": 'Doser les éléments du modèle que ce bulletin ne donne pas : {liste}.',
@@ -264,7 +278,7 @@ CATALOGUE: dict[str, dict[str, str]] = {
     },
     "rapport.statut.motif.alerte_bouclage": {
         "fr": 'Masse inexpliquée en alerte.',
-        "en": 'Unexplained mass in alert.',
+        "en": 'Unexplained mass: alert.',
     },
     "rapport.alerte.ecart": {
         "fr": 'Écart de {ecart} % entre la masse du lot et celle que les phases expliquent.',
@@ -312,7 +326,7 @@ CATALOGUE: dict[str, dict[str, str]] = {
     },
     "rapport.conclusion.teneurs": {
         "fr": '{n} teneurs fermes, en % : {liste}.',
-        "en": '{n} firm grades, in %: {liste}.',
+        "en": '{n} determined grades, in %: {liste}.',
     },
     "rapport.conclusion.phases": {
         "fr": 'Phases déterminées : {liste}.',
@@ -332,11 +346,11 @@ CATALOGUE: dict[str, dict[str, str]] = {
     },
     "rapport.conclusion.attestation": {
         "fr": "Attestation de provenance, gratuite : directions libres de {avant} à {apres} selon le profil attesté. Sans elle, le document n'est pas opposable.",
-        "en": 'Provenance attestation, free: free directions from {avant} down to {apres} depending on the attested profile. Without it, the document is not binding.',
+        "en": 'Provenance attestation, free: free directions from {avant} down to {apres} depending on the attested profile. Without it, the document is not defensible.',
     },
     "rapport.conclusion.attestation_seule": {
         "fr": "Attestation de provenance, gratuite : sans elle, le document n'est pas opposable.",
-        "en": 'Provenance attestation, free: without it, the document is not binding.',
+        "en": 'Provenance attestation, free: without it, the document is not defensible.',
     },
     "rapport.conclusion.drx": {
         "fr": 'DRX, payante : au moins {n} phases quantifiées indépendamment pour lever toutes les directions libres restantes.',
@@ -372,7 +386,7 @@ CATALOGUE: dict[str, dict[str, str]] = {
     },
     "rapport.conclusion.non_opposable": {
         "fr": 'Ce document ne peut pas être opposé à un tiers : {motifs}',
-        "en": 'This document cannot be relied on against a third party: {motifs}',
+        "en": 'This document carries no defensible status against a third party: {motifs}',
     },
     "rapport.ligne.residu_echelle": {
         "fr": "Adéquation du modèle (alerte dès {seuil})",
@@ -407,7 +421,7 @@ CATALOGUE: dict[str, dict[str, str]] = {
               "estimations. Toute valeur du domaine explique le bulletin "
               "aussi bien qu'une autre.",
         "en": "The values below are COMPATIBLE RANGES, not estimates. Any "
-              "value within a range explains the assay just as well as any "
+              "value within a compatible range explains the assay just as well as any "
               "other.",
     },
     "rapport.intro.reduire": {
@@ -433,12 +447,12 @@ CATALOGUE: dict[str, dict[str, str]] = {
     # Question posee : « cette grandeur est-elle determinee ? »
     "rapport.statut.ferme": {"fr": "ferme", "en": "determined"},
     "rapport.statut.ferme_large": {
-        "fr": "ferme mais **mal déterminé**",
-        "en": "determined but **poorly constrained**",
+        "fr": "**mal déterminé**",
+        "en": "**poorly determined**",
     },
     "rapport.statut.ouvert": {
         "fr": "**non identifiable**",
-        "en": "**not identifiable**",
+        "en": "**non-identifiable**",
     },
 
     # Question posee : « cette largeur se reduirait-elle ? »
@@ -467,12 +481,12 @@ CATALOGUE: dict[str, dict[str, str]] = {
     # verifie - mais chacun garde ses conventions typographiques.
     "rapport.statut.html_ferme": {"fr": "ferme", "en": "determined"},
     "rapport.statut.html_ferme_large": {
-        "fr": "ferme, mal déterminé",
-        "en": "determined, poorly constrained",
+        "fr": "mal déterminé",
+        "en": "poorly determined",
     },
     "rapport.statut.html_ouvert": {
         "fr": "non identifiable",
-        "en": "not identifiable",
+        "en": "non-identifiable",
     },
     "rapport.statut.html_reductible": {
         "fr": "réductible", "en": "reducible",
@@ -500,6 +514,159 @@ CATALOGUE: dict[str, dict[str, str]] = {
         "fr": "Analyse prédictive des matières premières secondaires",
         "en": "Predictive analysis of secondary raw materials",
     },
+    "rapport.doc.numero": {
+        "fr": 'Rapport n°',
+        "en": 'Report no.',
+    },
+    "rapport.doc.reference": {
+        "fr": 'Référence du lot',
+        "en": 'Lot reference',
+    },
+    "rapport.doc.moteur": {
+        "fr": 'Moteur',
+        "en": 'Engine',
+    },
+    "rapport.doc.client_vide": {
+        "fr": 'non renseigné',
+        "en": 'not stated',
+    },
+    "rapport.doc.reference_vide": {
+        "fr": 'non renseignée',
+        "en": 'not stated',
+    },
+    "rapport.doc.suite": {
+        "fr": '{titre} (suite)',
+        "en": '{titre} (continued)',
+    },
+    "rapport.doc.col_incertitude": {
+        "fr": 'Incertitude',
+        "en": 'Uncertainty',
+    },
+    "rapport.exemple.titre": {
+        "fr": "Exemple de démonstration.",
+        "en": "Demonstration example.",
+    },
+    "rapport.exemple.texte": {
+        "fr": "Produit sur un matériau de référence certifié. Un rapport client porte en outre la référence du lot et l'identité du donneur d'ordre.",
+        "en": 'Produced on a certified reference material. A client report additionally carries the lot reference and the name of the commissioning party.',
+    },
+    "rapport.exemple.page": {
+        "fr": "Exemple de démonstration",
+        "en": "Demonstration example",
+    },
+    "rapport.statut.motif.exemple": {
+        "fr": "Exemple de démonstration.",
+        "en": "Demonstration example.",
+    },
+    "rapport.statut.remede.exemple": {
+        "fr": "Émettre le rapport pour un client.",
+        "en": "Issue the report for a client.",
+    },
+    "rapport.epreuve.titre": {
+        "fr": 'ÉPREUVE.',
+        "en": 'PROOF.',
+    },
+    "rapport.epreuve.texte": {
+        "fr": "Client non renseigné : ce document n'est pas livrable.",
+        "en": 'Client not stated: this document is not deliverable.',
+    },
+    "rapport.epreuve.page": {
+        "fr": 'ÉPREUVE : client non renseigné',
+        "en": 'PROOF: client not stated',
+    },
+    "rapport.statut.motif.sans_client": {
+        "fr": 'Client non renseigné.',
+        "en": 'Client not stated.',
+    },
+    "rapport.statut.remede.sans_client": {
+        "fr": 'Renseigner le client.',
+        "en": 'State the client.',
+    },
+    "rapport.etat.ok": {
+        "fr": 'sous le seuil',
+        "en": 'within threshold',
+    },
+    "rapport.etat.alerte": {
+        "fr": 'en alerte',
+        "en": 'alert',
+    },
+    "rapport.etat.rejet": {
+        "fr": 'rejet',
+        "en": 'rejected',
+    },
+    "rapport.etat.neutre": {
+        "fr": 'sans seuil',
+        "en": 'no threshold',
+    },
+    "rapport.section.mal_determinees": {
+        "fr": 'Grandeurs mal déterminées',
+        "en": 'Poorly determined quantities',
+    },
+    "rapport.intro.mal_determinees": {
+        "fr": 'Le bulletin les contraint, mais leur incertitude dépasse leur valeur : seul le domaine est donné.',
+        "en": 'The certificate constrains them, but their uncertainty exceeds their value: only the compatible range is given.',
+    },
+    "rapport.statut.mal_determinee": {
+        "fr": 'mal déterminé',
+        "en": 'poorly determined',
+    },
+    "rapport.note.criteres": {
+        "fr": "Ferme : fourchette de 25 % de la valeur au plus (soit "
+              "± 12,5 %), ou de {plancher} point au plus. Mal déterminé : le "
+              "bulletin contraint la grandeur, mais la fourchette est plus "
+              "large ; au-delà de ± 100 %, seul le domaine est donné. Non "
+              "identifiable : plusieurs compositions expliquent le bulletin "
+              "aussi bien l'une que l'autre, et une analyse plus précise ne "
+              "les départage pas. L'identifiabilité est binaire, le "
+              "conditionnement est continu.",
+        "en": "Determined: range of at most 25% of the value (i.e. ± 12.5%), "
+              "or of at most {plancher} point. Poorly determined: the "
+              "certificate constrains the quantity, but the range is wider; "
+              "beyond ± 100%, only the compatible range is given. "
+              "Non-identifiable: several compositions explain the certificate "
+              "equally well, and a more precise assay does not separate them. "
+              "Identifiability is binary, conditioning is continuous.",
+    },
+    "rapport.conclusion.trop_large": {
+        "fr": '{liste} : contraints par le bulletin, mais leur incertitude dépasse leur valeur.',
+        "en": '{liste}: constrained by the certificate, but their uncertainty exceeds their value.',
+    },
+    "rapport.conclusion.teneurs_tete": {
+        "fr": '{n} teneurs fermes, en % :',
+        "en": '{n} determined grades, in %:',
+    },
+    "rapport.note.structure": {
+        "fr": 'Note 1. Ces largeurs viennent de la structure du système, pas du laboratoire : une analyse plus fine ne les réduira pas. Seule une donnée structurale (DRX) ou une attestation de provenance le ferait.',
+        "en": 'Note 1. These widths come from the structure of the system, not from the laboratory: a finer assay will not reduce them. Only structural data (XRD) or a provenance attestation would.',
+    },
+    "rapport.note.structure_attestee": {
+        "fr": "Note 1. Ces largeurs viennent de la structure du système, pas du laboratoire : une analyse plus fine ne les réduira pas. L'attestation fournie a déjà été prise en compte ; seule une donnée structurale (DRX) réduirait ce qui reste.",
+        "en": 'Note 1. These widths come from the structure of the system, not from the laboratory: a finer assay will not reduce them. The attestation provided has already been taken into account; only structural data (XRD) would reduce what remains.',
+    },
+    "rapport.trace.bulletin": {
+        "fr": 'Bulletin : {nom}.',
+        "en": 'Certificate: {nom}.',
+    },
+    "rapport.trace.moteur": {
+        "fr": 'Moteur {moteur}.',
+        "en": 'Engine {moteur}.',
+    },
+    "rapport.trace.numero": {
+        "fr": 'Le code {code} du numéro de rapport est calculé sur le bulletin, les options, le client et la version. Relancer la même analyse avec les mêmes entrées redonne ce code et les mêmes valeurs ; un rapport altéré se détecte en le comparant à une nouvelle exécution.',
+        "en": 'The code {code} in the report number is computed from the certificate, the options, the client and the version. Running the same analysis again with the same inputs returns this code and the same values; an altered report is detected by comparing it with a new run.',
+    },
+    "cli.aide.client": {
+        "fr": 'nom du client ; sans lui, le document sort en épreuve',
+        "en": 'client name; without it, the document is issued as a proof',
+    },
+    "cli.aide.revision": {
+        "fr": "numéro de révision d'une réémission (1, 2…), ajouté au numéro du rapport",
+        "en": 'revision number of a reissue (1, 2…), appended to the report number',
+    },
+    "ui.lot.revision": {
+        "fr": 'Révision (0 : première émission)',
+        "en": 'Revision (0: first issue)',
+    },
     "rapport.doc.client": {"fr": "Client", "en": "Client"},
     "rapport.doc.emis_le": {
         "fr": "Date d'émission",
@@ -516,7 +683,7 @@ CATALOGUE: dict[str, dict[str, str]] = {
     },
     "rapport.doc.col_valeur": {"fr": "Valeur", "en": "Value"},
     "rapport.doc.col_statut": {"fr": "Statut", "en": "Status"},
-    "rapport.doc.col_domaine": {"fr": "Domaine", "en": "Range"},
+    "rapport.doc.col_domaine": {"fr": "Domaine", "en": "Compatible range"},
     "rapport.doc.col_largeur": {
         "fr": "Largeur de la fourchette",
         "en": "Range width",
@@ -525,8 +692,8 @@ CATALOGUE: dict[str, dict[str, str]] = {
         "fr": "Rapport produit par KLASTOS21. Les grandeurs marquées non "
               "identifiables sont des domaines compatibles : toute valeur du "
               "domaine explique le bulletin aussi bien qu'une autre.",
-        "en": "Report produced by KLASTOS21. Quantities marked not "
-              "identifiable are compatible ranges: any value within a range "
+        "en": "Report produced by KLASTOS21. Quantities marked "
+              "non-identifiable are compatible ranges: any value within a compatible range "
               "explains the assay just as well as any other.",
     },
 
@@ -540,7 +707,7 @@ CATALOGUE: dict[str, dict[str, str]] = {
     "rapport.refus.bouclage": {
         "fr": "Bouclage massique hors tolérance ({ecart:.2f} %). Une analyse "
               "complémentaire est requise avant valorisation.",
-        "en": "Mass closure out of tolerance ({ecart:.2f} %). A further "
+        "en": "Mass balance out of tolerance ({ecart:.2f} %). A further "
               "assay is required before valuation.",
     },
 
@@ -556,20 +723,16 @@ CATALOGUE: dict[str, dict[str, str]] = {
     "rapport.note.degenere": {
         "fr": "Certaines grandeurs ne sont pas identifiables par analyse "
               "élémentaire seule.",
-        "en": "Some quantities are not identifiable from the elemental assay "
+        "en": "Some quantities are non-identifiable from the elemental assay "
               "alone.",
     },
     "rapport.note.mal_determinees": {
         "fr": "{n} grandeur(s) identifiable(s) mais mal déterminée(s) : "
-              "{liste}. Seuil d'exploitabilité retenu : {seuil:.0f} points.",
-        "en": "{n} quantity(ies) identifiable but poorly constrained: "
-              "{liste}. Usability threshold applied: {seuil:.0f} points.",
-    },
-    "rapport.note.reduire_pied": {
-        "fr": "Une analyse plus fine ne réduira pas ces largeurs. Une donnée "
-              "structurale (DRX) ou une attestation de provenance le ferait.",
-        "en": "A finer assay will not reduce these widths. Structural data "
-              "(XRD) or a provenance attestation would.",
+              "{liste}. Critère : fourchette de plus de 25 % de la valeur et "
+              "de plus de {plancher} point.",
+        "en": "{n} quantity(ies) identifiable but poorly determined: "
+              "{liste}. Criterion: range above 25% of the value and above "
+              "{plancher} point.",
     },
 
     # ------------------------------------------- conseil de quantification
@@ -578,18 +741,12 @@ CATALOGUE: dict[str, dict[str, str]] = {
         "en": "at least {gain:.0f} % less width",
     },
     "rapport.note.plage_pour_mesure": {
-        "fr": "plage actuelle {plage:.2f} points, pour une mesure à "
-              "{u:.1f} point(s)",
-        "en": "current range {plage:.2f} points, for a measurement at "
-              "{u:.1f} point(s)",
+        "fr": 'domaine actuel {plage:.2f} points, pour une mesure à {u:.1f} point(s)',
+        "en": 'current compatible range {plage:.2f} points, for a measurement at {u:.1f} point(s)',
     },
     "rapport.note.sans_gain": {
-        "fr": "Sans gain exploitable à cette incertitude : {liste}. "
-              "Commander ces quantifications serait une dépense sans effet "
-              "sur les plages de ce lot.",
-        "en": "No usable gain at this uncertainty: {liste}. Ordering these "
-              "quantifications would be spending with no effect on this "
-              "lot's ranges.",
+        "fr": 'Sans gain exploitable à cette incertitude : {liste}. Commander ces quantifications serait une dépense sans effet sur les domaines de ce lot.',
+        "en": "No usable gain at this uncertainty: {liste}. Ordering these quantifications would be spending with no effect on this lot's compatible ranges.",
     },
     "rapport.note.aucun_conseil": {
         "fr": "Aucune quantification ne resserrerait utilement ce lot à "
@@ -604,12 +761,8 @@ CATALOGUE: dict[str, dict[str, str]] = {
         "en": "Current cumulative width of the phases: {total:.2f} points.",
     },
     "rapport.aide.drx_sans_effet": {
-        "fr": "La quantification fournie ne resserre aucune plage de ce "
-              "lot : les phases qu'elle désigne étaient déjà déterminées, ou "
-              "elle ne contraint pas les directions non identifiables.",
-        "en": "The quantification provided narrows no range for this lot: "
-              "the phases it names were already determined, or it does not "
-              "constrain the non-identifiable directions.",
+        "fr": "La quantification fournie ne resserre aucun domaine de ce lot : les phases qu'elle désigne étaient déjà déterminées, ou elle ne contraint pas les directions non identifiables.",
+        "en": 'The quantification provided narrows no compatible range for this lot: the phases it names were already determined, or it does not constrain the non-identifiable directions.',
     },
     "rapport.note.drx_conflit_compte": {
         "fr": "{n} tirage(s) sur {total} en conflit ({taux:.0f} %). ",
@@ -626,18 +779,8 @@ CATALOGUE: dict[str, dict[str, str]] = {
 
     # ------------------------------------------------- scenario oxygene
     "rapport.intro.scenario": {
-        "fr": "L'oxygène n'a pas été dosé. La reconstitution le contraint "
-              "néanmoins entre {bas:.2f} % et {haut:.2f} %. Un dosage "
-              "n'apporterait donc quelque chose que s'il était plus précis "
-              "que cette plage : son incertitude doit rester sous "
-              "{umax:.2f} point. Au-delà, il confirmerait ce que le calcul "
-              "donne déjà.",
-        "en": "Oxygen was not assayed. The reconstruction nonetheless "
-              "constrains it between {bas:.2f} % and {haut:.2f} %. An assay "
-              "would therefore add something only if it were more precise "
-              "than that range: its uncertainty must stay below "
-              "{umax:.2f} point. Beyond that, it would confirm what the "
-              "calculation already gives.",
+        "fr": "L'oxygène n'a pas été dosé. La reconstitution le contraint néanmoins entre {bas:.2f} % et {haut:.2f} %. Un dosage n'apporterait donc quelque chose que s'il était plus précis que ce domaine : son incertitude doit rester sous {umax:.2f} point. Au-delà, il confirmerait ce que le calcul donne déjà.",
+        "en": 'Oxygen was not assayed. The reconstruction nonetheless constrains it between {bas:.2f} % and {haut:.2f} %. An assay would therefore add something only if it were more precise than that compatible range: its uncertainty must stay below {umax:.2f} point. Beyond that, it would confirm what the calculation already gives.',
     },
     "rapport.note.resterait_domaine": {
         "fr": "resterait un domaine compatible",
@@ -650,12 +793,10 @@ CATALOGUE: dict[str, dict[str, str]] = {
     "rapport.note.dosage_sans_effet": {
         "fr": "Le dosage n'apporterait RIEN à ces grandeurs ({liste}). Leur "
               "dégénérescence vit dans le sous-système fermé Li-Ni-Mn-Co-O, "
-              "que l'oxygène ne contraint pas : seules une donnée "
-              "structurale (DRX) ou une attestation de provenance la lèvent.",
+              "que l'oxygène ne contraint pas. Voir note 1.",
         "en": "The assay would add NOTHING to these quantities ({liste}). "
               "Their degeneracy lives in the closed Li-Ni-Mn-Co-O "
-              "subsystem, which oxygen does not constrain: only structural "
-              "data (XRD) or a provenance attestation lifts it.",
+              "subsystem, which oxygen does not constrain. See note 1.",
     },
 
     # ----------------------------------------------------- valorisation
@@ -680,7 +821,7 @@ CATALOGUE: dict[str, dict[str, str]] = {
     },
     "rapport.ligne.bouclage_sec": {
         "fr": "Bouclage après conversion sur matière sèche",
-        "en": "Closure after conversion to dry basis",
+        "en": "Mass balance after conversion to dry basis",
     },
     "rapport.mention.humidite_absente": {
         "fr": "Humidité non mesurée : la valeur est exprimée par tonne "
@@ -698,7 +839,7 @@ CATALOGUE: dict[str, dict[str, str]] = {
               "bulletin TEL QUE LU : l'humidité déclarée sert à exprimer "
               "les teneurs sur matière sèche, elle ne lève aucun seuil "
               "d'alerte ni de rejet.",
-        "en": "Two closure figures appear above. The verdict rests on the "
+        "en": "Two mass balance figures appear above. The verdict rests on the "
               "bulletin AS READ: the declared moisture serves to express "
               "grades on a dry basis, it lifts no alert or rejection "
               "threshold.",
@@ -744,7 +885,7 @@ CATALOGUE: dict[str, dict[str, str]] = {
     "rapport.note.teneurs_mal_determinees": {
         "fr": "Teneurs mal déterminées entrant dans le prix : {liste}. La "
               "fourchette de valorisation s'en trouve élargie.",
-        "en": "Poorly constrained grades entering the price: {liste}. The "
+        "en": "Poorly determined grades entering the price: {liste}. The "
               "valuation range is widened accordingly.",
     },
     "rapport.note.decotes_non_chiffrees": {
@@ -788,7 +929,7 @@ CATALOGUE: dict[str, dict[str, str]] = {
     },
     "rapport.legende.ferme": {"fr": "ferme", "en": "determined"},
     "rapport.legende.mal_determine": {
-        "fr": "mal déterminé", "en": "poorly constrained",
+        "fr": "mal déterminé", "en": "poorly determined",
     },
     "rapport.legende.domaine": {
         "fr": "domaine compatible", "en": "compatible range",
@@ -800,7 +941,7 @@ CATALOGUE: dict[str, dict[str, str]] = {
     # c'est lui qui sait pour qui le document sort.
     "rapport.note.non_identifiable": {
         "fr": "Ventilation non identifiable par analyse élémentaire seule.",
-        "en": "Breakdown not identifiable from the elemental assay alone.",
+        "en": "Breakdown non-identifiable from the elemental assay alone.",
     },
     "rapport.note.carbone": {
         "fr": "La séparation graphite / noir de carbone nécessite des "
@@ -828,16 +969,6 @@ CATALOGUE: dict[str, dict[str, str]] = {
               "identifiable. No breakdown by grade enters the price "
               "calculation.",
     },
-    "rapport.mention.mal_determine": {
-        "fr": "Grandeur identifiable mais mal déterminée : le système la "
-              "contraint en théorie, mais son conditionnement est tel que la "
-              "fourchette reste trop large pour être exploitée en l'état. "
-              "L'identifiabilité est binaire, le conditionnement est continu.",
-        "en": "Quantity identifiable but poorly constrained: the system "
-              "determines it in theory, but its conditioning is such that "
-              "the range stays too wide to be used as it stands. "
-              "Identifiability is binary, conditioning is continuous.",
-    },
     "rapport.mention.fx_fournie": {
         "fr": "Le taux de change ci-dessus a été FOURNI avec le jeu de prix. "
               "KLASTOS21 n'intègre aucune source de taux : la valeur, sa "
@@ -857,16 +988,8 @@ CATALOGUE: dict[str, dict[str, str]] = {
               "unexplained mass.",
     },
     "rapport.mention.drx": {
-        "fr": "Une quantification par diffraction est une MESURE, avec son "
-              "incertitude. Elle entre donc en encadrement et non en "
-              "égalité : elle resserre les plages compatibles, elle ne rend "
-              "aucune grandeur ferme. Le tableau donne la plage avant et "
-              "après.",
-        "en": "A diffraction quantification is a MEASUREMENT, with its own "
-              "uncertainty. It therefore enters as a bound and not as an "
-              "equality: it narrows the compatible ranges, it makes no "
-              "quantity determined. The table gives the range before and "
-              "after.",
+        "fr": 'Une quantification par diffraction est une MESURE, avec son incertitude. Elle entre donc en encadrement et non en égalité : elle resserre les domaines compatibles, elle ne rend aucune grandeur ferme. Le tableau donne le domaine avant et après.',
+        "en": 'A diffraction quantification is a MEASUREMENT, with its own uncertainty. It therefore enters as a bound and not as an equality: it narrows the compatible ranges, it makes no quantity determined. The table gives the compatible range before and after.',
     },
     "rapport.mention.drx_conflit": {
         "fr": "Taux de conflit élevé entre la quantification et le bulletin : "
@@ -887,23 +1010,15 @@ CATALOGUE: dict[str, dict[str, str]] = {
               "needs revisiting.",
     },
     "rapport.mention.conseil": {
-        "fr": "Une quantification par diffraction se paie, et toutes les "
-              "phases ne la valent pas. Les gains annoncés sont des "
-              "PLANCHERS : ils sont pris au pire placement de la valeur "
-              "mesurée dans la plage compatible, parce que cette valeur est "
-              "inconnue avant la mesure.",
-        "en": "A diffraction quantification costs money, and not every phase "
-              "is worth it. The stated gains are FLOORS: they are taken at "
-              "the worst placement of the measured value within the "
-              "compatible range, because that value is unknown before the "
-              "measurement.",
+        "fr": 'Une quantification par diffraction se paie, et toutes les phases ne la valent pas. Les gains annoncés sont des PLANCHERS : ils sont pris au pire placement de la valeur mesurée dans le domaine compatible, parce que cette valeur est inconnue avant la mesure.',
+        "en": 'A diffraction quantification costs money, and not every phase is worth it. The stated gains are FLOORS: they are taken at the worst placement of the measured value within the compatible range, because that value is unknown before the measurement.',
     },
     "rapport.mention.scenario": {
         "fr": "Aucun chiffre de cette section n'est opposable. Ce sont des "
               "LARGEURS PROJETÉES sous l'hypothèse d'un dosage que vous ne "
               "possédez pas. Elles ne modifient en rien les résultats des "
               "sections précédentes, qui restent les seuls engagés.",
-        "en": "No figure in this section is binding. These are PROJECTED "
+        "en": "No figure in this section is defensible. These are PROJECTED "
               "WIDTHS under the assumption of an assay you do not have. They "
               "change nothing in the results of the preceding sections, "
               "which remain the only ones committed to.",
@@ -925,18 +1040,8 @@ CATALOGUE: dict[str, dict[str, str]] = {
               "better laboratory or for replicates.",
     },
     "rapport.mention.scenario_piege": {
-        "fr": "Le scénario ne réinjecte jamais la teneur en oxygène prédite "
-              "par la reconstitution : elle sort de la solution elle-même, "
-              "donc elle n'apporterait aucune information et rendrait les "
-              "grandeurs exactement déterminées pour la seule raison que le "
-              "solveur a choisi ce point. Les largeurs ci-dessus sont "
-              "obtenues en balayant toute la plage compatible de l'oxygène.",
-        "en": "The scenario never feeds back the oxygen grade predicted by "
-              "the reconstruction: that grade comes out of the solution "
-              "itself, so it would carry no information and would make the "
-              "quantities exactly determined for the sole reason that the "
-              "solver picked that point. The widths above are obtained by "
-              "sweeping the whole compatible range of oxygen.",
+        "fr": "Le scénario ne réinjecte jamais la teneur en oxygène prédite par la reconstitution : elle sort de la solution elle-même, donc elle n'apporterait aucune information et rendrait les grandeurs exactement déterminées pour la seule raison que le solveur a choisi ce point. Les largeurs ci-dessus sont obtenues en balayant tout le domaine compatible de l'oxygène.",
+        "en": 'The scenario never feeds back the oxygen grade predicted by the reconstruction: that grade comes out of the solution itself, so it would carry no information and would make the quantities exactly determined for the sole reason that the solver picked that point. The widths above are obtained by sweeping the whole compatible range of oxygen.',
     },
     "rapport.mention.refus_rediffusion": {
         "fr": "Prix d'agence sans licence de rediffusion ({label}). Un "
@@ -980,7 +1085,7 @@ CATALOGUE: dict[str, dict[str, str]] = {
         "fr": "rapport refusé : {e}\n       Relancez avec --demo pour "
               "obtenir un document marqué non opposable.",
         "en": "report refused: {e}\n       Re-run with --demo to obtain a "
-              "document marked as non-binding.",
+              "document marked as not defensible.",
     },
     "cli.erreur.marge": {
         "fr": "--marge doit être une fraction dans [0, 1[.",
@@ -1189,21 +1294,21 @@ CATALOGUE: dict[str, dict[str, str]] = {
     "cli.aide.seuil_alerte": {
         "fr": "écart de bouclage déclenchant une alerte, en fraction "
               "(défaut : {defaut}, ARBITRÉ contre le plancher de bruit)",
-        "en": "closure gap triggering an alert, as a fraction (default: "
+        "en": "mass balance gap triggering an alert, as a fraction (default: "
               "{defaut}, ARBITRATED against the noise floor)",
     },
     "cli.aide.seuil_rejet_sur": {
         "fr": "Écart de bouclage rendant le lot inexploitable dans le sens "
               "du SUR-bouclage, en fraction (défaut : {defaut}, ARBITRÉ "
               "contre le plancher de bruit)",
-        "en": "Closure gap making the lot unusable in the OVER-closure "
+        "en": "Mass balance gap making the lot unusable in the OVER-explained "
               "direction, as a fraction (default: {defaut}, ARBITRATED "
               "against the noise floor)",
     },
     "cli.aide.seuil_rejet": {
         "fr": "écart de bouclage rendant le lot inexploitable (défaut : "
               "{defaut}, ARBITRÉ contre le plancher de bruit)",
-        "en": "closure gap making the lot unusable (default: {defaut}, "
+        "en": "mass balance gap making the lot unusable (default: {defaut}, "
               "ARBITRATED against the noise floor)",
     },
     "cli.aide.lot": {
@@ -1293,7 +1398,7 @@ CATALOGUE: dict[str, dict[str, str]] = {
         "fr": "utilise l'instantané de prix de démonstration et produit un "
               "document marqué NON OPPOSABLE",
         "en": "uses the demonstration price snapshot and produces a "
-              "document marked NOT BINDING",
+              "document marked NOT DEFENSIBLE",
     },
     "cli.aide.catalogue": {
         "fr": "liste les symboles que votre abonnement autorise, sans rien "
@@ -1384,7 +1489,7 @@ CATALOGUE: dict[str, dict[str, str]] = {
         "en": "Show or refresh the USGS annual averages. The project's "
               "second free and redistributable source, and the first to "
               "cover cobalt and lithium. These are ANNUAL averages: a "
-              "binding valuation will be refused on them, and that is "
+              "defensible valuation will be refused on them, and that is "
               "deliberate. They serve to price a lot without waiting for "
               "the client's price file.",
     },
@@ -1505,7 +1610,7 @@ CATALOGUE: dict[str, dict[str, str]] = {
               "bouclage.",
         "en": "Oxygen present in the certificate: unusual for a routine "
               "assay. Check that it is a measurement and not a calculation "
-              "by difference, which would distort the closure diagnosis.",
+              "by difference, which would distort the mass balance diagnosis.",
     },
     "journal.somme_excessive": {
         "fr": "La somme des teneurs atteint {total:.2f} %. Vérifier les "
@@ -1750,8 +1855,8 @@ CATALOGUE: dict[str, dict[str, str]] = {
         "en": "Assay total: {total:.2f} % ({message})",
     },
     "journal.bouclage.ok": {
-        "fr": "Bouclage massique conforme.",
-        "en": "Mass closure within tolerance.",
+        "fr": "Bouclage massique sous le seuil.",
+        "en": "Mass balance within threshold.",
     },
     # Un statut degrade porte DEUX messages, un par direction. Les causes
     # d'un sur-bouclage ne sont pas celles d'un sous-bouclage, et l'outil a
@@ -1766,7 +1871,7 @@ CATALOGUE: dict[str, dict[str, str]] = {
               "expliquée par les phases du modèle. Causes possibles : "
               "analyse incomplète, phase absente du modèle, humidité "
               "résiduelle, déclaration de provenance inexacte.",
-        "en": "Mass closure degraded: part of the mass is not explained by "
+        "en": "Mass balance degraded: part of the mass is not explained by "
               "the phases of the model. Possible causes: incomplete assay, "
               "a phase absent from the model, residual moisture, an "
               "inaccurate provenance declaration.",
@@ -1777,7 +1882,7 @@ CATALOGUE: dict[str, dict[str, str]] = {
               "éléments non dosés laissent leurs phases porteuses sans "
               "contrainte, et la résolution y déverse la masse manquante. "
               "Doser ces éléments est le seul moyen de refermer l'écart.",
-        "en": "Mass closure degraded: the phases of the model explain more "
+        "en": "Mass balance degraded: the phases of the model explain more "
               "mass than the lot contains. Possible cause: unassayed "
               "elements leave the phases that carry them unconstrained, and "
               "the solve pours the missing mass into them. Assaying those "
@@ -1793,7 +1898,7 @@ CATALOGUE: dict[str, dict[str, str]] = {
         "fr": "Bouclage massique hors tolérance : bulletin jugé "
               "inexploitable en l'état. Une analyse complémentaire est "
               "requise avant valorisation.",
-        "en": "Mass closure out of tolerance: the assay is judged unusable "
+        "en": "Mass balance out of tolerance: the assay is judged unusable "
               "as it stands. A further assay is required before valuation.",
     },
     "journal.bouclage.rejet_sur": {
@@ -1803,7 +1908,7 @@ CATALOGUE: dict[str, dict[str, str]] = {
               "bulletin est jugé inexploitable en l'état. Des éléments "
               "porteurs ne sont pas dosés, et leur dosage est requis avant "
               "valorisation.",
-        "en": "Mass closure out of tolerance: the phases of the model "
+        "en": "Mass balance out of tolerance: the phases of the model "
               "explain far more mass than the lot contains. A lot cannot "
               "hold more than its own mass: the assay is judged unusable as "
               "it stands. Carrier elements are not assayed, and assaying "
@@ -1845,7 +1950,7 @@ CATALOGUE: dict[str, dict[str, str]] = {
         "fr": "Aucun chiffre que la donnée ne porte. Une grandeur non "
               "identifiable sort en domaine, jamais en valeur unique.",
         "en": "No figure the data does not carry. A non-identifiable "
-              "quantity comes out as a range, never as a single value.",
+              "quantity comes out as a compatible range, never as a single value.",
     },
 
     # ----------------------------------------------------------------- DRX
@@ -1935,12 +2040,12 @@ CATALOGUE: dict[str, dict[str, str]] = {
     "ui.verdict.alerte_sous": {
         "fr": "Le rapport est disponible, mais le bouclage massique demande "
               "une explication.",
-        "en": "The report is available, but the mass closure calls for an "
+        "en": "The report is available, but the mass balance calls for an "
               "explanation.",
     },
     "ui.verdict.rejet_sous": {
         "fr": "Le bouclage est hors tolérance.",
-        "en": "The closure is out of tolerance.",
+        "en": "The mass balance is out of tolerance.",
     },
 
     # -------------------------------------------------------------- onglets
@@ -2070,7 +2175,7 @@ CATALOGUE: dict[str, dict[str, str]] = {
         "en": "These prices are public AVERAGES, not production quotes. To "
               "get an indicative valuation, tick \"{case}\" in the "
               "\"{volet}\" panel of the sidebar. The report will then be "
-              "marked non-binding, which is intended.",
+              "marked not defensible, which is intended.",
     },
     "ui.prix.indicatif_requis": {
         "fr": "Ces prix sont chargés, mais ce sont des moyennes : l'analyse "
@@ -2078,7 +2183,7 @@ CATALOGUE: dict[str, dict[str, str]] = {
               "le volet « {volet} » de la barre latérale pour obtenir une "
               "estimation indicative.",
         "en": "These prices are loaded, but they are averages: the analysis "
-              "will refuse a binding valuation. Tick \"{case}\" in the "
+              "will refuse a defensible valuation. Tick \"{case}\" in the "
               "\"{volet}\" sidebar panel to get an indicative estimate.",
     },
     "ui.prix.mode_gratuit": {
@@ -2137,7 +2242,7 @@ CATALOGUE: dict[str, dict[str, str]] = {
               "l'outil refuse, et c'est le comportement par défaut.",
         "en": "Allows a valuation on prices that are not production quotes "
               "such as public averages or stale prices. The report is then marked "
-              "NON-BINDING. Without this box the tool refuses, and that is "
+              "NOT DEFENSIBLE. Without this box the tool refuses, and that is "
               "the default.",
     },
     "ui.prix.carte_agence": {"fr": "Agence", "en": "Agency"},
@@ -2203,7 +2308,7 @@ CATALOGUE: dict[str, dict[str, str]] = {
     "ui.histo.col_lot": {"fr": "Lot", "en": "Lot"},
     "ui.histo.col_client": {"fr": "Client", "en": "Client"},
     "ui.histo.col_analyse_le": {"fr": "Analysé le", "en": "Analysed on"},
-    "ui.histo.col_bouclage": {"fr": "Bouclage", "en": "Closure"},
+    "ui.histo.col_bouclage": {"fr": "Bouclage", "en": "Mass balance"},
     "ui.histo.col_valeur_payable": {
         "fr": "Valeur payable", "en": "Payable value",
     },
@@ -2259,7 +2364,7 @@ CATALOGUE: dict[str, dict[str, str]] = {
     },
     "ui.aide.mal_determinee_titre": {
         "fr": "Grandeur mal déterminée",
-        "en": "Poorly constrained quantity",
+        "en": "Poorly determined quantity",
     },
     "ui.aide.mal_determinee": {
         "fr": "Déterminée en théorie, mais le conditionnement du système "
@@ -2279,13 +2384,13 @@ CATALOGUE: dict[str, dict[str, str]] = {
               "une propriété du système. Une meilleure analyse chimique ne "
               "la réduit pas ; une donnée structurale ou une attestation de "
               "provenance, si.",
-        "en": "Any value in the range explains the assay just as well as any "
+        "en": "Any value in the compatible range explains the assay just as well as any "
               "other. This is not measurement imprecision: it is a property "
               "of the system. A better chemical assay does not reduce it; "
               "structural data or a provenance attestation does.",
     },
     "ui.aide.bouclage_titre": {
-        "fr": "Bouclage massique", "en": "Mass closure",
+        "fr": "Bouclage massique", "en": "Mass balance",
     },
     "ui.aide.bouclage": {
         "fr": "La somme des phases reconstituées. Ce qui manque pour "
@@ -2340,29 +2445,19 @@ CATALOGUE: dict[str, dict[str, str]] = {
               "therefore adds something only if its uncertainty stays below "
               "<b>{umax:.2f} point</b>. Beyond that, it confirms what the "
               "calculation already gives. These widths are projections: none "
-              "is binding.",
+              "is defensible.",
     },
     "ui.carte.drx": {
         "fr": "Quantification par diffraction (DRX)",
         "en": "Diffraction quantification (XRD)",
     },
     "ui.methode.drx_posee": {
-        "fr": "{n} phase(s) quantifiée(s), base <b>{base}</b>. Une mesure "
-              "entre en <b>encadrement</b> et non en égalité : elle resserre "
-              "les plages, elle ne rend aucune grandeur ferme. Une "
-              "inégalité borne une direction nulle, elle ne la supprime pas.",
-        "en": "{n} phase(s) quantified, {base} basis. A measurement enters "
-              "as a <b>bound</b> and not as an equality: it narrows the "
-              "ranges, it makes no quantity determined. An inequality "
-              "bounds a null direction, it does not remove it.",
+        "fr": '{n} phase(s) quantifiée(s), base <b>{base}</b>. Une mesure entre en <b>encadrement</b> et non en égalité : elle resserre les domaines, elle ne rend aucune grandeur ferme. Une inégalité borne une direction nulle, elle ne la supprime pas.',
+        "en": '{n} phase(s) quantified, {base} basis. A measurement enters as a <b>bound</b> and not as an equality: it narrows the compatible ranges, it makes no quantity determined. An inequality bounds a null direction, it does not remove it.',
     },
     "ui.drx.sans_effet": {
-        "fr": "Cette quantification ne resserre aucune plage de ce lot : les "
-              "phases qu'elle désigne étaient déjà déterminées, ou elle ne "
-              "contraint pas les directions non identifiables.",
-        "en": "This quantification narrows no range for this lot: the phases "
-              "it names were already determined, or it does not constrain "
-              "the non-identifiable directions.",
+        "fr": "Cette quantification ne resserre aucun domaine de ce lot : les phases qu'elle désigne étaient déjà déterminées, ou elle ne contraint pas les directions non identifiables.",
+        "en": 'This quantification narrows no compatible range for this lot: the phases it names were already determined, or it does not constrain the non-identifiable directions.',
     },
     "ui.drx.conflit": {
         "fr": "**{n} tirage(s) sur {total} en conflit ({taux:.0f} %).** Pour "
@@ -2400,17 +2495,13 @@ CATALOGUE: dict[str, dict[str, str]] = {
         "en": "Which phase to have quantified",
     },
     "ui.methode.conseil": {
-        "fr": "{resume} Les gains sont des <b>planchers</b> : ils sont pris "
-              "au pire placement de la valeur mesurée dans la plage "
-              "compatible, puisque cette valeur est inconnue avant la "
-              "mesure.",
-        "en": "{resume} The gains are <b>floors</b>: they are taken at the "
-              "worst placement of the measured value within the compatible "
-              "range, since that value is unknown before the measurement.",
+        "fr": '{resume} Les gains sont des <b>planchers</b> : ils sont pris au pire placement de la valeur mesurée dans le domaine compatible, puisque cette valeur est inconnue avant la mesure.',
+        "en": '{resume} The gains are <b>floors</b>: they are taken at the worst placement of the measured value within the compatible range, since that value is unknown before the measurement.',
     },
     "ui.conseil.col_phase": {"fr": "Phase", "en": "Phase"},
     "ui.conseil.col_plage": {
-        "fr": "Plage actuelle", "en": "Current range",
+        "fr": 'Domaine actuel',
+        "en": 'Current compatible range',
     },
     "ui.conseil.col_gain": {
         "fr": "Gain au pire cas", "en": "Worst-case gain",
@@ -2468,7 +2559,7 @@ CATALOGUE: dict[str, dict[str, str]] = {
         "fr": "Teneurs élémentaires du bulletin",
         "en": "Elemental grades from the assay",
     },
-    "ui.carte.bouclage": {"fr": "Bouclage massique", "en": "Mass closure"},
+    "ui.carte.bouclage": {"fr": "Bouclage massique", "en": "Mass balance"},
     "ui.methode.camembert_elements": {
         "fr": "Ce camembert porte la composition <b>élémentaire</b>, qui est "
               "déterminée, et non les phases minérales, qui ne le sont pas. "
@@ -2675,8 +2766,8 @@ CATALOGUE: dict[str, dict[str, str]] = {
         "fr": "Les engagements méthodologiques figurent au protocole joint.",
         "en": "The methodological commitments are set out in the "
               "accompanying protocol, which is available in French only "
-              "(protocole.md). This report does not restate them in English, "
-              "and no English version of the protocol is binding.",
+              "(protocole.md). This report does not restate them in English. "
+              "Only the French version of the protocol is authoritative.",
     },
 }
 

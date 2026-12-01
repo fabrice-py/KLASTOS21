@@ -1,0 +1,80 @@
+A real report | KLASTOS21
+KLASTOS21WHAT THE ASSAY PROVES
+HomeMethodA real reportPrices and sourcesOur missionContact
+fren
+A real report
+The document, exactly as it comes out.
+This bulletin is that of an OREAS certified reference material, a lithium-ion battery black mass, used as supplied. It assays ten of the model's elements, but not oxygen, like any routine bulletin: it is the case that shows what the tool determines, and what it leaves open, on data of certified quality.
+What you send us
+A powder, and the bulletin that describes it. Both illustrations below are drawn, not photographed: we prefer an accurate diagram to an approximate photograph.
+BLACK MASS
+Lot
+OREAS
+Particle size
+not provided
+Moisture
+not provided
+What the extract does not give stays written as “not provided”.KLASTOS21 diagram, no measured data.
+In detail
+Quantity
+Value
+Lot
+OREAS
+Particle size
+not provided
+Moisture
+not provided
+MODULE, EXPLODED VIEW
+Casing
+Al collector
+Cells
+Cu collector
+Casing
+The copper and aluminium collectors leave with the powder: the model counts them as phases.KLASTOS21 diagram, no measured data.
+In detail
+Order
+Layer
+1
+Casing
+2
+Al collector
+3
+Cells
+4
+Cu collector
+5
+Casing
+The collectors leave with the powder, as copper and aluminium fines. That is why the model carries them as phases in their own right, and why their grade appears in the report.
+The verdict, in five lines
+Quantity
+State
+Elemental totals assayed
+10 / 10
+Quantifiable phases
+1 / 14
+Degeneracy
+4
+Unexplained mass
+0.83%
+Defensible report
+No, without a provenance attestation
+What the tool answered to "what should I order?"
+4 directions remain free. An oxygen assay would make none of the open quantities determined: only XRD or a provenance attestation separates them.
+Six forms that got this file refused
+Before 22 October 2026, this file was refused, for six reasons of form: semicolon separator, "wt.%" and "ppm" units, full element name after its symbol, censored value "< 0.050", uncertainty "IND". All six are now read, and the 25 elements outside the model are listed, never guessed.
+KLASTOS21
+WHAT THE ASSAY PROVES
+Secondary raw materials
+contact@klastos21.fr
+Product
+Method
+A real report
+OREAS check
+Prices and sources
+Company
+Our mission
+Contact
+Legal
+Legal notice
+Privacy
+KLASTOS21 is a decision-support tool. A report produced without a provenance attestation, or marked non-binding, is not a contractual document. Quoted prices come from the sources declared on the Prices and sources page, with their date and redistribution licence.

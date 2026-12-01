@@ -166,6 +166,7 @@ def test_les_deux_langues_disent_des_choses_differentes():
         "rapport.prix.col_date",
         "rapport.prix.col_source",
         "rapport.prix.col_payable",
+        
         # Gabarit purement numerique : il n'y a rien a traduire.
         "rapport.valeur.drx_avant_apres",
         # Le traitement « zero » d'une valeur censuree s'ecrit « 0 » dans

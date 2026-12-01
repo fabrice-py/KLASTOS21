@@ -85,6 +85,6 @@ rapport le sait et refuse la sortie externe en conséquence.
 
 **Mode indicatif.** Sans barème ni abonnement, l'outil accepte de
 travailler sur des prix périmés, mais le document porte alors la mention
-« Document de démonstration. Aucune valeur opposable. » et le refus doit
+« Valorisation indicative, non opposable. » et le refus doit
 être levé explicitement. C'est une aide à la réflexion, jamais une base
 de négociation.

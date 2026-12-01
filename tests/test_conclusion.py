@@ -113,7 +113,7 @@ def test_n_y_changera_rien_ne_se_promet_que_si_c_est_vrai():
     """Le dosage d'oxygene resserre LFP et LiPF6 : pas de phrase pour eux."""
     c = _a().rapport.meta["conclusion"]
     jamais = next(x for x in c.indetermine if "n'y changera rien" in x)
-    assert "LFP" not in jamais and "electrolyte" not in jamais
+    assert "LFP" not in jamais and "électrolyte" not in jamais
     vaines = {r.key for s in _a().incertitude.meta["scenarios"]
               for r in s.useless_rows}
     assert "LFP" not in vaines and "NMC811" in vaines

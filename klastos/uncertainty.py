@@ -299,6 +299,16 @@ class UncertaintyResult:
         return rel <= WELL_DETERMINED_REL_WIDTH
 
     @property
+    def domaine_seul(self) -> bool:
+        """
+        Identifiable, mais d'une incertitude superieure a sa valeur : une
+        valeur centrale y serait trompeuse. La grandeur se rend en domaine.
+        """
+        return bool(self.identifiable and self.median
+                    and not self.well_determined
+                    and self.total_width / 2.0 > self.median)
+
+    @property
     def dominant_source(self) -> str:
         """
         Quelle incertitude domine, donc quel conseil donner au client.
@@ -338,8 +348,8 @@ class UncertaintyResult:
         if self.identifiable and self.median is not None:
             return (
                 f"{self.median * scale:.{decimals}f} "
-                f"[{self.analytic_lower * scale:.{decimals}f} \u2013 "
-                f"{self.analytic_upper * scale:.{decimals}f}] {self.unit}"
+                f"[{max(self.total_lower, 0.0) * scale:.{decimals}f} \u2013 "
+                f"{self.total_upper * scale:.{decimals}f}] {self.unit}"
             )
         if self.total_lower is not None and self.total_upper is not None:
             lo = 0.0 if abs(self.total_lower) < 1e-12 else self.total_lower
@@ -348,6 +358,11 @@ class UncertaintyResult:
                 f"{self.total_upper * scale:.{decimals}f} {self.unit}"
             )
         return "indetermine"
+
+    def format_domaine(self) -> str:
+        """Le domaine seul, sans valeur centrale."""
+        return (f"{max(self.total_lower, 0.0) * 100:.2f} \u2013 "
+                f"{self.total_upper * 100:.2f} {self.unit}")
 
     def advice(self, langue: str = "fr") -> str:
         """

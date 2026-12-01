@@ -229,7 +229,7 @@ TEXTES: dict[str, dict[str, str]] = {
     "renvoi.refus": {
         "fr": "Au-delà de 20 % d'écart de bouclage, il n'y a pas de "
               "rapport : pourquoi",
-        "en": "Beyond a 20% closure gap, there is no report: why"},
+        "en": "Beyond a 20% mass balance gap, there is no report: why"},
     "renvoi.etats": {
         "fr": "Déterminé, mal déterminé ou compatible : les trois états",
         "en": "Determined, poorly determined or compatible: the three "
@@ -258,7 +258,7 @@ TEXTES: dict[str, dict[str, str]] = {
               "the data carries, then what it does not. A determined "
               "quantity comes out as a thin line. A quantity the bulletin "
               "fails to constrain comes out as a band. And when mass "
-              "closure does not hold, the tool refuses to issue the report."},
+              "balance does not hold, the tool refuses to issue the report."},
     "index.bouton_methode": {
         "fr": "Comment ça marche",
         "en": "How it works"},
@@ -269,14 +269,14 @@ TEXTES: dict[str, dict[str, str]] = {
     # --- la figure ---
     "index.figure.titre": {
         "fr": "Le même lot : deux grandeurs fermes, deux qui ne le sont pas",
-        "en": "The same lot: two firm quantities, two that are not"},
+        "en": "The same lot: two determined quantities, two that are not"},
     "index.figure.chapeau": {
         "fr": "Quatre grandeurs du même bulletin, à la même échelle. Les "
               "deux premières sont mesurées et fermes. Les deux suivantes "
               "ne sont pas déterminées par les données fournies : les "
               "afficher comme un nombre unique serait une invention.",
         "en": "Four quantities from the same bulletin, at the same scale. "
-              "The first two are measured and firm. The next two are not "
+              "The first two are measured and determined. The next two are not "
               "determined by the data supplied: showing them as a single "
               "number would be an invention."},
     "index.figure.ni": {
@@ -295,7 +295,7 @@ TEXTES: dict[str, dict[str, str]] = {
         "fr": "Trait fin : grandeur déterminée. Bande : domaine compatible "
               "avec les mesures. Toute valeur de la bande explique le "
               "bulletin aussi bien qu'une autre.",
-        "en": "Thin line: determined quantity. Band: domain compatible with "
+        "en": "Thin line: determined quantity. Band: compatible range given "
               "the measurements. Every value in the band explains the "
               "bulletin just as well as any other."},
 
@@ -331,14 +331,14 @@ TEXTES: dict[str, dict[str, str]] = {
               "uncertainty or structural indeterminacy dominates."},
     "index.tri.domaine.nom": {
         "fr": "Domaine compatible",
-        "en": "Compatible domain"},
+        "en": "Compatible range"},
     "index.tri.domaine.texte": {
         "fr": "Les données ne distinguent pas. Plusieurs compositions très "
               "différentes expliquent le bulletin exactement aussi bien. "
               "Nous donnons le domaine, pas un représentant choisi dedans.",
         "en": "The data does not discriminate. Several very different "
               "compositions explain the bulletin exactly as well. We give "
-              "the domain, not a representative picked from inside it."},
+              "the compatible range, not a representative picked from inside it."},
 
     # --- le refus ---
     "index.refus.surtitre": {
@@ -346,7 +346,7 @@ TEXTES: dict[str, dict[str, str]] = {
         "en": "Refusal is a feature, not a failure"},
     "index.refus.titre": {
         "fr": "Au-delà de 20 % d'écart de bouclage, il n'y a pas de rapport.",
-        "en": "Beyond a 20% closure gap, there is no report."},
+        "en": "Beyond a 20% mass balance gap, there is no report."},
     "index.refus.texte": {
         "fr": "Le bouclage de masse est le contrôle le plus simple et le "
               "plus dur : la somme de ce que vous avez dosé doit approcher "
@@ -355,7 +355,7 @@ TEXTES: dict[str, dict[str, str]] = {
               "Au-dessus de 20 % d'écart, il refuse d'éditer le rapport et explique "
               "ce qui manque. Les deux seuils sont arbitrés contre le "
               "plancher de bruit analytique, pas choisis pour faire joli.",
-        "en": "Mass closure is the simplest and harshest check: the sum of "
+        "en": "Mass balance is the simplest and harshest check: the sum of "
               "what you assayed must come close to the lot mass. Above 6% of "
               "unexplained mass, KLASTOS21 raises an alert. Above a 20% "
               "gap, it refuses to "
@@ -366,8 +366,8 @@ TEXTES: dict[str, dict[str, str]] = {
         "fr": "Un tableau de chiffres ne montre pas qu'une grandeur ferme "
               "est un trait fin et qu'un domaine compatible est une bande "
               "large. C'est précisément la distinction que KLASTOS21 vend.",
-        "en": "A table of numbers does not show that a firm quantity is a "
-              "thin line and a compatible domain is a wide band. That "
+        "en": "A table of numbers does not show that a determined quantity is a "
+              "thin line and a compatible range is a wide band. That "
               "distinction is precisely what KLASTOS21 sells."},
     "index.refus.source": {
         "fr": "klastos/render_html.py, docstring du module",
@@ -376,14 +376,14 @@ TEXTES: dict[str, dict[str, str]] = {
     # --- ce qui reste opposable ---
     "index.ferme.surtitre": {
         "fr": "Ce qui reste ferme",
-        "en": "What remains firm"},
+        "en": "What remains determined"},
     "index.ferme.titre": {
         "fr": "Sur le bulletin OREAS, {phases} phase sur {n_phases} est "
               "déterminée et {mal} mal déterminée. Les {totaux} totaux "
               "élémentaires, eux, sont fermes.",
         "en": "On the OREAS bulletin, {phases} phase out of {n_phases} "
               "is determined and {mal} poorly determined. The {totaux} "
-              "elemental totals, however, are firm."},
+              "elemental totals, however, are determined."},
     "index.ferme.texte": {
         "fr": "C'est le genre de verdict qu'un outil complaisant ne "
               "donne jamais. Même sur un matériau de référence "
@@ -399,7 +399,7 @@ TEXTES: dict[str, dict[str, str]] = {
               "measurements do not separate. KLASTOS21 names them, and "
               "says what would lift them: XRD or a provenance "
               "attestation, not an oxygen assay. The {totaux} elemental "
-              "totals remain firm, and they are enough to trade on."},
+              "totals remain determined, and they are enough to trade on."},
     "index.ferme.f1": {
         "fr": "<b>Dégénérescence {deg}</b> : {deg} directions non séparées "
               "par les mesures, chacune nommée",
@@ -413,7 +413,7 @@ TEXTES: dict[str, dict[str, str]] = {
     "index.ferme.f3": {
         "fr": "<b>{totaux} totaux élémentaires fermes</b> : la base de la "
               "valorisation",
-        "en": "<b>{totaux} firm elemental totals</b>: the basis of the "
+        "en": "<b>{totaux} determined elemental totals</b>: the basis of the "
               "valuation"},
 
     # --- attestations ---
@@ -434,7 +434,7 @@ TEXTES: dict[str, dict[str, str]] = {
               "ours: we attest to the method, the thresholds applied and "
               "the price sources. The other is yours: you attest to the "
               "lot's provenance. Both are required for a report to be "
-              "binding, and the document states plainly which one is "
+              "defensible, and the document states plainly which one is "
               "missing."},
 
     # ================================================================
@@ -446,7 +446,7 @@ TEXTES: dict[str, dict[str, str]] = {
     "methode.description": {
         "fr": "Identifiabilité, bouclage de masse, dégénérescence : "
               "comment KLASTOS21 décide ce qu'il peut affirmer.",
-        "en": "Identifiability, mass closure, degeneracy: how KLASTOS21 "
+        "en": "Identifiability, mass balance, degeneracy: how KLASTOS21 "
               "decides what it may assert."},
     "methode.surtitre": {
         "fr": "La méthode",
@@ -534,7 +534,7 @@ TEXTES: dict[str, dict[str, str]] = {
         "fr": "<b>Aucun représentant choisi dans un domaine.</b> Donner le "
               "milieu d'une bande large comme si c'était une mesure serait "
               "le défaut exact que l'outil existe pour éviter.",
-        "en": "<b>No representative picked from a domain.</b> Giving the "
+        "en": "<b>No representative picked from a compatible range.</b> Giving the "
               "middle of a wide band as though it were a measurement is "
               "precisely the fault this tool exists to avoid."},
     "methode.quatre.f3": {
@@ -545,7 +545,7 @@ TEXTES: dict[str, dict[str, str]] = {
     "methode.quatre.f4": {
         "fr": "<b>Aucun rapport opposable sans attestation de provenance.</b> "
               "Le document mentionne l'attestation, ou son absence.",
-        "en": "<b>No binding report without a provenance attestation.</b> "
+        "en": "<b>No defensible report without a provenance attestation.</b> "
               "The document states the attestation, or its absence."},
 
     # ================================================================
@@ -605,7 +605,7 @@ TEXTES: dict[str, dict[str, str]] = {
         "en": "Unexplained mass"},
     "rapport.verdict.l5": {
         "fr": "Rapport opposable",
-        "en": "Binding report"},
+        "en": "Defensible report"},
     "rapport.verdict.v5": {
         "fr": "Non, sans attestation de provenance",
         "en": "No, without a provenance attestation"},
@@ -619,7 +619,7 @@ TEXTES: dict[str, dict[str, str]] = {
               "une DRX ou une attestation de provenance les "
               "départagent.",
         "en": "{deg} directions remain free. An oxygen assay would make "
-              "none of the open quantities firm: only XRD or a "
+              "none of the open quantities determined: only XRD or a "
               "provenance attestation separates them."},
 
     "rapport.piege.titre": {
@@ -859,8 +859,8 @@ TEXTES: dict[str, dict[str, str]] = {
         "fr": "<b>La provenance du lot</b>, si vous souhaitez un rapport "
               "opposable. Sans elle, le document est produit mais marqué "
               "non opposable.",
-        "en": "<b>The lot's provenance</b>, if you want a binding report. "
-              "Without it, the document is produced but marked non-binding."},
+        "en": "<b>The lot's provenance</b>, if you want a defensible report. "
+              "Without it, the document is produced but marked not yet defensible."},
     "contact.quoi.f4": {
         "fr": "<b>Une quantification DRX</b>, si vous en avez une. Elle "
               "n'est pas obligatoire et change beaucoup de choses.",
@@ -1245,7 +1245,7 @@ TEXTES: dict[str, dict[str, str]] = {
               "prouve pas.",
         "en": "The raw bulletin of an OREAS certified reference material, "
               "read and reconstructed by the engine: the certified values "
-              "against the reconstruction, the mass closure, and what this "
+              "against the reconstruction, the mass balance, and what this "
               "test does not prove."},
     "validation.materiau.titre": {"fr": "Le matériau", "en": "The material"},
     "validation.materiau.f1": {
@@ -1293,7 +1293,7 @@ TEXTES: dict[str, dict[str, str]] = {
         "en": "Engine reconstruction (%)"},
     "validation.col.ecart": {"fr": "Écart (point)", "en": "Gap (point)"},
     "validation.bouclage.titre": {
-        "fr": "Le bouclage de masse", "en": "Mass closure"},
+        "fr": "Le bouclage de masse", "en": "Mass balance"},
     "validation.bouclage.texte": {
         "fr": "Les phases reconstituées expliquent {bouclage} % de la masse "
               "du bulletin ; {hors} % sont dosés hors du modèle et {reste} % "
@@ -1330,7 +1330,7 @@ TEXTES: dict[str, dict[str, str]] = {
         "fr": "<b>Sans le certificat lui-même</b>, ce bulletin ne constitue "
               "pas une référence métrologique opposable.",
         "en": "<b>Without the certificate itself</b>, this bulletin is not "
-              "a binding metrological reference."},
+              "a defensible metrological reference."},
     "validation.date": {
         "fr": "Chiffres recalculés par le moteur à chaque publication du "
               "site. Dernier calcul : {date}.",
@@ -1877,8 +1877,8 @@ TEXTES: dict[str, dict[str, str]] = {
         "en": "Analysis report"},
     # Le verdict suit le statut que rend le moteur sur le bulletin OREAS.
     "apercu.verdict.ok": {
-        "fr": "Bouclage conforme",
-        "en": "Mass balance accepted"},
+        "fr": "Bouclage sous le seuil",
+        "en": "Mass balance within threshold"},
     "apercu.verdict.alerte": {
         "fr": "Bouclage en alerte",
         "en": "Mass balance alert"},

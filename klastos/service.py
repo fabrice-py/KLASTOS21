@@ -34,7 +34,7 @@ import pathlib
 import numpy as np
 from dataclasses import dataclass, field
 
-from . import i18n
+from . import i18n, identite
 from .identifiability import (CONSEIL_U_DEFAUT, ConseilQuantification,
                               analyse as _analyse_systeme,
                               conseil_quantification, IdentifiabilityAnalysis)
@@ -115,7 +115,14 @@ class Demande:
 
     # --- identification ---------------------------------------------------
     lot_id: str = ""
-    client: str = "Client"
+    #: Vide, le document sort en EPREUVE et n'est jamais opposable.
+    client: str = ""
+    #: Nom du fichier televerse, quand le bulletin arrive en memoire.
+    fichier: str = ""
+    #: Rapport de DEMONSTRATION, estampille comme tel. Jamais opposable.
+    exemple: bool = False
+    #: Revision d'une reemission. Elle se declare : il n'y a pas de registre.
+    revision: int = 0
 
     # --- lecture ----------------------------------------------------------
     unite_par_defaut: str = "%"
@@ -215,6 +222,8 @@ class Demande:
             return self.lot_id
         if self.bulletin:
             return pathlib.Path(self.bulletin).stem
+        if self.fichier:
+            return pathlib.Path(self.fichier).stem
         return "lot"
 
 
@@ -522,7 +531,25 @@ def analyser(demande: Demande) -> Analyse:
         conseil=conseil,
         plausibilite=plausibilite,
         langue=demande.langue,
+        exemple=demande.exemple,
     )
+    # L'estampille affirme « materiau de reference certifie » : elle ne se
+    # pose donc que sur un bulletin qui en est un.
+    if demande.exemple and "OREAS" not in demande.identifiant().upper():
+        raise ValueError(
+            "exemple=True est reserve aux bulletins de materiau de "
+            "reference certifie (OREAS).")
+    num, code = identite.numero(demande, lecture, rapport.issued_on)
+    rapport.meta.update(numero=num, version=identite.VERSION,
+                        reference=demande.lot_id)
+    nom = (pathlib.Path(demande.bulletin).name if demande.bulletin
+           else demande.fichier)
+    rapport.traceability[:0] = (
+        [i18n.t("rapport.trace.bulletin", rapport.langue, nom=nom)]
+        if nom else []) + [
+        i18n.t("rapport.trace.moteur", rapport.langue,
+               moteur=identite.moteur()),
+        i18n.t("rapport.trace.numero", rapport.langue, code=code)]
 
     return Analyse(
         lecture=lecture,

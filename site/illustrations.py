@@ -317,6 +317,8 @@ def apercu(langue: str, textes) -> str:
         # La VRAIE premiere page : le statut du document, puis son motif.
         f'<text class="ape-statut" x="{g + 14}" y="114">'
         f'{oreas.statut_document(langue)}</text>',
+        f'<text class="ape-estampille" x="{APE_L - g}" y="158" '
+        f'text-anchor="end">{oreas.estampille(langue)}</text>',
         f'<text class="ape-verdict-texte" x="{g + 14}" y="132">'
         f'{textes(f"apercu.verdict.{bouclage}", langue)}</text></g>',
     ]

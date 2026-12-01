@@ -17,7 +17,7 @@ from klastos.market import (REFERENCE_SPECS, MetalPrice, PayableTerms,
                             PriceSet, demo_payable_terms, demo_price_set)
 from klastos.provenance import ProvenanceDeclaration
 from klastos import i18n
-from klastos.report import (MENTION_DETECTION, MENTION_MAL_DETERMINE,
+from klastos.report import (MENTION_DETECTION,
                             SECTION_FERMES, SECTION_REDUIRE, LotReport,
                             ReportRefused,
                             build_report)
@@ -99,7 +99,7 @@ def test_le_mode_demonstration_marque_le_document(contexte):
     r = build_report("L", "C", rep, None, journal, lot=lot, allow_demo=True)
     assert r.is_demo
     assert "NON OPPOSABLE" in r.to_markdown()
-    assert any("demonstration" in m.lower() for m in r.limitations)
+    assert any("démonstration" in m.lower() for m in r.limitations)
 
 
 def test_un_rapport_valide_n_est_pas_marque_demo(rapport):
@@ -156,7 +156,9 @@ def test_le_rendu_distingue_les_deux_statuts(rapport):
     # Par le catalogue, pas en dur : le libelle est traduit, et un texte
     # francais fige ici ferait echouer le test sur un rapport anglais.
     assert i18n.t("rapport.statut.ferme_large", rapport.langue) in md
-    assert MENTION_MAL_DETERMINE in md
+    assert i18n.t("rapport.note.criteres", "fr", plancher="0,5") in md
+    # Une note qui repete la precedente est du bruit : cette phrase, une fois.
+    assert md.count("le conditionnement est continu") == 1
 
 
 def test_les_grandeurs_mal_determinees_sont_listees_en_avertissement(rapport):
@@ -378,7 +380,7 @@ def test_les_avertissements_sont_dedupliques(rapport):
 
 def test_le_markdown_est_complet(rapport):
     md = rapport.to_markdown()
-    for titre in ("# Rapport de lot LOT-001", "## Grandeurs fermes",
+    for titre in ("# Rapport de lot\n", "LOT-001", "## Grandeurs fermes",
                   "## Ventilation par grade", "## Valorisation",
                   "## Limites méthodologiques déclarées",
                   "## Traçabilité"):

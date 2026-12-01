@@ -69,7 +69,7 @@ DELAI_MAX = 90
 #: Ce que le repli coute a l'utilisateur : deux clics. Le message le dit
 #: plutot que de laisser un echec sans suite.
 REPLI = (
-    "Telechargez le rapport HTML et imprimez-le depuis votre navigateur "
+    "Telechargez le rapport HTML et imprimez-le depuis Edge ou Chrome "
     "(Ctrl+P, puis « Enregistrer au format PDF »). Le document est concu "
     "pour le papier - format A4, marges et cesures de page definies - et "
     "le resultat est rigoureusement identique."
@@ -146,7 +146,7 @@ def html_vers_pdf(
             "--disable-gpu",
             # Sans cette option, le navigateur estampille SON entete - URL,
             # date, numero de page - par-dessus la notre. Le document porte
-            # deja son pied de page et sa pagination.
+            # son pied de page et sa pagination (`@page`, render_html.py).
             "--no-pdf-header-footer",
             f"--print-to-pdf={sortie}",
             source.as_uri(),

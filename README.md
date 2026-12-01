@@ -179,7 +179,7 @@ retire 43 % de la largeur cumulee, le fer metallique **rien**. Cinq phases
 sur douze n'achetent aucun resserrement.
 
 Les gains annonces sont des **planchers** : le placement de la valeur mesuree
-est balaye dans la plage compatible et le pire cas est retenu, parce que
+est balaye dans le domaine compatible et le pire cas est retenu, parce que
 cette valeur est inconnue avant la mesure. Se poser au milieu donnerait un
 gain flatteur, et flatteur dans le sens ou le client paie : sur la provenance
 non declaree, le milieu annoncait 49 % pour le NCA la ou le pire cas en
@@ -225,7 +225,7 @@ le jour ou toutes deviennent fermes.
 Ce jour-la n'arrivera PAS par une quantification par diffraction, et la
 seance 17 l'a mesure. Une mesure Rietveld porte 1 a 3 points d'incertitude,
 elle entre donc en encadrement, et une inegalite BORNE une direction nulle
-sans la supprimer : la degenerescence est inchangee, les plages se
+sans la supprimer : la degenerescence est inchangee, les domaines se
 resserrent. Mesure sur un lot VE atteste, une phase quantifiee a +/- 2
 points retire 72 % de la largeur cumulee, et rien ne devient ferme. Seule
 une mesure d'incertitude nulle, qui n'existe pas, fermerait les phases.

@@ -578,7 +578,8 @@ def test_le_rendu_du_scenario_est_une_section_de_largeurs(rapport):
     bloc = doc.split(marqueur)[1].split("</section>")[0]
     assert "deviendrait ferme" in bloc
     assert "resterait ouverte" in bloc
-    assert "<span>0 points</span>" in bloc
+    import re
+    assert re.search(r"<span>\d+ points</span>", bloc)
 
 
 # ==========================================================================

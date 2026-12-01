@@ -1,0 +1,90 @@
+Vérification OREAS | KLASTOS21
+KLASTOS21WHAT THE ASSAY PROVES
+AccueilLa méthodeUn rapport réelPrix et sourcesNos missionsContact
+fren
+Vérification sur OREAS
+Ce que nous avons vérifié, et ce que nous n'avons pas pu vérifier.
+L'outil a été passé sur le bulletin brut d'un matériau de référence certifié OREAS. Voici ce que ce test établit, et ce qu'il n'établit pas.
+Le matériau
+Matériau de référence certifié OREAS : une black mass de batteries lithium-ion. L'extrait de données du certificat est versé tel quel dans le dépôt de KLASTOS21 depuis le 23 octobre 2026.
+Empreinte SHA-256 du fichier remis : fb7fab6f2d106e8d6a5b78518c56f02e3617d51a37791c0c19921fa4506e9364.
+Ce que l'extrait ne donne pas, et que nous ne devinons pas : la référence produit OREAS, le numéro et la date du certificat, le lot, la méthode de préparation.
+La lecture du bulletin brut
+Avant le 22 octobre 2026, ce fichier était refusé, pour six raisons de forme : séparateur point-virgule, unités « wt.% » et « ppm », nom complet de l'élément après son symbole, valeur censurée «
+10 éléments correspondent au modèle et sont retenus. Les 25 autres sont listés dans le rapport, jamais devinés.
+Valeurs certifiées et reconstitution
+Provenance non déclarée : aucune phase n'est exclue. Teneurs en % massique, écart en points. Le plus grand écart est de 0,00 point.
+Élément
+Valeur certifiée (%)
+Reconstitution du moteur (%)
+Écart (point)
+Li
+4,13
+4,13
+0,00
+Ni
+23,11
+23,11
+0,00
+Mn
+5,35
+5,35
+0,00
+Co
+6,09
+6,09
+0,00
+Al
+7,46
+7,46
+0,00
+Fe
+1,11
+1,11
+0,00
+P
+0,35
+0,35
+0,00
+Cu
+2,34
+2,34
+0,00
+C
+21,39
+21,39
+0,00
+F
+2,44
+2,44
+0,00
+Le bouclage de masse
+Les phases reconstituées expliquent 93,95 % de la masse du bulletin ; 5,22 % sont dosés hors du modèle et 0,83 % restent inexpliqués. Statut attribué par le moteur : accepté.
+Ce qui reste ferme
+Sur le bulletin OREAS, 1 phase sur 14 est déterminée et 0 mal déterminée. Les 10 totaux élémentaires, eux, sont fermes.
+C'est le genre de verdict qu'un outil complaisant ne donne jamais. Même sur un matériau de référence certifié, le bulletin laisse 4 directions de composition que les mesures ne séparent pas. KLASTOS21 les nomme, et dit ce qui les lèverait : une DRX ou une attestation de provenance, pas un dosage d'oxygène. Les 10 totaux élémentaires restent fermes, et ils suffisent à négocier.
+Dégénérescence 4 : 4 directions non séparées par les mesures, chacune nommée
+Chaque dosage ajouté achète exactement 1 rang, donc l'outil vous dit lequel commander en premier
+10 totaux élémentaires fermes : la base de la valorisation
+Voir un rapport réel
+Ce que ce test ne prouve pas
+Les valeurs certifiées sont les données d'entrée de l'outil. L'écart mesure la cohérence de la reconstitution, pas la justesse du résultat.
+La répartition en phases, ce que l'outil produit, n'a pas de valeur certifiée à laquelle se comparer sur ce matériau.
+Sans le certificat lui-même, ce bulletin ne constitue pas une référence métrologique opposable.
+Chiffres recalculés par le moteur à chaque publication du site. Dernier calcul : 2026-12-01.
+KLASTOS21
+WHAT THE ASSAY PROVES
+Matières premières secondaires
+contact@klastos21.fr
+Produit
+La méthode
+Un rapport réel
+Vérification OREAS
+Prix et sources
+La maison
+Nos missions
+Contact
+Informations légales
+Mentions légales
+Confidentialité
+KLASTOS21 est un outil d'aide à la décision. Un rapport produit sans attestation de provenance, ou marqué non opposable, ne constitue pas un document contractuel. Les cotations affichées proviennent des sources déclarées sur la page Prix et sources, avec leur date et leur licence de rediffusion.

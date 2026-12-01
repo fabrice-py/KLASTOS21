@@ -708,6 +708,10 @@ text.cot-nom { stroke: none; }
   font-family: var(--f-body); font-size: 13px; font-weight: 700;
   fill: var(--ink);
 }
+.ape-estampille {
+  font-family: var(--f-body); font-size: 11px; font-weight: 700;
+  fill: var(--muted);
+}
 .ape-verdict-texte {
   font-family: var(--f-body); font-size: 13px; font-weight: 600;
   fill: var(--green);

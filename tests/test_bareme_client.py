@@ -175,4 +175,4 @@ def test_la_notice_nomme_les_deux_autres_routes():
     c'est celle-la qu'on lui propose.
     """
     texte = NOTICE.read_text(encoding="utf-8")
-    assert "Fastmarkets" in texte and "démonstration" in texte.lower()
+    assert "Fastmarkets" in texte and "indicative" in texte.lower()

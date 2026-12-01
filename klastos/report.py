@@ -32,7 +32,7 @@ from .identifiability import NOTE_CARBONE, NOTE_NON_IDENTIFIABLE
 from .elements import ELEMENTS
 from .solver import (CLOSURE_ALERT, CLOSURE_REJECT, CLOSURE_REJECT_OVER,
                      RESIDU_ALERTE, RESIDU_REJET, STATUT_ALERTE, STATUT_OK)
-from .uncertainty import (SOURCE_STRUCTURELLE, WELL_DETERMINED_WIDTH,
+from .uncertainty import (SOURCE_STRUCTURELLE, WELL_DETERMINED_ABS_FLOOR,
                           UncertaintyReport)
 from .valuation import ECART_DOSAGE_MODELE, Valuation
 
@@ -40,8 +40,6 @@ from .valuation import ECART_DOSAGE_MODELE, Valuation
 MENTION_DETECTION = i18n.t("rapport.mention.detection", "fr")
 
 MENTION_VALORISATION = i18n.t("rapport.mention.valorisation", "fr")
-
-MENTION_MAL_DETERMINE = i18n.t("rapport.mention.mal_determine", "fr")
 
 MENTION_FOURCHETTE = i18n.t("rapport.mention.fourchette", "fr")
 
@@ -76,6 +74,7 @@ TITRE_CONSEIL = i18n.t("rapport.section.conseil", "fr")
 #: traduire un titre vidait la colonne « statut » sans lever. Voir i18n.py.
 SECTION_DIAGNOSTIC = "diagnostic"
 SECTION_FERMES = "grandeurs_fermes"
+SECTION_MAL_DETERMINEES = "mal_determinees"
 SECTION_VENTILATION = "ventilation"
 SECTION_REDUIRE = "reduire"
 SECTION_SENSIBLES = "sensibles"
@@ -120,6 +119,9 @@ STATUT_DEFAUT: dict[str, str] = {
 #: deux rendus : sans elle, le Markdown disait "ferme" la ou le HTML disait
 #: "reductible", et les deux documents se contredisaient sur la meme ligne.
 STATUT_PAR_SECTION: dict[str, dict[str, str]] = {
+    SECTION_MAL_DETERMINEES: {
+        "ferme_large": "rapport.statut.mal_determinee",
+    },
     SECTION_REDUIRE: {
         "ferme": "rapport.statut.reductible",
         "ferme_large": "rapport.statut.reductible",
@@ -153,7 +155,8 @@ STATUT_PAR_SECTION: dict[str, dict[str, str]] = {
 #: les constantes SECTION_*.
 _CLE_PAR_TITRE: dict[str, str] = {
     i18n.t(f"rapport.section.{c}", "fr"): c
-    for c in (SECTION_DIAGNOSTIC, SECTION_FERMES, SECTION_VENTILATION,
+    for c in (SECTION_DIAGNOSTIC, SECTION_FERMES, SECTION_MAL_DETERMINEES,
+              SECTION_VENTILATION,
               SECTION_REDUIRE, SECTION_SENSIBLES, SECTION_SCENARIO,
               SECTION_DRX, SECTION_CONSEIL, SECTION_VALORISATION,
               SECTION_SPECIFICATION)
@@ -276,6 +279,34 @@ class LotReport:
     #: anglais le cite en declarant sa langue : voir i18n.py.
     langue: str = i18n.DEFAUT
 
+    @property
+    def estampille(self) -> str:
+        """
+        « exemple », « epreuve » ou rien. Sans client, le document ne nomme
+        personne : il n'est pas livrable, et il le DIT. La demonstration du
+        site remplit la meme condition ; son mode est nomme, il ne la
+        contourne pas.
+        """
+        if self.meta.get("exemple"):
+            return "exemple"
+        return "" if self.client.strip() else "epreuve"
+
+    def identite(self) -> list[tuple[str, str]]:
+        """Les lignes d'en-tete : (libelle, valeur). Lues par les rendus."""
+        lg = i18n.langue_valide(self.langue)
+
+        def t(cle: str) -> str:
+            return i18n.t(f"rapport.doc.{cle}", lg)
+        # Un rapport assemble a la main n'a pas de numero : rien n'est invente.
+        return [(lib, v) for lib, v in (
+            (t("numero"), self.meta.get("numero", "")),
+            (t("reference"), self.meta.get("reference", self.lot_id)
+             or t("reference_vide")),
+            (t("client"), self.client if self.client.strip()
+             else t("client_vide")),
+            (t("emis_le"), self.issued_on.isoformat()),
+            (t("moteur"), self.meta.get("version", ""))) if v]
+
     def section(self, ref: str) -> ReportSection | None:
         """
         Rend une section par sa CLE, ou par son titre.
@@ -298,10 +329,8 @@ class LotReport:
             return i18n.t(cle, lg, **champs)
 
         L: list[str] = []
-        L += [f"# {tr('rapport.doc.titre', lot=self.lot_id)}", ""]
-        L += [f"**{tr('rapport.doc.client')}** : {self.client}  ",
-              f"**{tr('rapport.doc.emis_le')}** : "
-              f"{self.issued_on.isoformat()}", ""]
+        L += [f"# {tr('rapport.doc.titre_nu')}", ""]
+        L += [f"**{k}** : {v}  " for k, v in self.identite()] + [""]
 
         # La mention ouvre le document. `is_demo` pose a la main reste
         # honore : un rapport de demonstration ne peut pas perdre la sienne.
@@ -397,7 +426,8 @@ def _diagnostics_en_alerte(section) -> list[str]:
 
 
 def _statut_document(valuation, attestee: bool, diagnostics: list[str],
-                     demonstration: bool) -> tuple[str, list[str]]:
+                     demonstration: bool,
+                     estampille: str = "") -> tuple[str, list[str]]:
     """
     Le statut du document, et ses motifs. Le doute va au plus contraignant.
 
@@ -417,6 +447,9 @@ def _statut_document(valuation, attestee: bool, diagnostics: list[str],
         motifs.append("termes_perimes")
     elif valuation is not None and not m["terms"].validated:
         motifs.append("termes_non_valides")
+    # Un document qui ne nomme aucune partie ne peut etre oppose a personne.
+    if estampille and valuation is not None:
+        motifs.append({"epreuve": "sans_client"}.get(estampille, estampille))
 
     if demonstration or (m and not m.get("source_production")
                          and not m.get("moyenne_publique")):
@@ -524,16 +557,21 @@ def mentions_de_statut(rapport) -> list[tuple[str, str, list[str]]]:
     # L'alerte de bouclage suit TOUJOURS le statut, opposable compris.
     alerte = rapport.meta.get("alerte_bouclage")
     suite = [alerte] if alerte else []
+    e = rapport.estampille
+    tete = ([(i18n.t(f"rapport.{e}.titre", lg),
+              i18n.t(f"rapport.{e}.texte", lg), [])] if e else [])
     if not statut:
-        return suite
+        return tete + suite
     # Les deux autres statuts s'expliquent par leurs seuls motifs.
-    texte = (i18n.t(f"rapport.statut.{statut}.texte", lg)
+    prix = "_prix" if (statut == STATUT_DEMONSTRATION and rapport.meta.get(
+        "prix_illustratifs")) else ""
+    texte = (i18n.t(f"rapport.statut.{statut}.texte{prix}", lg)
              if statut in (STATUT_DEMONSTRATION, STATUT_OPPOSABLE) else "")
     motifs = [i18n.t(f"rapport.statut.motif.{m}", lg)
               for m in rapport.meta.get("motifs", [])]
     remedes = (rapport.meta.get("remedes", [])
                if statut in (STATUT_INDICATIF, STATUT_NON_OPPOSABLE) else [])
-    return [(i18n.t(f"rapport.statut.{statut}.titre", lg),
+    return tete + [(i18n.t(f"rapport.statut.{statut}.titre{prix}", lg),
              " ".join([texte] + motifs).strip(), remedes)] + suite
 
 
@@ -658,6 +696,7 @@ def build_report(
     conseil=None,
     plausibilite=None,
     langue: str = i18n.DEFAUT,
+    exemple: bool = False,
 ) -> LotReport:
     """
     Assemble le rapport client.
@@ -748,7 +787,8 @@ def build_report(
     rapport = LotReport(
         lot_id=lot_id, client=client, issued_on=issued_on, is_demo=demo,
         langue=lg,
-        meta={"degeneracy": uncertainty.degeneracy,
+        meta={"exemple": exemple,
+              "degeneracy": uncertainty.degeneracy,
               "n_draws": uncertainty.n_draws,
               "prix_utilises": (valuation.meta.get("prix_utilises", [])
                                 if valuation is not None else [])},
@@ -776,7 +816,7 @@ def build_report(
     if bouclage is not None:
         diag.rows.append(ReportRow(
             cle=LIGNE_BOUCLAGE,
-            label="Bouclage massique",
+            label=i18n.t("ui.carte.bouclage", lg),
             value=f"{bouclage.total * 100:.2f} %",
             # PAS DE NOTE ICI : le message de bouclage est deja emis en
             # AVERTISSEMENT juste en dessous. Le porter aussi en note
@@ -860,8 +900,8 @@ def build_report(
                     else "rapport.note.degenere", lg),
         # Une degenerescence non nulle n'est pas une anomalie : c'est la
         # realite du systeme Li-Ni-Mn-Co-O, et le rapport la rend visible
-        # au lieu de la masquer. Donc "ok", jamais "alerte".
-        severity="ok",
+        # au lieu de la masquer. Ni conforme ni en alerte : une information.
+        severity="neutre",
     ))
     # La masse dosee hors modele se lit TOUJOURS, alerte ou non : une teneur
     # gonflee y suffirait a eteindre l'alerte.
@@ -881,7 +921,7 @@ def build_report(
         intro=i18n.t("rapport.intro.grandeurs_fermes", lg),
     )
     for r in sorted(par_bloc.get("ferme_attendu", []), key=lambda x: x.key):
-        if not r.identifiable:
+        if not r.identifiable or r.domaine_seul:
             continue
         fermes.rows.append(ReportRow(
             label=r.label, value=r.format_value(), status=_statut(r),
@@ -889,7 +929,7 @@ def build_report(
             note=_note_dosage(r, lg),
         ))
     for r in sorted(par_bloc.get("phase", []), key=lambda x: x.key):
-        if not r.identifiable:
+        if not r.identifiable or r.domaine_seul:
             continue
         fermes.rows.append(ReportRow(
             label=r.label, value=r.format_value(), status=_statut(r),
@@ -897,16 +937,43 @@ def build_report(
             point=r.median,
         ))
 
-    mal_determinees = [row for row in fermes.rows if row.status == "ferme_large"]
+    # Identifiables, tous blocs confondus : une phase de la ventilation que
+    # le bulletin contraint n'etait sinon dans AUCUN tableau de valeurs.
+    domaines = ReportSection(
+        cle=SECTION_MAL_DETERMINEES,
+        title=i18n.t("rapport.section.mal_determinees", lg),
+        intro=i18n.t("rapport.intro.mal_determinees", lg),
+    )
+    cles_fermes = {r.key for b in ("ferme_attendu", "phase")
+                   for r in par_bloc.get(b, [])}
+    for r in sorted(uncertainty.results, key=lambda x: x.key):
+        if r.domaine_seul:
+            domaines.rows.append(ReportRow(
+                label=r.label, value=r.format_domaine(), status="ferme_large",
+                low=max(r.total_lower, 0.0), high=r.total_upper))
+        elif r.identifiable and r.key not in cles_fermes:
+            fermes.rows.append(ReportRow(
+                label=r.label, value=r.format_value(), status=_statut(r),
+                low=r.total_lower, high=r.total_upper, point=r.median))
+
+    # La liste qui remplit les tableaux est celle que l'avertissement compte.
+    mal_determinees = [row for row in fermes.rows + domaines.rows
+                       if row.status == "ferme_large"]
+    plancher = f"{WELL_DETERMINED_ABS_FLOOR * 100:g}"
+    if lg == "fr":
+        plancher = plancher.replace(".", ",")
     if mal_determinees:
-        fermes.notes.append(i18n.t("rapport.mention.mal_determine", lg))
+        fermes.notes.append(i18n.t("rapport.note.criteres", lg,
+                                   plancher=plancher))
         rapport.warnings.append(
             i18n.t("rapport.note.mal_determinees", lg,
                    n=len(mal_determinees),
                    liste=", ".join(row.label for row in mal_determinees),
-                   seuil=WELL_DETERMINED_WIDTH * 100)
+                   plancher=plancher)
         )
     rapport.sections.append(fermes)
+    if domaines.rows:
+        rapport.sections.append(domaines)
 
     # --- 3. Ventilation non identifiable ---------------------------------
     ouvertes = [r for r in uncertainty.results if not r.identifiable]
@@ -985,15 +1052,17 @@ def build_report(
             title=i18n.t("rapport.section.reduire", lg),
             intro=i18n.t("rapport.intro.reduire", lg),
         )
+        note_1 = i18n.t("rapport.note.structure_attestee" if attestee
+                        else "rapport.note.structure", lg)
         for r in goulots[:6]:
             lev.rows.append(ReportRow(
                 label=r.label,
                 value=f"{r.total_width * 100:.2f} points",
                 status="ouvert",
-                note=r.advice(lg),
+                note=note_1,
                 low=0.0, high=r.total_width,
             ))
-        lev.notes.append(i18n.t("rapport.note.reduire_pied", lg))
+        lev.notes.append(note_1)
         rapport.sections.append(lev)
 
     # --- 4 ter. Quelle quantification commander ---------------------------
@@ -1240,7 +1309,14 @@ def build_report(
         diagnostics.append("bouclage")
     statut, motifs = _statut_document(
         valuation, attestee, diagnostics,
-        demonstration=force or (lot is not None and demo))
+        demonstration=force or (lot is not None and demo),
+        estampille=rapport.estampille)
+    # La CAUSE, quand ce sont les prix : avec de vrais prix dates, la
+    # valorisation porterait un statut. Une donnee synthetique ou un controle
+    # force n'a pas ce remede, et ne le promet pas.
+    rapport.meta["prix_illustratifs"] = (
+        valuation is not None and not force and lot is None
+        and not valuation.meta.get("source_production"))
     rapport.meta.update(
         statut=statut, motifs=motifs,
         remedes=_remedes(motifs, bouclage, uncertainty, lg),
@@ -1258,7 +1334,7 @@ def build_report(
         rapport.limitations.insert(
             0, i18n.t("rapport.statut.limite_indicative", lg)
             if statut == STATUT_INDICATIF
-            else "Document de demonstration. Aucune valeur opposable."
+            else i18n.t("rapport.statut.limite_demonstration", lg)
         )
 
     # Les notes de LIGNE remontent en notes de SECTION, dedoublonnees. Sans

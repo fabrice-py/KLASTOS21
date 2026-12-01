@@ -382,6 +382,7 @@ def cmd_rapport(args) -> int:
         bulletin=args.bulletin,
         lot_id=args.lot or "",
         client=args.client,
+        revision=args.revision,
         unite_par_defaut=args.unite,
         censure=args.censure,
         separateur=args.separateur,
@@ -906,7 +907,10 @@ def build_parser(langue: str | None = None) -> argparse.ArgumentParser:
     _ajouter_seuils(r, lg)
     r.add_argument("--lot", default=None, metavar="ID",
                    help=i18n.t("cli.aide.lot", lg))
-    r.add_argument("--client", default="Client", metavar="NOM")
+    r.add_argument("--client", default="", metavar="NOM",
+                   help=i18n.t("cli.aide.client", lg))
+    r.add_argument("--revision", type=int, default=0, metavar="N",
+                   help=i18n.t("cli.aide.revision", lg))
     r.add_argument("--sortie", default=None, metavar="FICHIER",
                    help=i18n.t("cli.aide.sortie", lg))
     r.add_argument("--format", default="auto",

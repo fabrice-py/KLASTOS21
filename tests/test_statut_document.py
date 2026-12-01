@@ -36,7 +36,7 @@ PUBLIC = dataclasses.replace(CLIENT, is_production_source=False,
 def _rapport(prix=CLIENT, termes=TERMES, **kw):
     base = dict(bulletin=_conforme(),
                 provenance="vehicule_electrique", attestee=True, tirages=30,
-                emis_le=JOUR)
+                emis_le=JOUR, client="Essai")
     return analyser(Demande(prix=prix, termes=termes, **{**base, **kw})).rapport
 
 

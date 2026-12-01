@@ -1,0 +1,59 @@
+Contact | KLASTOS21
+KLASTOS21WHAT THE ASSAY PROVES
+AccueilLa méthodeUn rapport réelPrix et sourcesNos missionsContact
+fren
+Contact
+Envoyez un bulletin, recevez un verdict.
+La façon la plus rapide de juger l'outil est de lui donner un de vos lots. Vous recevrez le rapport complet, y compris s'il conclut que vos données ne suffisent pas. C'est d'ailleurs le cas le plus instructif.
+Ce qu'il faut envoyer
+Le bulletin d'analyse, en CSV ou en Excel. Les intitulés de colonnes n'ont pas besoin d'être normalisés.
+L'unité des dosages, si elle n'est pas dans le fichier : pourcentage, ppm ou g/t.
+La provenance du lot, si vous souhaitez un rapport opposable. Sans elle, le document est produit mais marqué non opposable.
+Une quantification DRX, si vous en avez une. Elle n'est pas obligatoire et change beaucoup de choses.
+Par courriel
+Écrivez-nous en joignant le bulletin. Nous répondons avec le rapport et, le cas échéant, la liste des dosages qui lèveraient l'indétermination.
+Ouvrir un message
+Copier l'adresse
+contact@klastos21.fr
+Un modèle de bulletin
+Si vous préférez partir d'un format sûr, un modèle CSV accepté par l'outil est fourni avec le projet, sous data/exemples/bulletin_modele.csv. Il évite les deux pièges de forme les plus courants.
+Ce que nous vous garantissons
+La première analyse est gratuite, sans engagement.
+Nous visons un rapport sous 48 h ouvrées après réception d'un bulletin complet.
+Un accord de confidentialité est signé sur simple demande, avant tout envoi.
+L'analyse tourne sur notre machine, jamais sur un service en ligne, et le bulletin envoyé par le formulaire est effacé au plus tard 61 jours après sa réception.
+Pour un lot sensible, ne joignez rien au formulaire : demandez d'abord l'accord de confidentialité, le bulletin suivra.
+Ou envoyez-le depuis cette page
+Si vous n'avez pas de logiciel de messagerie sous la main. Le bulletin se joint directement, en CSV ou en Excel.
+Votre nom
+Votre nom (obligatoire)
+Organisation
+Vous êtes
+Choisir
+Vendeur de black mass (prétraiteur, recycleur)
+Acheteur (affineur, recycleur)
+Négociant
+Laboratoire
+Autre
+Votre adresse de courriel (obligatoire)
+Message (obligatoire)
+Unité des dosages, provenance du lot, et tout ce qui vous paraît utile.
+Le bulletin d'analyse
+CSV ou Excel, 10 Mo au plus. Facultatif : vous pouvez aussi l'envoyer ensuite par courriel.
+Envoyer
+KLASTOS21
+WHAT THE ASSAY PROVES
+Matières premières secondaires
+contact@klastos21.fr
+Produit
+La méthode
+Un rapport réel
+Vérification OREAS
+Prix et sources
+La maison
+Nos missions
+Contact
+Informations légales
+Mentions légales
+Confidentialité
+KLASTOS21 est un outil d'aide à la décision. Un rapport produit sans attestation de provenance, ou marqué non opposable, ne constitue pas un document contractuel. Les cotations affichées proviennent des sources déclarées sur la page Prix et sources, avec leur date et leur licence de rediffusion.
