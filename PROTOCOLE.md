@@ -585,10 +585,9 @@ façon. Le seuil de rejet est donc asymétrique.
 
 | Écart au bouclage | Statut | Conséquence |
 |---|---|---|
-| sous 6 %, dans les deux sens | conforme | aucune |
-| 6 % à 20 % de masse non expliquée | alerte | lot exploitable, cause à élucider |
-| au-delà de 20 % de masse non expliquée | rejet | analyse complémentaire requise |
-| 6 % à 12 % de masse en excès | alerte | lot exploitable, cause à élucider |
+| moins de 6 % de masse inexpliquée | conforme | aucune |
+| 6 % et plus de masse inexpliquée | alerte | lot exploitable, cause à élucider |
+| au-delà de 20 % d'écart par défaut | rejet | analyse complémentaire requise |
 | au-delà de 12 % de masse en excès | rejet | analyse complémentaire requise |
 
 Ces valeurs sont **arbitrées**, et elles le sont contre une mesure.
@@ -601,6 +600,11 @@ laboratoire a sous-dosé. La masse inexpliquée est l'écart de bouclage du
 bulletin tel que lu, moins les éléments dosés hors du modèle ; la plus grande
 des deux lectures est retenue, avec et sans les exclusions de provenance. Au
 rejet, le document n'est jamais opposable, même si le seuil est relâché.
+
+**L'alerte porte sur la masse inexpliquée, le rejet sur l'écart.** Un élément
+dosé que le modèle n'utilise pas n'est pas de la masse manquante : OREAS
+alertait à 6,05 % d'écart pour 0,83 % de masse inexpliquée. OREAS 2, à
+10,40 %, alerte toujours. Le seuil n'a pas bougé.
 
 **Sous-bouclage, 6 % et 20 %.** Sur des lots entièrement décrits par le
 modèle, le seul bruit analytique de 6 % produit une masse apparemment

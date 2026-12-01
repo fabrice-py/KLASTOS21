@@ -105,7 +105,8 @@ def verdict() -> dict:
         "phases": (len(fermes), len(cles)),
         "mal": len(determinees) - len(fermes),
         "degenerescence": a.systeme.degeneracy,
-        "ecart": round(100.0 * abs(cloture.signed_gap), 2),
+        "inexpliquee": round(
+            100.0 * a.incertitude.meta["masse_inexpliquee"], 2),
         "statut_bouclage": cloture.status,
         "opposable": a.demande.attestee and not a.rapport.is_demo,
     }
@@ -159,4 +160,8 @@ def validation() -> dict:
         "lignes": lignes,
         "bouclage": round(100.0 * a.incertitude.meta["closure"].total, 2),
         "statut_bouclage": a.incertitude.meta["closure"].status,
+        "hors_modele": round(
+            100.0 * sum(a.incertitude.meta["hors_modele"].values()), 2),
+        "inexpliquee": round(
+            100.0 * a.incertitude.meta["masse_inexpliquee"], 2),
     }

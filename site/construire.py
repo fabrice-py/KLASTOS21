@@ -798,15 +798,15 @@ def page_rapport(langue: str) -> str:
     if v["opposable"]:
         raise SystemExit("le rapport OREAS est devenu opposable : la ligne "
                          "« Rapport opposable : non » serait fausse.")
-    ecart = f"{v['ecart']:.2f}"
+    ecart = f"{v['inexpliquee']:.2f}"
     pct = f"{ecart.replace('.', ',')} %" if langue == "fr" else f"{ecart}%"
     verdict = [
         ("rapport.verdict.l1", "pastille-ok", "{} / {}".format(*v["totaux"])),
         ("rapport.verdict.l2", "pastille-neutre", "{} / {}".format(*v["phases"])),
         ("rapport.verdict.l3", "pastille-neutre",
          str(v["degenerescence"])),
-        # Vert seulement si le moteur accepte le bouclage : sur OREAS il
-        # le met en ALERTE, et une pastille verte le contredirait.
+        # Vert seulement si le moteur accepte : c'est la masse INEXPLIQUEE
+        # qui porte l'alerte, donc elle que la ligne affiche.
         ("rapport.verdict.l4",
          "pastille-ok" if v["statut_bouclage"] == STATUT_OK
          else "pastille-mal", pct),
@@ -1424,6 +1424,8 @@ def page_validation(langue: str) -> str:
         "{bouclage}": nb(v["bouclage"]),
         "{ecart_max}": nb(abs(rec_max - cert_max)),
         "{date}": datetime.date.today().isoformat(),
+        "{hors}": nb(v["hors_modele"]),
+        "{reste}": nb(v["inexpliquee"]),
         "{statut}": t(f"validation.statut.{v['statut_bouclage']}", langue),
     }
     corps = f"""{entete("validation", langue)}

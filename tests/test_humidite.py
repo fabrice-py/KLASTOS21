@@ -42,6 +42,10 @@ from klastos.service import (BASE_HUMIDE, BASE_SEC, Demande, HumiditeInvalide,
 AUJ = dt.date(2026, 10, 28)
 BULLETIN = "data/exemples/bulletin_coherent.csv"
 OREAS = "data/exemples/bulletin_reel_OREAS_brut.csv"
+#: Le lot temoin de l'alerte. Depuis que l'alerte porte sur la masse
+#: inexpliquee (1er decembre 2026), OREAS ne l'est plus : OREAS 2 l'est, et
+#: 10 % d'humidite le feraient boucler a 96,9 %.
+OREAS2 = "data/exemples/Bulletin_reel_OREAS 2.csv"
 
 PRIX = PriceSet(
     currency="USD", label="flux de test", is_production_source=True,
@@ -202,13 +206,13 @@ def test_le_verdict_de_bouclage_porte_sur_le_bulletin_tel_que_lu():
     """
     LE TEST QUI COMPTE.
 
-    Sur le bulletin reel OREAS, le lot boucle a 93,4 % et sort en ALERTE.
-    Declarer 10 % d'humidite sur base humide le ferait boucler a 103,8 %,
+    Sur le bulletin reel OREAS 2, le lot boucle a 87,2 % et sort en ALERTE.
+    Declarer 10 % d'humidite sur base humide le ferait boucler a 96,9 %,
     donc CONFORME, si les seuils portaient sur le converti.
 
     Ils portent sur le bulletin tel que lu : le statut ne bouge pas.
     """
-    commun = dict(bulletin=OREAS, separateur=";",
+    commun = dict(bulletin=OREAS2, separateur=";",
                   provenance="vehicule_electrique", attestee=True, tirages=30)
     nu = analyser(Demande(**commun)).incertitude.meta["closure"]
     converti = analyser(Demande(**commun, humidite=10.0,
@@ -219,6 +223,9 @@ def test_le_verdict_de_bouclage_porte_sur_le_bulletin_tel_que_lu():
         "une humidite declaree par le client a fait bouger le verdict : "
         "elle est devenue un bouton pour eteindre le controle")
     assert converti.meta["closure"].total == pytest.approx(nu.total, rel=1e-3)
+
+    # Le temoin ne vaut que si le converti, lui, serait conforme.
+    assert converti.meta["closure_converti"].status == "ok"
 
     # Et le converti existe quand meme, pour information.
     assert converti.meta["closure_converti"].total > nu.total

@@ -263,8 +263,8 @@ CATALOGUE: dict[str, dict[str, str]] = {
         "en": 'Have the commercial terms validated.',
     },
     "rapport.statut.motif.alerte_bouclage": {
-        "fr": 'Bouclage en alerte.',
-        "en": 'Closure in alert.',
+        "fr": 'Masse inexpliquée en alerte.',
+        "en": 'Unexplained mass in alert.',
     },
     "rapport.alerte.ecart": {
         "fr": 'Écart de {ecart} % entre la masse du lot et celle que les phases expliquent.',
@@ -289,6 +289,102 @@ CATALOGUE: dict[str, dict[str, str]] = {
     "rapport.ligne.masse_inexpliquee": {
         "fr": 'Masse inexpliquée, répercutée sur la valeur payable',
         "en": 'Unexplained mass, carried into the payable value',
+    },
+    "rapport.section.suite": {
+        "fr": 'Suite à donner',
+        "en": 'Next steps',
+    },
+    "rapport.conclusion.titre.etabli": {
+        "fr": 'Ce que ce bulletin établit',
+        "en": 'What this certificate establishes',
+    },
+    "rapport.conclusion.titre.indetermine": {
+        "fr": "Ce qu'il ne détermine pas",
+        "en": 'What it does not determine',
+    },
+    "rapport.conclusion.titre.leviers": {
+        "fr": "Ce qui lèverait l'indétermination",
+        "en": 'What would lift the indeterminacy',
+    },
+    "rapport.conclusion.titre.consequences": {
+        "fr": 'Ce qui en découle pour une décision',
+        "en": 'What follows for a decision',
+    },
+    "rapport.conclusion.teneurs": {
+        "fr": '{n} teneurs fermes, en % : {liste}.',
+        "en": '{n} firm grades, in %: {liste}.',
+    },
+    "rapport.conclusion.phases": {
+        "fr": 'Phases déterminées : {liste}.',
+        "en": 'Determined phases: {liste}.',
+    },
+    "rapport.conclusion.agregat": {
+        "fr": '{nom} : {plage}, borné des deux côtés.',
+        "en": '{nom}: {plage}, bounded on both sides.',
+    },
+    "rapport.conclusion.jamais": {
+        "fr": "{liste}. Aucune analyse élémentaire n'y changera rien, oxygène compris.",
+        "en": '{liste}. No elemental assay will change this, oxygen included.',
+    },
+    "rapport.conclusion.plage": {
+        "fr": '{bas} à {haut}',
+        "en": '{bas} to {haut}',
+    },
+    "rapport.conclusion.attestation": {
+        "fr": "Attestation de provenance, gratuite : directions libres de {avant} à {apres} selon le profil attesté. Sans elle, le document n'est pas opposable.",
+        "en": 'Provenance attestation, free: free directions from {avant} down to {apres} depending on the attested profile. Without it, the document is not binding.',
+    },
+    "rapport.conclusion.attestation_seule": {
+        "fr": "Attestation de provenance, gratuite : sans elle, le document n'est pas opposable.",
+        "en": 'Provenance attestation, free: without it, the document is not binding.',
+    },
+    "rapport.conclusion.drx": {
+        "fr": 'DRX, payante : au moins {n} phases quantifiées indépendamment pour lever toutes les directions libres restantes.',
+        "en": 'XRD, at a cost: at least {n} independently quantified phases to lift every remaining free direction.',
+    },
+    "rapport.conclusion.laboratoire": {
+        "fr": 'Meilleur laboratoire ou réplicats : resserre {liste}, sans lever aucune direction libre.',
+        "en": 'Better laboratory or replicates: narrows {liste}, without lifting any free direction.',
+    },
+    "rapport.conclusion.dosage_groupe": {
+        "fr": "Doser ensemble {liste} : directions libres de {avant} à {apres}.",
+        "en": "Assaying {liste} together: free directions from {avant} down to {apres}.",
+    },
+    "rapport.conclusion.dosage": {
+        "fr": 'Doser {element} : déterminerait {liste}.',
+        "en": 'Assaying {element}: would determine {liste}.',
+    },
+    "rapport.conclusion.inutiles": {
+        "fr": "À ne pas commander pour cela : le dosage de {liste}. Aucune phase de plus n'en serait déterminée.",
+        "en": 'Not worth ordering for this: assaying {liste}. No further phase would be determined.',
+    },
+    "rapport.conclusion.grade": {
+        "fr": "Un prix fondé sur une hypothèse de grade n'est pas soutenable : {nom} peut valoir de 0 à {haut} %.",
+        "en": 'A price based on an assumed grade is not sustainable: {nom} can be anywhere from 0 to {haut} %.',
+    },
+    "rapport.conclusion.sans_prix": {
+        "fr": "Aucune valeur n'est énoncée : aucun prix n'a été fourni.",
+        "en": 'No value is stated: no price was supplied.',
+    },
+    "rapport.conclusion.valeur": {
+        "fr": "La valeur énoncée, {plage}, ne dépend d'aucune ventilation par grade et porte ± {masse} % de masse inexpliquée.",
+        "en": 'The stated value, {plage}, depends on no breakdown by grade and carries ± {masse} % of unexplained mass.',
+    },
+    "rapport.conclusion.non_opposable": {
+        "fr": 'Ce document ne peut pas être opposé à un tiers : {motifs}',
+        "en": 'This document cannot be relied on against a third party: {motifs}',
+    },
+    "rapport.ligne.residu_echelle": {
+        "fr": "Adéquation du modèle (alerte dès {seuil})",
+        "en": "Model fit (alert from {seuil})",
+    },
+    "rapport.ligne.inexpliquee": {
+        "fr": 'Masse inexpliquée',
+        "en": 'Unexplained mass',
+    },
+    "rapport.trace.tirages": {
+        "fr": 'Incertitude propagée par {n} tirages.',
+        "en": 'Uncertainty propagated with {n} draws.',
     },
     "rapport.section.limites": {
         "fr": "Limites méthodologiques déclarées",
@@ -403,10 +499,6 @@ CATALOGUE: dict[str, dict[str, str]] = {
     "rapport.doc.soustitre": {
         "fr": "Analyse prédictive des matières premières secondaires",
         "en": "Predictive analysis of secondary raw materials",
-    },
-    "rapport.doc.degres": {
-        "fr": "Degrés de liberté",
-        "en": "Degrees of freedom",
     },
     "rapport.doc.client": {"fr": "Client", "en": "Client"},
     "rapport.doc.emis_le": {
@@ -1611,10 +1703,6 @@ CATALOGUE: dict[str, dict[str, str]] = {
     "rapport.note.dosage_vs_modele": {
         "fr": "Dosé au laboratoire : {dose:.2f} %. Reconstruit par le modèle : {reconstruit:.2f} %. La valorisation retient le dosage.",
         "en": "Assayed by the laboratory: {dose:.2f} %. Reconstructed by the model: {reconstruit:.2f} %. The valuation uses the assay.",
-    },
-    "rapport.ligne.residu": {
-        "fr": "Adéquation du modèle",
-        "en": "Model fit",
     },
     "journal.residu.valeur": {
         "fr": "Adéquation du modèle : {valeur:.2f} ({message})",

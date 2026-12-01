@@ -350,13 +350,15 @@ TEXTES: dict[str, dict[str, str]] = {
     "index.refus.texte": {
         "fr": "Le bouclage de masse est le contrôle le plus simple et le "
               "plus dur : la somme de ce que vous avez dosé doit approcher "
-              "la masse du lot. Au-dessus de 6 % d'écart, KLASTOS21 alerte. "
-              "Au-dessus de 20 %, il refuse d'éditer le rapport et explique "
+              "la masse du lot. Au-dessus de 6 % de masse inexpliquée, "
+              "KLASTOS21 alerte. "
+              "Au-dessus de 20 % d'écart, il refuse d'éditer le rapport et explique "
               "ce qui manque. Les deux seuils sont arbitrés contre le "
               "plancher de bruit analytique, pas choisis pour faire joli.",
         "en": "Mass closure is the simplest and harshest check: the sum of "
-              "what you assayed must come close to the lot mass. Above a 6% "
-              "gap, KLASTOS21 raises an alert. Above 20%, it refuses to "
+              "what you assayed must come close to the lot mass. Above 6% of "
+              "unexplained mass, KLASTOS21 raises an alert. Above a 20% "
+              "gap, it refuses to "
               "issue the report and explains what is missing. Both "
               "thresholds are arbitrated against the analytical noise "
               "floor, not picked to look tidy."},
@@ -599,8 +601,8 @@ TEXTES: dict[str, dict[str, str]] = {
         "fr": "Dégénérescence",
         "en": "Degeneracy"},
     "rapport.verdict.l4": {
-        "fr": "Écart de bouclage",
-        "en": "Closure gap"},
+        "fr": "Masse inexpliquée",
+        "en": "Unexplained mass"},
     "rapport.verdict.l5": {
         "fr": "Rapport opposable",
         "en": "Binding report"},
@@ -1292,9 +1294,12 @@ TEXTES: dict[str, dict[str, str]] = {
         "fr": "Le bouclage de masse", "en": "Mass closure"},
     "validation.bouclage.texte": {
         "fr": "Les phases reconstituées expliquent {bouclage} % de la masse "
-              "du bulletin. Statut attribué par le moteur : {statut}.",
+              "du bulletin ; {hors} % sont dosés hors du modèle et {reste} % "
+              "restent inexpliqués. Statut attribué par le moteur : {statut}.",
         "en": "The reconstructed phases explain {bouclage}% of the "
-              "bulletin's mass. Status assigned by the engine: {statut}."},
+              "bulletin's mass; {hors}% is assayed outside the model and "
+              "{reste}% remains unexplained. Status assigned by the engine: "
+              "{statut}."},
     "validation.statut.ok": {"fr": "accepté", "en": "accepted"},
     "validation.statut.alerte": {
         "fr": "alerte, une part de la masse n'est pas expliquée par les "

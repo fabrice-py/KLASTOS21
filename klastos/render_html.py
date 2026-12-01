@@ -37,7 +37,8 @@ from .report import (LIGNE_PAYABLE, SECTION_CONSEIL, SECTION_DIAGNOSTIC,
                      SECTION_SENSIBLES, SECTION_VALORISATION, TITRE_CONSEIL,
                      TITRE_DRX, TITRE_SCENARIO, LotReport, ReportRow,
                      ReportSection, COLONNES_PRIX, STATUT_OPPOSABLE,
-                     cle_remedes, lignes_de_prix, mentions_de_statut)
+                     blocs_de_conclusion, lignes_de_prix,
+                     mentions_de_statut, suite_a_donner)
 
 # Statuts tels que le client les lit. Les tables portent desormais une CLE
 # i18n et non le texte : le libelle est resolu au rendu, dans la langue du
@@ -211,8 +212,13 @@ header { margin-bottom: 10mm; }
 }
 .banniere b { font-family: var(--f-display); }
 .banniere-ok { background: var(--green-soft); border-left-color: var(--green); }
-.banniere-remede { margin: 2.5mm 0 1mm; font-weight: 500; }
-.banniere ul { font-size: 9pt; }
+.conclusion { margin: 4mm 0; break-inside: avoid; }
+.conclusion h3, .suite h3 {
+  font-family: var(--f-display); font-size: 9pt; margin: 2.5mm 0 1mm;
+}
+.conclusion ul { font-size: 8.5pt; }
+.suite { break-inside: avoid; }
+.conclusion li { margin-bottom: .6mm; }
 .prix-utilises { font-size: 8.5pt; }
 
 /* ---------- Chiffre de tête ---------- */
@@ -731,28 +737,31 @@ def to_html(rapport: LotReport) -> str:
         f'{_e(i18n.t("rapport.doc.client", lg))}&nbsp;: '
         f"<b>{_e(rapport.client)}</b><br>"
         f'{_e(i18n.t("rapport.doc.emis_le", lg))} '
-        f"<b>{_e(rapport.issued_on.isoformat())}</b><br>"
-        f'{_e(i18n.t("rapport.doc.degres", lg))}&nbsp;: <b>'
-        f"{_e(rapport.meta.get('degeneracy', 'n.d.'))}</b>"
+        f"<b>{_e(rapport.issued_on.isoformat())}</b>"
         "</div>",
         "</div>", "</header>",
     ]
 
-    for k, (titre, texte, remedes) in enumerate(
+    for k, (titre, texte, _) in enumerate(
             mentions_de_statut(rapport)):
         ok = (" banniere-ok" if k == 0 and rapport.meta.get("statut") == STATUT_OPPOSABLE
               and not rapport.is_demo else "")
         L.append(f'<div class="banniere{ok}"><b>{_e(titre)}</b> '
-                 f'{_e(texte)}')
-        if remedes:
-            L.append('<p class="banniere-remede">'
-                     f'{_e(i18n.t(cle_remedes(rapport, titre), lg))}</p><ul>'
-                     + "".join(f"<li>{_e(r)}</li>" for r in remedes)
-                     + "</ul>")
+                 f'{_e(texte)}</div>')
+    blocs = blocs_de_conclusion(rapport)
+    if blocs:
+        L.append('<div class="conclusion">')
+        for titre, lignes in blocs:
+            L.append(f"<h3>{_e(titre)}</h3><ul>"
+                     + "".join(f"<li>{_e(x)}</li>" for x in lignes) + "</ul>")
         L.append("</div>")
 
     L.append(_verdict(rapport))
     L.append(_tuiles(rapport))
+    # Sans bandeau d'alerte, la masse hors modele se lit sous les tuiles.
+    if rapport.meta.get("hors_modele") and not rapport.meta.get(
+            "alerte_bouclage"):
+        L.append(f'<p class="note">{_e(rapport.meta["hors_modele"])}</p>')
 
     # --- sections --------------------------------------------------------
     for s in rapport.sections:
@@ -796,6 +805,16 @@ def to_html(rapport: LotReport) -> str:
         L.append(f'<ul class="{classe}">')
         L += [f"<li>{_e(x)}</li>" for x in elements]
         L.append("</ul></section>")
+
+    # Le document se termine sur une action, jamais sur une reserve.
+    suite = suite_a_donner(rapport)
+    if suite:
+        L.append('<section class="suite">')
+        L.append(f'<h2>{_e(i18n.t("rapport.section.suite", lg))}</h2>')
+        for titre, lignes in suite:
+            L.append(f"<h3>{_e(titre)}</h3><ul>"
+                     + "".join(f"<li>{_e(x)}</li>" for x in lignes) + "</ul>")
+        L.append("</section>")
 
     L += [
         f'<footer>{_e(i18n.t("rapport.doc.pied", lg))} '

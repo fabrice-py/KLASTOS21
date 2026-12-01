@@ -27,6 +27,7 @@ remontent tels quels a l'appelant, qui saura les presenter.
 
 from __future__ import annotations
 
+import dataclasses
 import datetime as _dt
 import pathlib
 
@@ -46,7 +47,8 @@ from .plausibility import (FACTEUR_PLAUSIBILITE, ControlePlausibilite,
 from .provenance import ProvenanceDeclaration
 from .report import DESTINATAIRE_TIERS, LotReport, build_report
 from .solver import (solve, CLOSURE_ALERT, CLOSURE_REJECT, CLOSURE_REJECT_OVER,
-                     SolverConfig, check_closure)
+                     SolverConfig, STATUT_ALERTE, STATUT_OK, STATUT_REJET,
+                     check_closure)
 from .structural import (BASE_ABSOLUE, BASE_CRISTALLINE, StructuralData,
                          lire_fichier as _lire_drx)
 from .generator import DEFAULT_NOISE, NoiseModel
@@ -437,6 +439,15 @@ def analyser(demande: Demande) -> Analyse:
     incertitude.meta["hors_modele"] = lecture.meta.get("hors_modele", {})
     incertitude.meta["masse_inexpliquee"] = max(
         abs(t + hors - 1.0) for t in totaux)
+    # L'ALERTE PORTE SUR LA MASSE INEXPLIQUEE, pas sur l'ecart (1er decembre
+    # 2026). Un element dose que le modele n'utilise pas n'est pas de la
+    # masse manquante : OREAS alertait a 6,05 % d'ecart pour 0,83 % inexplique.
+    # Le REJET, lui, reste sur l'ecart.
+    c = incertitude.meta["closure"]
+    if c.status != STATUT_REJET:
+        incertitude.meta["closure"] = dataclasses.replace(c, status=(
+            STATUT_ALERTE if incertitude.meta["masse_inexpliquee"]
+            >= demande.seuil_alerte else STATUT_OK))
     incertitude.meta["humidite"] = demande.humidite
     incertitude.meta["base_teneurs"] = demande.base_teneurs
 
@@ -506,6 +517,8 @@ def analyser(demande: Demande) -> Analyse:
         # Une case cochee sur un profil qui n'atteste rien n'est pas une
         # attestation : le document n'en cite alors aucune.
         attestee=declaration.atteste_effectivement,
+        phases=cles,
+        doses=lecture.measured_elements,
         conseil=conseil,
         plausibilite=plausibilite,
         langue=demande.langue,

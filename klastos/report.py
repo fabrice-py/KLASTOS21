@@ -102,6 +102,7 @@ LIGNE_BOUCLAGE_SEC = "diagnostic_bouclage_sec"
 LIGNE_RESIDU = "diagnostic_residu"
 LIGNE_BOUCLAGE = "diagnostic_bouclage"
 LIGNE_MASSE = "valorisation_masse_inexpliquee"
+LIGNE_INEXPLIQUEE = "diagnostic_masse_inexpliquee"
 #: N'apparait QUE si l'appelant a declare des couts. Le logiciel n'en
 #: invente aucun.
 LIGNE_PRIX_NET = "valorisation_prix_net"
@@ -305,11 +306,9 @@ class LotReport:
         # La mention ouvre le document. `is_demo` pose a la main reste
         # honore : un rapport de demonstration ne peut pas perdre la sienne.
         for titre, texte, remedes in mentions_de_statut(self):
-            L += [f"> **{titre.upper()}** {texte}"]
-            if remedes:
-                L += [">", f"> {tr(cle_remedes(self, titre))}", ">"]
-                L += [f"> - {r}" for r in remedes]
-            L += [""]
+            L += [f"> **{titre.upper()}** {texte}", ""]
+        for titre, lignes in blocs_de_conclusion(self):
+            L += [f"**{titre}**", ""] + [f"- {x}" for x in lignes] + [""]
 
         entete = (f"| {tr('rapport.doc.col_grandeur')} "
                   f"| {tr('rapport.doc.col_valeur')} "
@@ -349,6 +348,13 @@ class LotReport:
             L += [f"## {tr('rapport.section.tracabilite')}", ""]
             L += [f"- {t}" for t in self.traceability] + [""]
 
+        # Le document se termine sur une action, jamais sur une reserve.
+        suite = suite_a_donner(self)
+        if suite:
+            L += [f"## {tr('rapport.section.suite')}", ""]
+            for titre, lignes in suite:
+                L += [titre, ""] + [f"- {x}" for x in lignes] + [""]
+
         L += ["---", "",
               f"*{tr('rapport.doc.pied')} {tr('rapport.protocole.renvoi')}*"]
         return "\n".join(L)
@@ -382,7 +388,8 @@ def _diagnostics_en_alerte(section) -> list[str]:
             continue
         # Un bouclage en ALERTE n'interdit pas : il se voit, et il elargit la
         # fourchette. Seul son rejet interdit.
-        if r.cle == LIGNE_BOUCLAGE and r.severity == STATUT_ALERTE:
+        if (r.cle in (LIGNE_BOUCLAGE, LIGNE_INEXPLIQUEE)
+                and r.severity == STATUT_ALERTE):
             continue
         motifs.append({LIGNE_BOUCLAGE: "bouclage",
                        LIGNE_RESIDU: "residu"}.get(r.cle, "diagnostic"))
@@ -461,11 +468,12 @@ def _alerte_bouclage(bouclage, uncertainty, valorise: bool, lg: str):
     Le seuil de reference compte autant que celui de la demande : le
     relacher a la main n'efface pas l'alerte.
     """
-    if bouclage is None or (bouclage.status == STATUT_OK
-                            and bouclage.gap < CLOSURE_ALERT):
+    if bouclage is None:
         return None
     hors = uncertainty.meta.get("hors_modele", {})
     reste = uncertainty.meta.get("masse_inexpliquee", bouclage.gap)
+    if bouclage.status == STATUT_OK and reste < CLOSURE_ALERT:
+        return None
     phrases = [i18n.t("rapport.alerte.ecart", lg,
                       ecart=f"{bouclage.gap * 100:.2f}")]
     if hors:
@@ -534,6 +542,26 @@ def cle_remedes(rapport, titre: str) -> str:
     alerte = rapport.meta.get("alerte_bouclage")
     return ("rapport.alerte.pistes" if alerte and alerte[0] == titre
             else "rapport.statut.remede.titre")
+
+
+def blocs_de_conclusion(rapport) -> list[tuple[str, list[str]]]:
+    """La conclusion de premiere page : (titre, phrases)."""
+    c = rapport.meta.get("conclusion")
+    lg = i18n.langue_valide(rapport.langue)
+    return [(i18n.t(f"rapport.conclusion.titre.{cle}", lg), lignes)
+            for cle, lignes in (c.blocs() if c else [])]
+
+
+def suite_a_donner(rapport) -> list[tuple[str, list[str]]]:
+    """La DERNIERE section : ce qu'il reste a fournir ou a mesurer."""
+    lg = i18n.langue_valide(rapport.langue)
+    out = [(i18n.t(cle_remedes(rapport, titre), lg), remedes)
+           for titre, _, remedes in mentions_de_statut(rapport) if remedes]
+    c = rapport.meta.get("conclusion")
+    if c and c.leviers:
+        out.append((i18n.t("rapport.conclusion.titre.leviers", lg),
+                    c.leviers))
+    return out
 
 
 def lignes_de_prix(rapport) -> list[tuple[str, ...]]:
@@ -625,6 +653,8 @@ def build_report(
     allow_demo: bool = False,
     destinataire: str = DESTINATAIRE_TIERS,
     attestee: bool = False,
+    phases: list[str] | None = None,
+    doses: list[str] | None = None,
     conseil=None,
     plausibilite=None,
     langue: str = i18n.DEFAUT,
@@ -755,6 +785,15 @@ def build_report(
             # massique degrade : ... ».
             severity=bouclage.status,
         ))
+        if "masse_inexpliquee" in uncertainty.meta:
+            diag.rows.append(ReportRow(
+                cle=LIGNE_INEXPLIQUEE,
+                label=i18n.t("rapport.ligne.inexpliquee", lg),
+                value=f"{uncertainty.meta['masse_inexpliquee'] * 100:.2f} %",
+                # Elle PORTE l'alerte. Le rejet reste a la ligne du bouclage.
+                severity=("neutre" if bouclage.status == "rejet"
+                          else bouclage.status),
+            ))
         if bouclage.status != "ok":
             # La cle vient de l'objet, pas d'une reconstruction locale : le
             # message depend aussi du SENS de l'ecart, et trois modules
@@ -768,7 +807,9 @@ def build_report(
     if residu is not None:
         diag.rows.append(ReportRow(
             cle=LIGNE_RESIDU,
-            label=i18n.t("rapport.ligne.residu", lg),
+            # UN CHIFFRE SANS ECHELLE NE SE LIT PAS : zero est-il bon ?
+            label=i18n.t("rapport.ligne.residu_echelle", lg,
+                         seuil=f"{RESIDU_ALERTE:g}"),
             value=f"{residu.reduced:.2f}",
             severity=residu.status,
         ))
@@ -822,11 +863,15 @@ def build_report(
         # au lieu de la masquer. Donc "ok", jamais "alerte".
         severity="ok",
     ))
-    diag.rows.append(ReportRow(
-        label="Tirages de propagation",
-        value=str(uncertainty.n_draws),
-        severity="ok",
-    ))
+    # La masse dosee hors modele se lit TOUJOURS, alerte ou non : une teneur
+    # gonflee y suffirait a eteindre l'alerte.
+    hors = uncertainty.meta.get("hors_modele", {})
+    if hors:
+        rapport.meta["hors_modele"] = i18n.t(
+            "rapport.alerte.hors_modele", lg,
+            part=f"{sum(hors.values()) * 100:.2f}",
+            liste=_liste_hors_modele(hors))
+        diag.notes.append(rapport.meta["hors_modele"])
     rapport.sections.append(diag)
 
     # --- 2. Grandeurs fermes ---------------------------------------------
@@ -1201,6 +1246,13 @@ def build_report(
         remedes=_remedes(motifs, bouclage, uncertainty, lg),
         alerte_bouclage=_alerte_bouclage(bouclage, uncertainty,
                                          valuation is not None, lg))
+    rapport.traceability.append(i18n.t("rapport.trace.tirages", lg,
+                                       n=uncertainty.n_draws))
+    if phases and doses:
+        from .conclusion import conclure
+        rapport.meta["conclusion"] = conclure(
+            uncertainty, list(phases), list(doses), attestee, statut,
+            valuation, motifs, lg)
 
     if demo:
         rapport.limitations.insert(

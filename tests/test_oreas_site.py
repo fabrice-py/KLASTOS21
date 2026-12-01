@@ -62,7 +62,7 @@ def test_l_accueil_affiche_les_chiffres_du_moteur(site, langue):
 def test_le_rapport_affiche_l_ecart_du_moteur(site):
     v = oreas.verdict()
     html = (site / "fr" / "rapport.html").read_text(encoding="utf-8")
-    assert f'{v["ecart"]:.2f}'.replace(".", ",") + " %" in html
+    assert f'{v["inexpliquee"]:.2f}'.replace(".", ",") + " %" in html
     assert "{} / {}".format(*v["phases"]) in html
 
 

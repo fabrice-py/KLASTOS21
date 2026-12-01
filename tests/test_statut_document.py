@@ -152,7 +152,7 @@ OREAS = RACINE / "data/exemples/bulletin_reel_OREAS_brut.csv"
 OREAS2 = RACINE / "data/exemples/Bulletin_reel_OREAS 2.csv"
 
 
-@pytest.mark.parametrize("bulletin", [COHERENT, OREAS, OREAS2])
+@pytest.mark.parametrize("bulletin", [COHERENT, OREAS2])
 @pytest.mark.parametrize("seuil", [.06, .19])
 def test_l_alerte_n_interdit_pas_mais_se_voit_et_se_paie(bulletin, seuil):
     """Opposable, oui : l'ecart enonce, chiffre, et dans la fourchette."""
@@ -160,17 +160,18 @@ def test_l_alerte_n_interdit_pas_mais_se_voit_et_se_paie(bulletin, seuil):
     assert r.meta["statut"] == "opposable" and not r.meta["motifs"]
     html, md = to_html(r).split("</style>")[1], r.to_markdown()
     for doc in (html, md):
-        assert "bouclage en alerte" in doc.lower()
+        assert "masse inexpliquée en alerte" in doc.lower()
         assert "Masse inexpliquée retenue" in doc
         assert "élargit d" in doc
     assert html.count("banniere-ok") == 1
-    assert html.index("Bouclage en alerte.") < html.index("<section>")
+    assert html.index("Masse inexpliquée en alerte.") < html.index(
+        "<section>")
 
 
 def test_l_alerte_se_voit_meme_sans_prix():
-    r = _rapport(bulletin=OREAS, prix=None, termes=None)
+    r = _rapport(bulletin=OREAS2, prix=None, termes=None)
     html = to_html(r)
-    assert "Bouclage en alerte." in html and "élargit d" not in html
+    assert "Masse inexpliquée en alerte." in html and "élargit d" not in html
 
 
 @pytest.mark.parametrize("part, opposable", [(.82, True), (.79, False),
@@ -291,8 +292,9 @@ def test_le_document_ne_contredit_jamais_son_diagnostic(
          "oreas": OREAS}[bulletin]
     r = _rapport(bulletin=b, seuil_alerte=seuil, attestee=attestee)
     interdit = any(x.severity not in ("", "ok", "neutre")
-                   and (x.cle, x.severity) != ("diagnostic_bouclage",
-                                               "alerte")
+                   and (x.cle, x.severity) not in (
+                       ("diagnostic_bouclage", "alerte"),
+                       ("diagnostic_masse_inexpliquee", "alerte"))
                    for x in r.section("diagnostic").rows)
     alerte = r.section("diagnostic").rows[0].severity == "alerte"
     html = to_html(r).split("</style>")[1]
@@ -301,7 +303,7 @@ def test_le_document_ne_contredit_jamais_son_diagnostic(
     assert not (vert and interdit)
     assert vert or r.meta["motifs"]
     # L'alerte ne disparait jamais, sous aucun statut.
-    assert not alerte or "Bouclage en alerte." in html
+    assert not alerte or "Masse inexpliquée en alerte." in html
 
 
 def test_le_remede_nomme_les_elements_que_le_bulletin_ne_donne_pas():
