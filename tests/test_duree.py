@@ -1,6 +1,7 @@
 """La mesure de la barriere de publication."""
 
 import duree
+import pytest
 
 
 def test_la_veille_est_l_ecart_entre_les_horloges(monkeypatch):
@@ -10,7 +11,8 @@ def test_la_veille_est_l_ecart_entre_les_horloges(monkeypatch):
     monkeypatch.setattr(duree.time, "time", lambda: t + 7200)
     monkeypatch.setattr(duree, "eveille", lambda: e + 1200)
     monkeypatch.setattr(duree.time, "process_time", lambda: p + 900)
-    assert c.mesures() == (7200, 1200, 6000, 900)
+    # Au bit pres, la soustraction de grandes dates ne tombe pas juste.
+    assert c.mesures() == pytest.approx((7200, 1200, 6000, 900), abs=.01)
     ligne = c.ligne(10, 2, "x;y")
     assert len(ligne.split(";")) == len(duree.ENTETE.split(";"))
     assert ligne.split(";")[2:8] == ["10", "2", "7200", "1200", "6000", "900"]
