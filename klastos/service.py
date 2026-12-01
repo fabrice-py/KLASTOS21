@@ -45,7 +45,7 @@ from .plausibility import (FACTEUR_PLAUSIBILITE, ControlePlausibilite,
                            verifier_predictions)
 from .provenance import ProvenanceDeclaration
 from .report import DESTINATAIRE_TIERS, LotReport, build_report
-from .solver import (CLOSURE_ALERT, CLOSURE_REJECT, CLOSURE_REJECT_OVER,
+from .solver import (solve, CLOSURE_ALERT, CLOSURE_REJECT, CLOSURE_REJECT_OVER,
                      SolverConfig, check_closure)
 from .structural import (BASE_ABSOLUE, BASE_CRISTALLINE, StructuralData,
                          lire_fichier as _lire_drx)
@@ -425,6 +425,18 @@ def analyser(demande: Demande) -> Analyse:
         incertitude.meta["closure_converti"] = incertitude.meta["closure"]
         incertitude.meta["closure"] = lu
         incertitude.meta["facteur_sec"] = k_sec
+    # MASSE INEXPLIQUEE : ce que ni les phases ni les elements doses hors
+    # modele ne portent. Elle se mesure sur le bulletin TEL QUE LU, et on
+    # retient la plus grande des deux lectures, avec et sans les exclusions
+    # de provenance : choisir sa provenance ne doit pas resserrer un prix.
+    hors = float(sum(lecture.meta.get("hors_modele", {}).values()))
+    totaux = [incertitude.meta["closure"].total]
+    if exclues:
+        totaux.append(float(np.sum(
+            solve(lecture.b, elements=lecture.measured_elements).x)))
+    incertitude.meta["hors_modele"] = lecture.meta.get("hors_modele", {})
+    incertitude.meta["masse_inexpliquee"] = max(
+        abs(t + hors - 1.0) for t in totaux)
     incertitude.meta["humidite"] = demande.humidite
     incertitude.meta["base_teneurs"] = demande.base_teneurs
 

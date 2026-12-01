@@ -405,6 +405,22 @@ def value_lot(
             "et cobalt : elle n'est pas valorisee separement."
         )
 
+    # --- masse inexpliquee -------------------------------------------------
+    #
+    # LE BULLETIN NE DIT PAS si la masse manquante est inerte ou si le
+    # laboratoire a sous-dose : dans le second cas, la fourchette des seuls
+    # dosages rate la vraie valeur (mesure : 78 % puis 22 % de couverture a
+    # 6 et 11 % d'ecart). On elargit donc des DEUX cotes, toujours, et sans
+    # seuil - un seuil ferait sauter le prix a 5,99 %. L'ecart contient deja
+    # du bruit analytique : ce double compte joue vers la prudence.
+    meta_amont = getattr(uncertainty_report, "meta", {})
+    inexpliquee = meta_amont.get("masse_inexpliquee")
+    if inexpliquee is None:
+        c = meta_amont.get("closure")
+        inexpliquee = c.gap if c is not None else 0.0
+    brut_bas *= max(0.0, 1.0 - inexpliquee)
+    brut_haut *= 1.0 + inexpliquee
+
     # --- conformite --------------------------------------------------------
     ecarts: list[str] = []
     if spec is not None:
@@ -452,6 +468,7 @@ def value_lot(
         meta={
             "terms": terms,
             "prix_utilises": prix_utilises,
+            "masse_inexpliquee": inexpliquee,
             "source_production": prices.is_production_source,
             "moyenne_publique": moyenne_publique,
             "prix_perimes": perimes,

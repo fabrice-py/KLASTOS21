@@ -56,7 +56,8 @@ from klastos.market import (MissingPriceError, NotAProductionSourceError,
                             REFERENCE_SPECS, StalePriceError)
 from klastos.provenance import PROVENANCE_PROFILES
 from klastos.report import (DESTINATAIRE_INTERNE, DESTINATAIRE_TIERS,
-                            SECTION_REDUIRE, ReportRefused, mentions_de_statut)
+                            SECTION_REDUIRE, ReportRefused, cle_remedes,
+                            mentions_de_statut)
 from klastos.service import Analyse, Demande, analyser, charger_prix, charger_termes
 from klastos.identifiability import (CONSEIL_U_DEFAUT, UnboundedCompatibleSet)
 from klastos.solver import CLOSURE_ALERT, CLOSURE_REJECT
@@ -473,7 +474,7 @@ def _resultats(a: Analyse, reglages: dict) -> None:
     for titre, texte, remedes in mentions_de_statut(a.rapport):
         st.warning("\n".join(
             [f"**{titre}** {texte}"]
-            + (["", T("rapport.statut.remede.titre"), ""] if remedes else [])
+            + (["", T(cle_remedes(a.rapport, titre)), ""] if remedes else [])
             + [f"- {r}" for r in remedes]))
 
     t1, t2, t3, t4 = st.tabs([T("ui.onglet.ensemble"),

@@ -37,7 +37,7 @@ from .report import (LIGNE_PAYABLE, SECTION_CONSEIL, SECTION_DIAGNOSTIC,
                      SECTION_SENSIBLES, SECTION_VALORISATION, TITRE_CONSEIL,
                      TITRE_DRX, TITRE_SCENARIO, LotReport, ReportRow,
                      ReportSection, COLONNES_PRIX, STATUT_OPPOSABLE,
-                     lignes_de_prix, mentions_de_statut)
+                     cle_remedes, lignes_de_prix, mentions_de_statut)
 
 # Statuts tels que le client les lit. Les tables portent desormais une CLE
 # i18n et non le texte : le libelle est resolu au rendu, dans la langue du
@@ -738,14 +738,15 @@ def to_html(rapport: LotReport) -> str:
         "</div>", "</header>",
     ]
 
-    for titre, texte, remedes in mentions_de_statut(rapport):
-        ok = (" banniere-ok" if rapport.meta.get("statut") == STATUT_OPPOSABLE
+    for k, (titre, texte, remedes) in enumerate(
+            mentions_de_statut(rapport)):
+        ok = (" banniere-ok" if k == 0 and rapport.meta.get("statut") == STATUT_OPPOSABLE
               and not rapport.is_demo else "")
         L.append(f'<div class="banniere{ok}"><b>{_e(titre)}</b> '
                  f'{_e(texte)}')
         if remedes:
             L.append('<p class="banniere-remede">'
-                     f'{_e(i18n.t("rapport.statut.remede.titre", lg))}</p><ul>'
+                     f'{_e(i18n.t(cle_remedes(rapport, titre), lg))}</p><ul>'
                      + "".join(f"<li>{_e(r)}</li>" for r in remedes)
                      + "</ul>")
         L.append("</div>")

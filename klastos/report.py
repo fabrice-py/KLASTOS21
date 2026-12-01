@@ -30,7 +30,8 @@ from dataclasses import dataclass, field
 from . import i18n
 from .identifiability import NOTE_CARBONE, NOTE_NON_IDENTIFIABLE
 from .elements import ELEMENTS
-from .solver import (CLOSURE_ALERT, RESIDU_ALERTE, RESIDU_REJET, STATUT_OK)
+from .solver import (CLOSURE_ALERT, CLOSURE_REJECT, CLOSURE_REJECT_OVER,
+                     RESIDU_ALERTE, RESIDU_REJET, STATUT_ALERTE, STATUT_OK)
 from .uncertainty import (SOURCE_STRUCTURELLE, WELL_DETERMINED_WIDTH,
                           UncertaintyReport)
 from .valuation import ECART_DOSAGE_MODELE, Valuation
@@ -100,6 +101,7 @@ LIGNE_BOUCLAGE_SEC = "diagnostic_bouclage_sec"
 #: retrouve pas en anglais.
 LIGNE_RESIDU = "diagnostic_residu"
 LIGNE_BOUCLAGE = "diagnostic_bouclage"
+LIGNE_MASSE = "valorisation_masse_inexpliquee"
 #: N'apparait QUE si l'appelant a declare des couts. Le logiciel n'en
 #: invente aucun.
 LIGNE_PRIX_NET = "valorisation_prix_net"
@@ -305,7 +307,7 @@ class LotReport:
         for titre, texte, remedes in mentions_de_statut(self):
             L += [f"> **{titre.upper()}** {texte}"]
             if remedes:
-                L += [">", f"> {tr('rapport.statut.remede.titre')}", ">"]
+                L += [">", f"> {tr(cle_remedes(self, titre))}", ">"]
                 L += [f"> - {r}" for r in remedes]
             L += [""]
 
@@ -378,6 +380,10 @@ def _diagnostics_en_alerte(section) -> list[str]:
     for r in section.rows:
         if r.severity in ("", "neutre", STATUT_OK):
             continue
+        # Un bouclage en ALERTE n'interdit pas : il se voit, et il elargit la
+        # fourchette. Seul son rejet interdit.
+        if r.cle == LIGNE_BOUCLAGE and r.severity == STATUT_ALERTE:
+            continue
         motifs.append({LIGNE_BOUCLAGE: "bouclage",
                        LIGNE_RESIDU: "residu"}.get(r.cle, "diagnostic"))
     return motifs
@@ -418,6 +424,62 @@ def _statut_document(valuation, attestee: bool, diagnostics: list[str],
     return statut, motifs
 
 
+def _seuil_rejet(bouclage) -> float:
+    """Le seuil de REFERENCE, dans le sens de l'ecart."""
+    return CLOSURE_REJECT_OVER if bouclage.signed_gap > 0 else CLOSURE_REJECT
+
+
+def _pistes_bouclage(bouclage, uncertainty, lg: str) -> list[str]:
+    """Ce qui peut reduire l'ecart. Rien n'est promis."""
+    doses = {r.key[3:] for r in uncertainty.results
+             if r.key.startswith("el_") and r.assay_lower is not None}
+    # Ni oxygene ni hydrogene : aucun bulletin de routine ne les dose, et
+    # le bouclage se juge sur les phases, qui les portent deja.
+    manquants = [e for e in ELEMENTS if e not in doses and e not in "OH"]
+    if manquants:
+        return [i18n.t("rapport.statut.remede.doser", lg,
+                       liste=", ".join(manquants))]
+    if bouclage.signed_gap < 0:
+        return [i18n.t("rapport.statut.remede.masse", lg)]
+    return []
+
+
+def _liste_hors_modele(hors: dict[str, float], maxi: int = 6) -> str:
+    """
+    Les elements hors modele, par masse. Une teneur fausse resserrerait la
+    fourchette : la plus lourde doit donc se lire, en premiere page.
+    """
+    tri = sorted(hors.items(), key=lambda kv: -kv[1])
+    vus = [f"{el} {v * 100:.2f}" for el, v in tri[:maxi]]
+    return ", ".join(vus) + (f", +{len(tri) - maxi}" if len(tri) > maxi
+                             else "")
+
+
+def _alerte_bouclage(bouclage, uncertainty, valorise: bool, lg: str):
+    """
+    L'alerte de bouclage, OBLIGATOIRE et en tete, quel que soit le statut.
+    Le seuil de reference compte autant que celui de la demande : le
+    relacher a la main n'efface pas l'alerte.
+    """
+    if bouclage is None or (bouclage.status == STATUT_OK
+                            and bouclage.gap < CLOSURE_ALERT):
+        return None
+    hors = uncertainty.meta.get("hors_modele", {})
+    reste = uncertainty.meta.get("masse_inexpliquee", bouclage.gap)
+    phrases = [i18n.t("rapport.alerte.ecart", lg,
+                      ecart=f"{bouclage.gap * 100:.2f}")]
+    if hors:
+        phrases.append(i18n.t("rapport.alerte.hors_modele", lg,
+                              part=f"{sum(hors.values()) * 100:.2f}",
+                              liste=_liste_hors_modele(hors)))
+    phrases.append(i18n.t("rapport.alerte.reste", lg,
+                          part=f"{reste * 100:.2f}"))
+    if valorise:
+        phrases.append(i18n.t("rapport.alerte.repercutee", lg))
+    return (i18n.t("rapport.statut.motif.alerte_bouclage", lg),
+            " ".join(phrases), _pistes_bouclage(bouclage, uncertainty, lg))
+
+
 def _remedes(motifs: list[str], bouclage, uncertainty, lg: str) -> list[str]:
     """
     Ce qui rendrait le document opposable, un remede par motif.
@@ -426,28 +488,19 @@ def _remedes(motifs: list[str], bouclage, uncertainty, lg: str) -> list[str]:
     faire. Aucun remede de bouclage n'est promis - personne ne sait, avant
     de l'avoir mesuree, d'ou vient la masse manquante.
     """
-    doses = {r.key[3:] for r in uncertainty.results
-             if r.key.startswith("el_") and r.assay_lower is not None}
-    # Ni oxygene ni hydrogene : aucun bulletin de routine ne les dose, et
-    # le bouclage se juge sur les phases, qui les portent deja.
-    manquants = [e for e in ELEMENTS if e not in doses and e not in "OH"]
     out = []
     for m in motifs:
         if m == "bouclage":
             if bouclage is None:
                 continue
             champs = dict(ecart=f"{bouclage.gap * 100:.2f}",
-                          seuil=f"{CLOSURE_ALERT * 100:g}")
+                          seuil=f"{_seuil_rejet(bouclage) * 100:g}")
             # Un seuil durci a la main peut alerter sous la reference : dire
             # « sous 6 % (ici 5,6 %) » n'aurait aucun sens.
-            if bouclage.gap >= CLOSURE_ALERT:
+            if bouclage.gap >= _seuil_rejet(bouclage):
                 out.append(i18n.t("rapport.statut.remede.bouclage", lg,
                                   **champs))
-            if manquants:
-                out.append(i18n.t("rapport.statut.remede.doser", lg,
-                                  liste=", ".join(manquants)))
-            elif bouclage.signed_gap < 0:
-                out.append(i18n.t("rapport.statut.remede.masse", lg))
+            out += _pistes_bouclage(bouclage, uncertainty, lg)
         else:
             out.append(i18n.t(f"rapport.statut.remede.{m}", lg))
     return out
@@ -460,8 +513,11 @@ def mentions_de_statut(rapport) -> list[tuple[str, str, list[str]]]:
     if rapport.is_demo and statut not in (STATUT_DEMONSTRATION,
                                           STATUT_INDICATIF):
         statut = STATUT_DEMONSTRATION
+    # L'alerte de bouclage suit TOUJOURS le statut, opposable compris.
+    alerte = rapport.meta.get("alerte_bouclage")
+    suite = [alerte] if alerte else []
     if not statut:
-        return []
+        return suite
     # Les deux autres statuts s'expliquent par leurs seuls motifs.
     texte = (i18n.t(f"rapport.statut.{statut}.texte", lg)
              if statut in (STATUT_DEMONSTRATION, STATUT_OPPOSABLE) else "")
@@ -470,7 +526,14 @@ def mentions_de_statut(rapport) -> list[tuple[str, str, list[str]]]:
     remedes = (rapport.meta.get("remedes", [])
                if statut in (STATUT_INDICATIF, STATUT_NON_OPPOSABLE) else [])
     return [(i18n.t(f"rapport.statut.{statut}.titre", lg),
-             " ".join([texte] + motifs).strip(), remedes)]
+             " ".join([texte] + motifs).strip(), remedes)] + suite
+
+
+def cle_remedes(rapport, titre: str) -> str:
+    """L'intitule de la liste : on rend opposable, ou on reduit l'ecart."""
+    alerte = rapport.meta.get("alerte_bouclage")
+    return ("rapport.alerte.pistes" if alerte and alerte[0] == titre
+            else "rapport.statut.remede.titre")
 
 
 def lignes_de_prix(rapport) -> list[tuple[str, ...]]:
@@ -993,6 +1056,14 @@ def build_report(
                 status="ferme",
                 note=c.reference_name,
             ))
+        # Sans cette ligne, le total ne se retrouverait pas a partir des
+        # metaux : il porte en plus la masse inexpliquee.
+        val.rows.append(ReportRow(
+            cle=LIGNE_MASSE,
+            label=i18n.t("rapport.ligne.masse_inexpliquee", lg),
+            value=f"± {valuation.meta['masse_inexpliquee'] * 100:.2f} %",
+            status="ferme",
+        ))
         # VALEUR PAYABLE, et non \u00ab prix maximal a payer \u00bb. Le chiffre est la
         # valeur brute payable : teneur x pourcentage payable x cours du
         # metal. AUCUN cout n'en est deduit, parce que le logiciel ne
@@ -1117,17 +1188,19 @@ def build_report(
     # DECOULE : calcule a cote, il a produit un bandeau vert au-dessus d'un
     # bouclage en alerte a 87 %.
     diagnostics = _diagnostics_en_alerte(diag)
-    # Un seuil d'alerte relache a la main ne rend pas un lot opposable :
-    # seul le seuil de reference compte pour cela.
+    # Un seuil de rejet relache a la main ne rend pas un lot opposable :
+    # seuls les seuils de reference comptent pour cela.
     if (bouclage is not None and "bouclage" not in diagnostics
-            and bouclage.gap >= CLOSURE_ALERT):
+            and bouclage.gap >= _seuil_rejet(bouclage)):
         diagnostics.append("bouclage")
     statut, motifs = _statut_document(
         valuation, attestee, diagnostics,
         demonstration=force or (lot is not None and demo))
     rapport.meta.update(
         statut=statut, motifs=motifs,
-        remedes=_remedes(motifs, bouclage, uncertainty, lg))
+        remedes=_remedes(motifs, bouclage, uncertainty, lg),
+        alerte_bouclage=_alerte_bouclage(bouclage, uncertainty,
+                                         valuation is not None, lg))
 
     if demo:
         rapport.limitations.insert(

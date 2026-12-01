@@ -179,8 +179,8 @@ CATALOGUE: dict[str, dict[str, str]] = {
         "en": 'Binding valuation, on the following terms.',
     },
     "rapport.statut.opposable.texte": {
-        "fr": "Provenance attestée par le client. Cotations de sept jours au plus, listées en annexe « Prix utilisés ». Conditions commerciales de soixante jours au plus. KLASTOS21 ne vérifie ni l'attestation ni l'exactitude des prix déclarés.",
-        "en": 'Provenance attested by the client. Quotations no more than seven days old, listed in the "Prices used" annex. Commercial terms no more than sixty days old. KLASTOS21 verifies neither the attestation nor the accuracy of the declared prices.',
+        "fr": "Provenance attestée par le client. Cotations de sept jours au plus, listées en annexe « Prix utilisés ». Conditions commerciales de soixante jours au plus. Masse inexpliquée comprise dans la fourchette. KLASTOS21 ne vérifie ni l'attestation ni l'exactitude des prix déclarés.",
+        "en": 'Provenance attested by the client. Quotations no more than seven days old, listed in the "Prices used" annex. Commercial terms no more than sixty days old. Unexplained mass included in the range. KLASTOS21 verifies neither the attestation nor the accuracy of the declared prices.',
     },
     "rapport.statut.limite_indicative": {
         "fr": 'Valorisation indicative. Aucune valeur opposable.',
@@ -207,8 +207,8 @@ CATALOGUE: dict[str, dict[str, str]] = {
         "en": 'Commercial terms not validated.',
     },
     "rapport.statut.motif.bouclage": {
-        "fr": 'Bouclage en alerte.',
-        "en": 'Closure in alert.',
+        "fr": 'Bouclage au-delà du seuil de rejet.',
+        "en": 'Closure beyond the rejection threshold.',
     },
     "rapport.statut.motif.residu": {
         "fr": 'Adéquation du modèle en alerte.',
@@ -262,6 +262,34 @@ CATALOGUE: dict[str, dict[str, str]] = {
         "fr": 'Faire valider les conditions commerciales.',
         "en": 'Have the commercial terms validated.',
     },
+    "rapport.statut.motif.alerte_bouclage": {
+        "fr": 'Bouclage en alerte.',
+        "en": 'Closure in alert.',
+    },
+    "rapport.alerte.ecart": {
+        "fr": 'Écart de {ecart} % entre la masse du lot et celle que les phases expliquent.',
+        "en": 'Gap of {ecart} % between the mass of the lot and the mass the phases explain.',
+    },
+    "rapport.alerte.hors_modele": {
+        "fr": 'Dosés par le laboratoire mais hors du modèle : {part} % ({liste}).',
+        "en": 'Assayed by the laboratory but outside the model: {part} % ({liste}).',
+    },
+    "rapport.alerte.reste": {
+        "fr": 'Masse inexpliquée retenue : {part} %.',
+        "en": 'Unexplained mass retained: {part} %.',
+    },
+    "rapport.alerte.repercutee": {
+        "fr": "Elle élargit d'autant la fourchette de valorisation, des deux côtés.",
+        "en": 'It widens the valuation range by as much, on both sides.',
+    },
+    "rapport.alerte.pistes": {
+        "fr": 'Pour réduire cet écart :',
+        "en": 'To reduce this gap:',
+    },
+    "rapport.ligne.masse_inexpliquee": {
+        "fr": 'Masse inexpliquée, répercutée sur la valeur payable',
+        "en": 'Unexplained mass, carried into the payable value',
+    },
     "rapport.section.limites": {
         "fr": "Limites méthodologiques déclarées",
         "en": "Declared methodological limits",
@@ -274,11 +302,9 @@ CATALOGUE: dict[str, dict[str, str]] = {
     # ----------------------------------------------------------- introductions
     "rapport.intro.grandeurs_fermes": {
         "fr": "Ces valeurs sont déterminées par l'analyse élémentaire, quelle "
-              "que soit la ventilation retenue par le solveur. Ce sont les "
-              "seules opposables.",
+              "que soit la ventilation retenue par le solveur.",
         "en": "These values are determined by the elemental assay, whatever "
-              "breakdown the solver settles on. They are the only ones that "
-              "can be relied upon.",
+              "breakdown the solver settles on.",
     },
     "rapport.intro.ventilation": {
         "fr": "Les valeurs ci-dessous sont des DOMAINES COMPATIBLES, pas des "
@@ -656,10 +682,11 @@ CATALOGUE: dict[str, dict[str, str]] = {
         "fr": "Calculé sur les seules teneurs élémentaires, qui sont "
               "identifiables. Aucune ventilation par grade n'entre dans ce "
               "chiffre. La largeur de la fourchette reflète l'incertitude "
-              "analytique.",
+              "analytique et la masse inexpliquée.",
         "en": "Computed on the elemental grades alone, which are "
               "identifiable. No breakdown by grade enters this figure. The "
-              "width of the range reflects the analytical uncertainty.",
+              "width of the range reflects the analytical uncertainty and "
+              "the unexplained mass.",
     },
 
     # ------------------------------------- legendes des barres d'intervalle
@@ -731,9 +758,11 @@ CATALOGUE: dict[str, dict[str, str]] = {
     },
     "rapport.mention.fourchette": {
         "fr": "Les valeurs sont rapportées en fourchette. La largeur reflète "
-              "l'incertitude analytique sur les teneurs fermes.",
+              "l'incertitude analytique sur les teneurs fermes, et la masse "
+              "inexpliquée.",
         "en": "Values are reported as ranges. The width reflects the "
-              "analytical uncertainty on the determined grades.",
+              "analytical uncertainty on the determined grades, and the "
+              "unexplained mass.",
     },
     "rapport.mention.drx": {
         "fr": "Une quantification par diffraction est une MESURE, avec son "
@@ -2135,12 +2164,10 @@ CATALOGUE: dict[str, dict[str, str]] = {
     "ui.aide.determinee": {
         "fr": "L'analyse élémentaire la contraint à une valeur unique, "
               "quelle que soit la ventilation retenue par le solveur. Ce "
-              "sont les seules grandeurs opposables, et les seules qui "
-              "entrent dans le prix.",
+              "sont les seules qui entrent dans le prix.",
         "en": "The elemental assay pins it to a single value, whatever "
               "breakdown the solver settles on. These are the only "
-              "quantities that can be relied upon, and the only ones that "
-              "enter the price.",
+              "ones that enter the price.",
     },
     "ui.aide.mal_determinee_titre": {
         "fr": "Grandeur mal déterminée",

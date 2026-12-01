@@ -593,6 +593,15 @@ façon. Le seuil de rejet est donc asymétrique.
 
 Ces valeurs sont **arbitrées**, et elles le sont contre une mesure.
 
+**L'alerte n'interdit pas, elle se voit et elle se chiffre** (décision du
+1ᵉʳ décembre 2026). Un document en alerte porte un bandeau en première page,
+et la **masse inexpliquée** élargit la fourchette de valorisation des deux
+côtés, sans seuil : le bulletin ne dit pas si la masse manque ou si le
+laboratoire a sous-dosé. La masse inexpliquée est l'écart de bouclage du
+bulletin tel que lu, moins les éléments dosés hors du modèle ; la plus grande
+des deux lectures est retenue, avec et sans les exclusions de provenance. Au
+rejet, le document n'est jamais opposable, même si le seuil est relâché.
+
 **Sous-bouclage, 6 % et 20 %.** Sur des lots entièrement décrits par le
 modèle, le seul bruit analytique de 6 % produit une masse apparemment
 inexpliquée de 1,8 % en médiane, 5,7 % au 95ᵉ centile et jusqu'à 10,3 % au

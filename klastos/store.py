@@ -254,7 +254,11 @@ def enregistrer(cx: sqlite3.Connection, analyse: Analyse,
         (analyse_le or _dt.datetime.now()).isoformat(timespec="seconds"),
         analyse.rapport.issued_on.isoformat(),
 
-        json.dumps(analyse.lecture.values, ensure_ascii=False),
+        # Avec les elements hors modele : sans eux, l'analyse rejouee
+        # n'aurait plus la meme masse inexpliquee, donc plus le meme prix.
+        json.dumps({**analyse.lecture.values,
+                    **analyse.lecture.meta.get("hors_modele", {})},
+                   ensure_ascii=False),
         json.dumps(analyse.lecture.measured_elements, ensure_ascii=False),
         d.provenance,
         int(d.attestee),

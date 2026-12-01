@@ -161,6 +161,54 @@ _RE_SYMBOLE_ET_NOM = re.compile(
     r"'\-]*)\s*$"
 )
 
+#: Elements que le modele ne porte pas, et leurs noms anglais et francais.
+#: Leur masse est MESUREE : elle n'est pas inexpliquee. Meme regle que pour
+#: les autres : « symbole, nom » exige que les deux moities s'accordent.
+HORS_MODELE: dict[str, str] = {
+    "As": "arsenic", "Ba": "barium/baryum", "Be": "beryllium/béryllium",
+    "Bi": "bismuth", "B": "boron/bore", "Cd": "cadmium", "Ca": "calcium",
+    "Ce": "cerium/cérium", "Cs": "caesium/cesium/césium",
+    "Cl": "chlorine/chlore", "Cr": "chromium/chrome", "Dy": "dysprosium",
+    "Er": "erbium", "Eu": "europium", "Gd": "gadolinium", "Ga": "gallium",
+    "Ge": "germanium", "Au": "gold/or", "Hf": "hafnium", "Ho": "holmium",
+    "In": "indium", "Ir": "iridium", "La": "lanthanum/lanthane",
+    "Pb": "lead/plomb", "Lu": "lutetium/lutécium",
+    "Mg": "magnesium/magnésium", "Hg": "mercury/mercure",
+    "Mo": "molybdenum/molybdène", "Nd": "neodymium/néodyme",
+    "Nb": "niobium", "N": "nitrogen/azote", "Os": "osmium",
+    "Pd": "palladium", "Pt": "platinum/platine", "K": "potassium",
+    "Pr": "praseodymium/praséodyme", "Re": "rhenium/rhénium",
+    "Rh": "rhodium", "Rb": "rubidium", "Ru": "ruthenium/ruthénium",
+    "Sm": "samarium", "Sc": "scandium", "Se": "selenium/sélénium",
+    "Si": "silicon/silicium", "Ag": "silver/argent", "Na": "sodium",
+    "Sr": "strontium", "S": "sulphur/sulfur/soufre",
+    "Ta": "tantalum/tantale", "Te": "tellurium/tellure", "Tb": "terbium",
+    "Tl": "thallium", "Th": "thorium", "Tm": "thulium", "Sn": "tin/étain",
+    "Ti": "titanium/titane", "W": "tungsten/tungstène", "U": "uranium",
+    "V": "vanadium", "Yb": "ytterbium", "Y": "yttrium", "Zn": "zinc",
+    "Zr": "zirconium", "Br": "bromine/brome", "I": "iodine/iode",
+}
+
+
+def element_hors_modele(col: "ColumnReading") -> str | None:
+    """
+    L'element hors modele que porte une colonne non reconnue, ou None.
+
+    L'UNITE DOIT ETRE ECRITE dans l'intitule : une unite supposee ferait
+    passer 759 ppm de zinc pour 759 %. Les oxydes ne sont pas lus.
+    """
+    if col.recognized or col.unit not in CONCENTRATION_UNITS:
+        return None
+    noyau = _RE_UNITE_DANS_NOM.sub(" ", col.raw_name.strip()).strip(" _-.:")
+    if noyau in HORS_MODELE:
+        return noyau
+    m = _RE_SYMBOLE_ET_NOM.match(noyau)
+    if not m or m.group(1) not in HORS_MODELE:
+        return None
+    noms = HORS_MODELE[m.group(1)].split("/")
+    return m.group(1) if m.group(2).strip().lower() in noms else None
+
+
 # Mots de qualification a retirer avant reconnaissance.
 _RE_SUFFIXES = re.compile(
     r"[_\s]*(wt|teneur|grade|assay|dose|dosage|result|resultat|résultat)"
@@ -376,6 +424,7 @@ def read_bulletin(
     colonnes: list[ColumnReading] = []
     valeurs: dict[str, float] = {}
     censures: dict[str, float] = {}
+    hors_modele: dict[str, float] = {}
 
     for intitule, brut in rows.items():
         col = parse_column(intitule)
@@ -383,6 +432,16 @@ def read_bulletin(
         if not col.recognized:
             warnings.append(i18n.t("journal.colonne_ignoree", lg,
                                    intitule=intitule, raison=col.reason))
+            # Sous le seuil de detection, ou lue deux fois : ne compte pas.
+            # Compter moins de masse expliquee est le sens prudent.
+            el = element_hors_modele(col)
+            if el is not None and el not in hors_modele:
+                try:
+                    v, _ = parse_value(brut)
+                except IngestionError:
+                    v = None
+                if v is not None and v > 0:
+                    hors_modele[el] = v * CONCENTRATION_UNITS[col.unit]
             continue
 
         valeur, seuil = parse_value(brut)
@@ -474,6 +533,7 @@ def read_bulletin(
             "default_unit": default_unit,
             "censored_as": censored_as,
             "n_columns_read": len(colonnes),
+            "hors_modele": hors_modele,
         },
     )
 

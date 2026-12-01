@@ -41,13 +41,13 @@ def _rapport(prix=CLIENT, termes=TERMES, **kw):
 
 
 @functools.lru_cache
-def _conforme(sans=()):
+def _conforme(sans=(), part=1.0):
     # Un bulletin CONFORME, calcule depuis un melange qui somme a 1. Aucun
     # bulletin du depot ne boucle sous 6 % : celui-ci est simule, et ne
     # sert qu'aux tests.
     A, els, _ = stoichiometry_matrix(phase_keys=list(MELANGE))
     b = A @ [*MELANGE.values()]
-    paires = [(f"{el} (%)", f"{100 * v:.4f}") for el, v in zip(els, b)
+    paires = [(f"{el} (%)", f"{100 * part * v:.4f}") for el, v in zip(els, b)
               if el not in "OH" and el not in sans]
     f = pathlib.Path(tempfile.mkdtemp()) / "conforme.csv"
     f.write_text(",".join(k for k, _ in paires) + chr(10)
@@ -149,21 +149,110 @@ COHERENT = RACINE / "data/exemples/bulletin_coherent.csv"
 OREAS = RACINE / "data/exemples/bulletin_reel_OREAS_brut.csv"
 
 
-@pytest.mark.parametrize("bulletin", [COHERENT, OREAS])
-def test_un_bouclage_en_alerte_n_est_jamais_opposable(bulletin):
-    r = _rapport(bulletin=bulletin)
-    assert r.meta["statut"] == "non_opposable"
-    assert r.meta["motifs"] == ["bouclage"]
+OREAS2 = RACINE / "data/exemples/Bulletin_reel_OREAS 2.csv"
+
+
+@pytest.mark.parametrize("bulletin", [COHERENT, OREAS, OREAS2])
+@pytest.mark.parametrize("seuil", [.06, .19])
+def test_l_alerte_n_interdit_pas_mais_se_voit_et_se_paie(bulletin, seuil):
+    """Opposable, oui : l'ecart enonce, chiffre, et dans la fourchette."""
+    r = _rapport(bulletin=bulletin, seuil_alerte=seuil)
+    assert r.meta["statut"] == "opposable" and not r.meta["motifs"]
+    html, md = to_html(r).split("</style>")[1], r.to_markdown()
+    for doc in (html, md):
+        assert "bouclage en alerte" in doc.lower()
+        assert "Masse inexpliquée retenue" in doc
+        assert "élargit d" in doc
+    assert html.count("banniere-ok") == 1
+    assert html.index("Bouclage en alerte.") < html.index("<section>")
+
+
+def test_l_alerte_se_voit_meme_sans_prix():
+    r = _rapport(bulletin=OREAS, prix=None, termes=None)
     html = to_html(r)
-    assert "Bouclage en alerte." in html
-    assert "Pour le rendre opposable" in html
-    assert "Pour le rendre opposable" in r.to_markdown()
+    assert "Bouclage en alerte." in html and "élargit d" not in html
 
 
-def test_un_seuil_relache_a_la_main_ne_rend_pas_opposable():
-    r = _rapport(bulletin=COHERENT, seuil_alerte=0.19)
-    assert r.section("diagnostic").rows[0].severity == "ok"
-    assert r.meta["motifs"] == ["bouclage"]
+@pytest.mark.parametrize("part, opposable", [(.82, True), (.79, False),
+                                             (1.11, True), (1.13, False)])
+def test_le_blocage_de_reference_ne_se_relache_pas_a_la_main(part, opposable):
+    r = _rapport(bulletin=_conforme(part=part), seuil_rejet=.5,
+                 seuil_rejet_sur=.5)
+    assert (r.meta["statut"] == "opposable") is opposable
+    assert ("bouclage" in r.meta["motifs"]) is not opposable
+
+
+def _val(**kw):
+    return analyser(Demande(**{**dict(
+        prix=CLIENT, termes=TERMES, provenance="vehicule_electrique",
+        attestee=True, tirages=30, emis_le=JOUR), **kw})).valorisation
+
+
+@pytest.mark.parametrize("bulletin", [COHERENT, OREAS, OREAS2])
+def test_la_fourchette_porte_exactement_la_masse_inexpliquee(bulletin):
+    v = _val(bulletin=bulletin)
+    m = v.meta["masse_inexpliquee"]
+    assert m > 0
+    assert v.gross_low == pytest.approx(
+        sum(c.value_low for c in v.contributions) * (1 - m))
+    assert v.gross_high == pytest.approx(
+        sum(c.value_high for c in v.contributions) * (1 + m))
+
+
+def test_l_elargissement_est_continu_au_passage_du_seuil():
+    a, b = (_val(bulletin=_conforme(part=p)).meta["masse_inexpliquee"]
+            for p in (.941, .939))
+    assert 0 < b - a < .004
+
+
+def test_la_masse_dosee_hors_modele_n_est_pas_inexpliquee():
+    def mesure(f):
+        a = analyser(Demande(bulletin=f, tirages=30))
+        m = a.incertitude.meta
+        return (sum(m["hors_modele"].values()), m["masse_inexpliquee"])
+    assert mesure(OREAS) == (pytest.approx(.0522, abs=.0005),
+                             pytest.approx(.0083, abs=.001))
+    assert mesure(OREAS2) == (pytest.approx(.0225, abs=.0005),
+                              pytest.approx(.1040, abs=.001))
+
+
+def test_choisir_sa_provenance_ne_resserre_pas_la_fourchette():
+    sans = analyser(Demande(bulletin=OREAS, tirages=30)).incertitude
+    for p in ("vehicule_electrique", "deee", "stationnaire"):
+        a = analyser(Demande(bulletin=OREAS, tirages=30, provenance=p,
+                             attestee=True)).incertitude
+        assert a.meta["masse_inexpliquee"] >= \
+            sans.meta["masse_inexpliquee"] - 1e-9
+
+
+@pytest.mark.parametrize("intitule, attendu", [
+    ("Si, Silicon (wt.%)", "Si"), ("Zn, Zinc (ppm)", "Zn"), ("Si (%)", "Si"),
+    ("S, Soufre (%)", "S"),
+    # Deux moities qui se contredisent, unite absente, oxyde, hors sujet.
+    ("Si, Zinc (%)", None), ("Si", None), ("SiO2 (%)", None),
+    ("Humidite (%)", None), ("Densite", None), ("Ni (%)", None)])
+def test_seul_un_element_sur_compte_comme_dose_hors_modele(intitule, attendu):
+    from klastos.ingestion import element_hors_modele, parse_column
+    assert element_hors_modele(parse_column(intitule)) == attendu
+
+
+def test_une_humidite_declaree_ne_resserre_pas_la_fourchette():
+    base, humide = (
+        analyser(Demande(bulletin=OREAS2, tirages=30, humidite=h,
+                         base_teneurs=b)).incertitude.meta
+        for h, b in ((None, "sec"), (8.0, "humide")))
+    assert humide["masse_inexpliquee"] == pytest.approx(
+        base["masse_inexpliquee"], abs=1e-6)
+
+
+def test_une_analyse_rejouee_garde_sa_masse_inexpliquee(tmp_path):
+    from klastos import store
+    a = analyser(Demande(bulletin=OREAS, tirages=30))
+    cx = store.ouvrir(tmp_path / "h.sqlite")
+    b = analyser(store.refaire(cx, store.enregistrer(cx, a)))
+    cx.close()
+    assert b.incertitude.meta["masse_inexpliquee"] == pytest.approx(
+        a.incertitude.meta["masse_inexpliquee"], abs=1e-4)
 
 
 @pytest.mark.parametrize("severite", ["alerte", "rejet", "inconnue"])
@@ -182,6 +271,10 @@ def test_toute_ligne_de_diagnostic_en_alerte_interdit_opposable(
         ReportRow(label="", value="", cle=cle, severity=severite)])
     statut, motifs = _statut_document(v, True, _diagnostics_en_alerte(s),
                                       False)
+    if cle == "diagnostic_bouclage" and severite == "alerte":
+        # La seule exception : il se voit et se paie, il n'interdit pas.
+        assert statut == "opposable" and motifs == []
+        return
     assert statut == "non_opposable" and len(motifs) == 1
     for lg in ("fr", "en"):
         assert i18n.t(f"rapport.statut.motif.{motifs[0]}", lg)
@@ -197,14 +290,32 @@ def test_le_document_ne_contredit_jamais_son_diagnostic(
     b = {"conforme": _conforme(), "coherent": COHERENT,
          "oreas": OREAS}[bulletin]
     r = _rapport(bulletin=b, seuil_alerte=seuil, attestee=attestee)
-    alerte = any(x.severity not in ("", "ok", "neutre")
-                 for x in r.section("diagnostic").rows)
-    vert = "banniere-ok" in to_html(r).split("</style>")[1]
+    interdit = any(x.severity not in ("", "ok", "neutre")
+                   and (x.cle, x.severity) != ("diagnostic_bouclage",
+                                               "alerte")
+                   for x in r.section("diagnostic").rows)
+    alerte = r.section("diagnostic").rows[0].severity == "alerte"
+    html = to_html(r).split("</style>")[1]
+    vert = "banniere-ok" in html
     assert vert == (r.meta["statut"] == "opposable")
-    assert not (vert and alerte)
+    assert not (vert and interdit)
     assert vert or r.meta["motifs"]
+    # L'alerte ne disparait jamais, sous aucun statut.
+    assert not alerte or "Bouclage en alerte." in html
 
 
 def test_le_remede_nomme_les_elements_que_le_bulletin_ne_donne_pas():
     r = _rapport(bulletin=_conforme(sans=("P", "F")), seuil_alerte=0.0001)
-    assert any(": P, F." in x or ": F, P." in x for x in r.meta["remedes"])
+    assert ": P, F." in r.meta["alerte_bouclage"][2][0]
+
+
+def test_les_elements_hors_modele_les_plus_lourds_sont_nommes():
+    texte = _rapport(bulletin=OREAS2).meta["alerte_bouclage"][1]
+    assert "(Si 0.76, S 0.55, Na 0.29, Ca 0.24, " in texte and "+" in texte
+
+
+@pytest.mark.parametrize("langue, dit", [("fr", "la masse inexpliquée"),
+                                         ("en", "the unexplained mass")])
+def test_l_encadre_de_prix_dit_ce_que_porte_sa_largeur(langue, dit):
+    html = to_html(_rapport(langue=langue))
+    assert dit in html.split('class="verdict-n"', 1)[1].split("</div>")[0]
