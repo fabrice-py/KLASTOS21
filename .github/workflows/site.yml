@@ -60,6 +60,7 @@ jobs:
           python -m pytest -q -rfE --tb=line > pytest.log 2>&1
           code=$?
           tail -n 15 pytest.log
+          echo "::notice title=Duree de la suite::$(grep '^Duree :' pytest.log)"
           if [ "$code" -ne 0 ]; then
             bilan=$(tail -n 1 pytest.log)
             liste=$(grep -E '^(FAILED|ERROR) ' pytest.log | cut -c1-220 \

@@ -38,3 +38,22 @@ def adresse_du_formulaire():
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(construire, "FORMULAIRE_URL", URL_DE_TEST)
         yield URL_DE_TEST
+
+
+# --------------------------------------------------------------------------
+# La duree de la suite : voir tests/duree.py.
+# --------------------------------------------------------------------------
+
+import duree                                               # noqa: E402
+
+_CHRONO = duree.Chrono()
+
+
+def pytest_terminal_summary(terminalreporter, exitstatus, config):
+    s = terminalreporter.stats
+    echecs = len(s.get("failed", [])) + len(s.get("error", []))
+    selection = " ".join(str(a) for a in config.invocation_params.args
+                         if not str(a).startswith("-")) or "suite complete"
+    duree.enregistrer(_CHRONO.ligne(
+        len(s.get("passed", [])) + echecs, echecs, selection))
+    terminalreporter.write_line(duree.resume(_CHRONO.mesures()))
