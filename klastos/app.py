@@ -1208,7 +1208,7 @@ def _reglages() -> dict:
                                  help=T("ui.graine.aide"))
 
     with st.sidebar.expander(T("ui.volet.historique")):
-        historique = st.checkbox(T("ui.historique.enregistrer"), value=True)
+        historique = st.checkbox(T("ui.historique.enregistrer"), value=False)
         base = st.text_input(T("ui.historique.fichier"),
                              value=str(pathlib.Path("data")
                                        / "historique.sqlite"))

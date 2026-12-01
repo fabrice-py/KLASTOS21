@@ -1849,9 +1849,11 @@ TEXTES: dict[str, dict[str, str]] = {
         "en": "<b>Target: two working days</b> to return the report"},
     "index.offre.f3": {
         "fr": "<b>Confidentiel</b> : accord de confidentialité sur demande, "
-              "données supprimées 30 jours après le rendu",
+              "données envoyées par le formulaire effacées au plus tard "
+              "61 jours après réception",
         "en": "<b>Confidential</b>: non-disclosure agreement on request, "
-              "data deleted 30 days after delivery"},
+              "data sent through the form erased no later than 61 days "
+              "after receipt"},
     "index.offre.bouton": {
         "fr": "Envoyer un bulletin",
         "en": "Send a bulletin"},
@@ -1908,11 +1910,11 @@ TEXTES: dict[str, dict[str, str]] = {
               "before anything is sent."},
     "contact.confiance.f4": {
         "fr": "<b>L'analyse tourne sur notre machine</b>, jamais sur un "
-              "service en ligne, et le bulletin est <b>supprimé 30 jours</b> "
-              "après le rendu du rapport.",
+              "service en ligne, et le bulletin envoyé par le formulaire est "
+              "<b>effacé au plus tard 61 jours</b> après sa réception.",
         "en": "<b>The analysis runs on our own machine</b>, never on an "
-              "online service, and the bulletin is <b>deleted 30 days</b> "
-              "after the report is delivered."},
+              "online service, and the bulletin sent through the form is "
+              "<b>erased no later than 61 days</b> after receipt."},
     "contact.confiance.f5": {
         "fr": "<b>Pour un lot sensible</b>, ne joignez rien au formulaire : "
               "demandez d'abord l'accord de confidentialité, le bulletin "

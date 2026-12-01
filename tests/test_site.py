@@ -914,14 +914,25 @@ def test_le_piege_a_robots_est_declare_et_inatteignable(site, langue):
 
 def test_le_script_google_tient_les_promesses_de_la_page_contact():
     """
-    La page Contact promet 30 jours de conservation et 10 Mo au plus. Le
-    script Google est le seul a pouvoir tenir la premiere : il porte la
-    purge, et son installeur. Les deux chiffres doivent etre les memes.
+    L'accueil et la page Contact promettent un effacement au plus tard 61
+    jours apres reception, et 10 Mo au plus. Le script Google est le seul a
+    pouvoir tenir la premiere : corbeille a 30 jours, purge QUOTIDIENNE donc
+    un jour de plus, et 30 jours de corbeille. Le pire cas, pas la moyenne.
     """
     gs = (RACINE_DEPOT / "site" / "google" / "formulaire.gs").read_text(
         encoding="utf-8")
     assert "var JOURS_CONSERVATION = 30;" in gs
-    assert "30 jours" in contenu.t("contact.confiance.f4", "fr")
+    corbeille = 30 + 1 + 30
+    for cle in ("contact.confiance.f4", "index.offre.f3"):
+        assert f"{corbeille} jours" in contenu.t(cle, "fr"), cle
+        assert f"{corbeille} days" in contenu.t(cle, "en"), cle
+        assert "formulaire" in contenu.t(cle, "fr"), cle
+    # Aucune page ne redit « 30 jours apres le rendu ».
+    for e in contenu.TEXTES.values():
+        assert "30 jours après le rendu" not in e["fr"]
+    # La case d'enregistrement local est DECOCHEE par defaut.
+    app = (RACINE_DEPOT / "klastos" / "app.py").read_text(encoding="utf-8")
+    assert 'T("ui.historique.enregistrer"), value=False)' in app
     assert "function purgerBulletins()" in gs and "setTrashed(true)" in gs
     assert "function installerPurge()" in gs
     assert "var TAILLE_MAX = 10 * 1024 * 1024;" in gs
