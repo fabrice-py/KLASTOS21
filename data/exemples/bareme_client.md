@@ -1,8 +1,8 @@
 # Barème client — mode d'emploi
 
 KLASTOS21 n'impose aucune source de prix. Trois routes coexistent, et
-celle-ci est la seule qui soit **sans licence de données à acquérir,
-opposable et immédiate**.
+celle-ci est la seule qui soit **sans licence de données à acquérir et
+immédiate**.
 
 ---
 
@@ -21,7 +21,7 @@ Les deux métaux qui portent l'essentiel de la valeur d'une black mass —
 cobalt et lithium — ne sont couverts que par l'USGS, en moyenne annuelle.
 
 L'architecture **refuse plutôt que de mentir**. La conséquence est nette :
-sans abonnement d'agence, le seul chiffre opposable est celui que
+sans abonnement d'agence, le seul prix assez récent est celui que
 **l'acheteur fournit lui-même**. C'est aussi le plus défendable, puisque
 c'est le prix sur lequel il traitera réellement.
 
@@ -58,12 +58,20 @@ pas depuis l'intitulé : il le lit dans cette colonne.
 ## L'utiliser
 
 ```bash
-python -m klastos rapport --bulletin mon_lot.csv --prix bareme_client.csv
+python -m klastos rapport mon_lot.csv --prix bareme_client.csv --payables mes_conditions.json
 ```
 
-Un fichier chargé par cette route est marqué **source de production** :
-le rapport est opposable, et aucune licence de rediffusion ne le
-restreint — ce sont vos prix.
+Remplacez les dates et les valeurs du barème par les vôtres : des cotations
+de plus de sept jours sont refusées. `mes_conditions.json` porte vos
+conditions de paiement, de soixante jours au plus, au format de
+`data/payable_terms.json`.
+
+Ce fichier **supprime la licence de données** : ce sont vos prix, aucune
+rediffusion ne les restreint. Il ne rend pas le rapport opposable. C'est
+**l'attestation de provenance** (`--provenance … --atteste`) qui le fait, si
+les cotations ont sept jours au plus, si vos conditions de paiement
+(`mes_conditions.json`) ont soixante jours au plus et portent
+`"validated": true`, et si aucun contrôle du bulletin ne s'y oppose.
 
 ---
 

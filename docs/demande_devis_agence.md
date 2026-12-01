@@ -150,7 +150,7 @@ $env:KLASTOS_FM_SERVICE_KEY  = "<votre cle>"
 $env:KLASTOS_FM_SERVICE_NAME = "<votre nom de service>"
 
 # confronte le catalogue du projet a vos droits REELS
-klastos prix --catalogue
+klastos prix --source fastmarkets --catalogue
 ```
 
 Cette dernière commande existe précisément pour ça : l'endpoint

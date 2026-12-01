@@ -23,6 +23,9 @@ on:
       # ce qu'ils lisent, doit relancer la chaine.
       - "tests/**"
       - "PROTOCOLE.md"
+      - "README.md"
+      - "docs/**"
+      - "data/**"
       - "requirements.txt"
   workflow_dispatch:
 

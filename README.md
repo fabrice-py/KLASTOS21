@@ -99,8 +99,13 @@ rapport facture a un tiers.
 
 ```powershell
 klastos diag bulletin.csv
-klastos rapport bulletin.csv --provenance vehicule_electrique --atteste --prix mes_prix.csv --sortie rapport.md
+klastos rapport bulletin.csv --provenance vehicule_electrique --atteste --prix mes_prix.csv --payables mes_conditions.json --sortie rapport.md
 ```
+
+`mes_prix.csv` suit `data/exemples/bareme_client.md`, avec des cotations de
+sept jours au plus. `mes_conditions.json` et `mes_taux.json` suivent
+`data/payable_terms.json` et `data/taux_exemple.json`, avec VOS conditions
+(soixante jours au plus) et VOS taux : ceux du depot sont perimes, donc refuses.
 
 Sans l'option `--prix`, aucune valorisation : il n'existe aucun jeu de prix par
 defaut. Les seuils de bouclage sont exposes par `--seuil-alerte` et
@@ -109,7 +114,7 @@ defaut. Les seuils de bouclage sont exposes par `--seuil-alerte` et
 ### Le document que vous envoyez au client
 
 ```powershell
-klastos rapport bulletin.csv --provenance vehicule_electrique --atteste --prix mes_prix.csv --sortie rapport.html
+klastos rapport bulletin.csv --provenance vehicule_electrique --atteste --prix mes_prix.csv --payables mes_conditions.json --sortie rapport.html
 ```
 
 L'extension `.html` suffit : le rapport sort alors en document autonome, a
@@ -501,8 +506,8 @@ contient de prix.
 
 ```powershell
 klastos rapport bulletin.csv --provenance vehicule_electrique --atteste `
-  --prix mes_prix.csv --payables data/payable_terms.json `
-  --devise EUR --taux data/taux_exemple.json
+  --prix mes_prix.csv --payables mes_conditions.json `
+  --devise EUR --taux mes_taux.json
 ```
 
 ### Format du fichier de taux
