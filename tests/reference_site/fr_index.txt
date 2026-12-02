@@ -4,9 +4,7 @@ AccueilLa méthodeUn rapport réelPrix et sourcesNos missionsContact
 fren
 Analyse prédictive des matières premières secondaires
 Un chiffre que vous pouvez opposer, ou rien.
-KLASTOS21 lit un bulletin d'analyse de black mass et dit ce que la donnée porte, puis ce qu'elle ne porte pas. Une grandeur déterminée sort en trait fin.
-En détail
-Une grandeur que le bulletin ne contraint pas sort en bande. Et quand le bouclage de masse ne tient pas, l'outil refuse d'éditer le rapport.
+KLASTOS21 lit un bulletin d'analyse de black mass et dit ce que la donnée porte, puis ce qu'elle ne porte pas : trait fin pour une grandeur déterminée, bande pour une grandeur que le bulletin ne contraint pas, et aucun rapport quand le bouclage de masse ne tient pas.
 Comment ça marche
 Voir un rapport réel
 1
@@ -18,9 +16,7 @@ heures ouvrées : notre objectif pour rendre le verdict d'un bulletin
 Essayer la console d'identifiabilité
 Essayez vous-même
 Cochez ce que votre laboratoire dose. Lisez ce qui reste indéterminé.
-Les réponses ci-dessous ne sont pas une maquette : elles sortent du moteur qui produit les rapports clients, calculées pour les 2 047 combinaisons possibles.
-En détail
-Provenance déclarée véhicule électrique, douze phases admissibles.
+Les réponses ci-dessous ne sont pas une maquette : elles sortent du moteur qui produit les rapports clients, calculées pour les 2 047 combinaisons possibles, en provenance véhicule électrique (douze phases admissibles).
 La démonstration interactive n'a pas pu se charger. Le raisonnement de la page reste valide sans elle.
 Éléments dosés par le bulletin
 Li
@@ -71,69 +67,33 @@ Fer métallique
 Fe (usure, boîtiers)
 Vert : 12 phases sur 12 déterminées. Ambre : de 1 à 11. Rouille : aucune. Aucune des 2 047 combinaisons de dosages n'atteint le vert.
 Un dosage de plus ne détermine pas toujours une phase de plus
-Chaque dosage ajouté achète exactement un rang : la progression est parfaitement régulière, et c'est ce qui trompe. La détermination, elle, ne l'est pas du tout. Elle ne suit pas : selon les éléments choisis, six dosages déterminent de 0 à 5 phases.
-En détail
-Un acheteur qui commande une analyse de plus sans savoir laquelle paie souvent sans rien obtenir. C'est précisément ce que KLASTOS21 calcule : quelle mesure, et dans quel ordre.
+Chaque dosage ajouté achète exactement un rang : la progression est parfaitement régulière, et c'est ce qui trompe. La détermination, elle, ne l'est pas du tout. Elle ne suit pas : selon les éléments choisis, six dosages déterminent de 0 à 5 phases. KLASTOS21 calcule quelle mesure commander, et dans quel ordre : sans ce calcul, une analyse de plus est souvent payée pour rien.
 Au-delà de 20 % d'écart de bouclage, il n'y a pas de rapport : pourquoi
-Pour qui
-Le même bulletin ne pose pas la même question à tout le monde.
-Vous vendez de la black mass
-Sachez avant l'acheteur quelles teneurs sont inattaquables, et quel dosage commander pour clore le débat sur les autres.
-Envoyer un bulletin
-Vous en achetez
-Séparez ce que le bulletin du vendeur détermine de ce qu'il laisse ouvert.
-En détail
-Sur vos volumes, un écart de lecture se compte à l'année, pas au lot.
-Envoyer un bulletin
-Vous la négociez
-Votre marge tient dans l'écart entre le prix payé et le contenu réel.
-En détail
-KLASTOS21 mesure la part de cet écart qui vient de l'incertitude analytique.
-Envoyer un bulletin
-Vous l'analysez
-Vos clients tirent de vos bulletins des conclusions que la mesure ne porte pas toujours.
-En détail
-L'outil désigne, chiffres à l'appui, le dosage complémentaire qui les justifierait.
-Envoyer un bulletin
 Le même lot : deux grandeurs fermes, deux qui ne le sont pas
-Quatre grandeurs du même bulletin, à la même échelle. Les deux premières sont mesurées et fermes. Les deux suivantes ne sont pas déterminées par les données fournies : les afficher comme un nombre unique serait une invention.
-Nickel total
-22,9 %
-Cobalt total
-6 %
-Phase NMC 811
-0 – 55,3 %
-Phase LFP
-0 – 2,3 %
 0 %
 20 %
 40 %
 60 %
-Nickel et cobalt sortent en un trait. NMC 811 peut valoir de 0 à 55,3 % : le bulletin ne tranche pas.Source : extrait de données d'un matériau de référence certifié OREAS, recalculé par le moteur. Date du certificat : non communiquée.
-En détail
-Grandeur
-Valeur
-État
 Nickel total
 22,9 %
-Déterminé
 Cobalt total
 6 %
-Déterminé
 Phase NMC 811
 0 – 55,3 %
-Domaine compatible
 Phase LFP
 0 – 2,3 %
-Domaine compatible
-Trait fin : grandeur déterminée. Bande : domaine compatible avec les mesures. Toute valeur de la bande explique le bulletin aussi bien qu'une autre.
-Déterminé, mal déterminé ou compatible : les trois états
-Ce que le bulletin OREAS établit, et ce qu'il n'établit pas
+Nickel et cobalt sortent en un trait. NMC 811 peut valoir de 0 à 55,3 % : le bulletin ne tranche pas. L'afficher comme un nombre unique serait une invention.Source : matériau certifié OREAS, recalculé par le moteur ; date du certificat non communiquée.
+Selon qui vous êtes, ce même graphique répond à une autre question :
+Vous vendez : quelles teneurs sont inattaquables, et quel dosage clôt le débat sur les autres.
+Vous achetez : ce que le bulletin du vendeur détermine et ce qu'il laisse ouvert, sur des volumes où l'écart se compte à l'année.
+Vous négociez : quelle part de l'écart entre le prix payé et le contenu réel vient de l'incertitude analytique.
+Vous analysez : quel dosage justifierait ce que vos clients concluent de vos bulletins au-delà de ce que la mesure porte.
+Les trois états
+Ce qu'OREAS établit
 Première analyse offerte
 Envoyez un bulletin. Nous visons un verdict sous 48 h ouvrées.
 Un bulletin anonymisé suffit. Vous recevez le rapport complet, y compris s'il conclut que vos données ne suffisent pas, et vous en faites ce que vous voulez.
 Gratuit pour le premier bulletin, sans engagement
-Objectif : 48 h ouvrées pour rendre le rapport
 Confidentiel : accord de confidentialité sur demande, données envoyées par le formulaire effacées au plus tard 61 jours après réception
 Qui atteste de quoi : les deux déclarations
 Envoyer un bulletin
@@ -152,23 +112,7 @@ Phase NMC 811
 0 – 55,3 %
 Phase LFP
 0 – 2,3 %
-Le verdict vient avant les chiffres : ici, bouclage sous le seuil.Dessin de la première page. Le document réel est sur la page Rapport. Source : extrait de données d'un matériau de référence certifié OREAS, recalculé par le moteur. Date du certificat : non communiquée.
-En détail
-Grandeur
-Valeur
-État
-Nickel total
-22,9 %
-Déterminé
-Cobalt total
-6 %
-Déterminé
-Phase NMC 811
-0 – 55,3 %
-Domaine compatible
-Phase LFP
-0 – 2,3 %
-Domaine compatible
+Le verdict vient avant les chiffres : ici, bouclage sous le seuil.Dessin de la première page. Le document réel est sur la page Rapport.
 KLASTOS21
 WHAT THE ASSAY PROVES
 Matières premières secondaires

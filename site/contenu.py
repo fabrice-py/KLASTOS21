@@ -135,15 +135,6 @@ TEXTES: dict[str, dict[str, str]] = {
     "console.h2": {
         "fr": "Cochez ce que votre laboratoire dose. Lisez ce qui reste indéterminé.",
         "en": "Tick what your laboratory assays. Read what stays undetermined."},
-    "console.chapeau": {
-        "fr": "Les réponses ci-dessous ne sont pas une maquette : elles "
-              "sortent du moteur qui produit les rapports clients, calculées "
-              "pour les 2 047 combinaisons possibles. Provenance déclarée "
-              "véhicule électrique, douze phases admissibles.",
-        "en": "The answers below are not a mock-up: they come from the "
-              "engine that produces client reports, computed for all 2,047 "
-              "possible combinations. Declared provenance electric vehicle, "
-              "twelve admissible phases."},
     "console.elements": {
         "fr": "Éléments dosés par le bulletin",
         "en": "Elements assayed by the bulletin"},
@@ -204,23 +195,6 @@ TEXTES: dict[str, dict[str, str]] = {
     "console.lecon.titre": {
         "fr": "Un dosage de plus ne détermine pas toujours une phase de plus",
         "en": "One more assay does not always determine one more phase"},
-    "console.lecon.texte": {
-        "fr": "Chaque dosage ajouté achète exactement un rang : la "
-              "progression est parfaitement régulière, et c'est ce qui "
-              "trompe. La détermination, elle, ne l'est pas du tout. "
-              "Elle ne suit pas : selon les éléments choisis, six "
-              "dosages déterminent de 0 à 5 phases. Un acheteur qui "
-              "commande une analyse de plus sans savoir laquelle paie "
-              "souvent sans rien obtenir. C'est précisément ce que "
-              "KLASTOS21 calcule : quelle mesure, et dans quel ordre.",
-        "en": "Each added assay buys exactly one rank: the progression "
-              "is perfectly regular, and that is what misleads. "
-              "Determination is not regular at all. It does not follow: "
-              "depending on the elements chosen, six assays determine "
-              "from 0 to 5 phases. A buyer who orders one more analysis "
-              "without knowing which one often pays and gets nothing. "
-              "That is precisely what KLASTOS21 computes: which "
-              "measurement, and in what order."},
 
     "detail": {"fr": "En détail", "en": "In detail"},
 
@@ -231,34 +205,66 @@ TEXTES: dict[str, dict[str, str]] = {
               "rapport : pourquoi",
         "en": "Beyond a 20% mass balance gap, there is no report: why"},
     "renvoi.etats": {
-        "fr": "Déterminé, mal déterminé ou compatible : les trois états",
-        "en": "Determined, poorly determined or compatible: the three "
-              "states"},
+        "fr": "Les trois états",
+        "en": "The three states"},
     "renvoi.oreas": {
-        "fr": "Ce que le bulletin OREAS établit, et ce qu'il n'établit pas",
-        "en": "What the OREAS bulletin establishes, and what it does not"},
+        "fr": "Ce qu'OREAS établit",
+        "en": 'What OREAS establishes'},
     "renvoi.attestations": {
         "fr": "Qui atteste de quoi : les deux déclarations",
         "en": "Who attests to what: the two statements"},
 
+    "index.pourqui.vendeur.ligne": {
+        "fr": 'quelles teneurs sont inattaquables, et quel dosage clôt le débat sur les autres.',
+        "en": 'which grades cannot be challenged, and which assay settles the rest.'},
+    "index.pourqui.acheteur.ligne": {
+        "fr": "ce que le bulletin du vendeur détermine et ce qu'il laisse ouvert, sur des volumes où l'écart se compte à l'année.",
+        "en": "what the seller's bulletin determines and what it leaves open, on volumes where the gap adds up over the year."},
+    "index.pourqui.negociant.ligne": {
+        "fr": "quelle part de l'écart entre le prix payé et le contenu réel vient de l'incertitude analytique.",
+        "en": 'how much of the gap between the price paid and the real content comes from analytical uncertainty.'},
+    "index.pourqui.labo.ligne": {
+        "fr": 'quel dosage justifierait ce que vos clients concluent de vos bulletins au-delà de ce que la mesure porte.',
+        "en": 'which assay would justify what your clients conclude from your bulletins beyond what the measurement supports.'},
+    "index.pourqui.vendeur.qui": {
+        "fr": 'Vous vendez',
+        "en": 'You sell'},
+    "index.pourqui.acheteur.qui": {
+        "fr": 'Vous achetez',
+        "en": 'You buy'},
+    "index.pourqui.negociant.qui": {
+        "fr": 'Vous négociez',
+        "en": 'You trade'},
+    "index.pourqui.labo.qui": {
+        "fr": 'Vous analysez',
+        "en": 'You analyse'},
+    "index.chapeau": {
+        "fr": "KLASTOS21 lit un bulletin d'analyse de black mass et dit ce que la donnée porte, puis ce qu'elle ne porte pas : trait fin pour une grandeur déterminée, bande pour une grandeur que le bulletin ne contraint pas, et aucun rapport quand le bouclage de masse ne tient pas.",
+        "en": 'KLASTOS21 reads a black mass assay bulletin and states what the data carries, then what it does not: a thin line for a determined quantity, a band for one the bulletin does not constrain, and no report when mass balance does not hold.'},
+    "console.chapeau": {
+        "fr": 'Les réponses ci-dessous ne sont pas une maquette : elles sortent du moteur qui produit les rapports clients, calculées pour les 2 047 combinaisons possibles, en provenance véhicule électrique (douze phases admissibles).',
+        "en": 'The answers below are not a mock-up: they come from the engine that produces client reports, computed for all 2,047 possible combinations, for electric-vehicle provenance (twelve admissible phases).'},
+    "console.lecon.texte": {
+        "fr": "Chaque dosage ajouté achète exactement un rang : la progression est parfaitement régulière, et c'est ce qui trompe. La détermination, elle, ne l'est pas du tout. Elle ne suit pas : selon les éléments choisis, six dosages déterminent de 0 à 5 phases. KLASTOS21 calcule quelle mesure commander, et dans quel ordre : sans ce calcul, une analyse de plus est souvent payée pour rien.",
+        "en": 'Each added assay buys exactly one rank: the progression is perfectly regular, and that is what misleads. Determination is not regular at all. It does not follow: depending on the elements chosen, six assays determine from 0 to 5 phases. KLASTOS21 computes which measurement to order, and in what order: without that calculation, one more analysis is often paid for nothing.'},
+    "fig.accueil.lecture": {
+        "fr": "Nickel et cobalt sortent en un trait. NMC 811 peut valoir de [bas] à [haut] : le bulletin ne tranche pas. L'afficher comme un nombre unique serait une invention.",
+        "en": 'Nickel and cobalt come out as a line. NMC 811 can be anywhere from [bas] to [haut]: the bulletin does not settle it. Showing it as a single number would be an invention.'},
+    "fig.accueil.source": {
+        "fr": 'Source : matériau certifié OREAS, recalculé par le moteur ; date du certificat non communiquée.',
+        "en": 'Source: OREAS certified material, recomputed by the engine; certificate date not provided.'},
+    "fig.accueil.alt": {
+        "fr": 'Quatre grandeurs du même bulletin sur un axe de 0 à 60 % : nickel total 22,9 % et cobalt total 6 % en trait fin, déterminés ; phase NMC 811 de 0 à 55,3 % et phase LFP de 0 à 2,3 % en bande, domaines compatibles.',
+        "en": 'Four quantities from the same bulletin on an axis from 0 to 60%: total nickel 22.9% and total cobalt 6% as thin lines, determined; NMC 811 phase from 0 to 55.3% and LFP phase from 0 to 2.3% as bands, compatible ranges.'},
+    "index.pourqui.amorce": {
+        "fr": 'Selon qui vous êtes, ce même graphique répond à une autre question :',
+        "en": 'Depending on who you are, the same chart answers a different question:'},
     "index.surtitre": {
         "fr": "Analyse prédictive des matières premières secondaires",
         "en": "Predictive analysis of secondary raw materials"},
     "index.h1": {
         "fr": "Un chiffre que vous pouvez opposer, ou rien.",
         "en": "A figure you can stand behind, or nothing at all."},
-    "index.chapeau": {
-        "fr": "KLASTOS21 lit un bulletin d'analyse de black mass et dit ce "
-              "que la donnée porte, puis ce qu'elle ne porte pas. Une "
-              "grandeur déterminée sort en trait fin. Une grandeur que le "
-              "bulletin ne contraint pas sort en bande. Et quand le "
-              "bouclage de masse ne tient pas, l'outil refuse d'éditer le "
-              "rapport.",
-        "en": "KLASTOS21 reads a black mass assay bulletin and states what "
-              "the data carries, then what it does not. A determined "
-              "quantity comes out as a thin line. A quantity the bulletin "
-              "fails to constrain comes out as a band. And when mass "
-              "balance does not hold, the tool refuses to issue the report."},
     "index.bouton_methode": {
         "fr": "Comment ça marche",
         "en": "How it works"},
@@ -270,15 +276,6 @@ TEXTES: dict[str, dict[str, str]] = {
     "index.figure.titre": {
         "fr": "Le même lot : deux grandeurs fermes, deux qui ne le sont pas",
         "en": "The same lot: two determined quantities, two that are not"},
-    "index.figure.chapeau": {
-        "fr": "Quatre grandeurs du même bulletin, à la même échelle. Les "
-              "deux premières sont mesurées et fermes. Les deux suivantes "
-              "ne sont pas déterminées par les données fournies : les "
-              "afficher comme un nombre unique serait une invention.",
-        "en": "Four quantities from the same bulletin, at the same scale. "
-              "The first two are measured and determined. The next two are not "
-              "determined by the data supplied: showing them as a single "
-              "number would be an invention."},
     "index.figure.ni": {
         "fr": "Nickel total",
         "en": "Total nickel"},
@@ -291,13 +288,6 @@ TEXTES: dict[str, dict[str, str]] = {
     "index.figure.lfp": {
         "fr": "Phase LFP",
         "en": "LFP phase"},
-    "index.figure.legende": {
-        "fr": "Trait fin : grandeur déterminée. Bande : domaine compatible "
-              "avec les mesures. Toute valeur de la bande explique le "
-              "bulletin aussi bien qu'une autre.",
-        "en": "Thin line: determined quantity. Band: compatible range given "
-              "the measurements. Every value in the band explains the "
-              "bulletin just as well as any other."},
 
     # --- la trichotomie ---
     "index.tri.surtitre": {
@@ -1467,41 +1457,14 @@ TEXTES: dict[str, dict[str, str]] = {
         "en": "Same analysis, different price basis: at €490, on public "
               "averages; at €950, on your own dated quotations."},
 
-    "fig.accueil.lecture": {
-        "fr": "Nickel et cobalt sortent en un trait. NMC 811 peut "
-              "valoir de [bas] à [haut] : le bulletin ne tranche "
-              "pas.",
-        "en": "Nickel and cobalt come out as a line. NMC 811 can be "
-              "anywhere from [bas] to [haut]: the bulletin does not "
-              "settle it."},
-    "fig.accueil.source": {
-        "fr": "Source : extrait de données d'un matériau de "
-              "référence certifié OREAS, recalculé par le moteur. "
-              "Date du certificat : non communiquée.",
-        "en": "Source: data extract from an OREAS certified "
-              "reference material, recomputed by the engine. "
-              "Certificate date: not provided."},
-    "fig.accueil.alt": {
-        "fr": "Quatre grandeurs du même bulletin sur un axe de 0 à "
-              "60 % : nickel et cobalt en trait fin, NMC 811 et LFP "
-              "en bande creuse.",
-        "en": "Four quantities from the same bulletin on an axis "
-              "from 0 to 60%: nickel and cobalt as thin lines, NMC "
-              "811 and LFP as hollow bands."},
     "fig.apercu.lecture": {
         "fr": "Le verdict vient avant les chiffres : ici, "
               "[verdict].",
         "en": "The verdict comes before the figures: here, "
               "[verdict]."},
     "fig.apercu.source": {
-        "fr": "Dessin de la première page. Le document réel est sur "
-              "la page Rapport. Source : extrait de données d'un "
-              "matériau de référence certifié OREAS, recalculé par "
-              "le moteur. Date du certificat : non communiquée.",
-        "en": "Drawing of the first page. The real document is on "
-              "the Report page. Source: data extract from an OREAS "
-              "certified reference material, recomputed by the "
-              "engine. Certificate date: not provided."},
+        "fr": 'Dessin de la première page. Le document réel est sur la page Rapport.',
+        "en": 'Drawing of the first page. The real document is on the Report page.'},
     "fig.procede.lecture": {
         "fr": "Nous ne voyons jamais le lot : nous lisons son "
               "bulletin.",
@@ -1775,52 +1738,6 @@ TEXTES: dict[str, dict[str, str]] = {
     "index.pourqui.surtitre": {
         "fr": "Pour qui",
         "en": "Who it is for"},
-    "index.pourqui.titre": {
-        "fr": "Le même bulletin ne pose pas la même question à tout le "
-              "monde.",
-        "en": "The same bulletin does not ask everyone the same "
-              "question."},
-    "index.pourqui.vendeur.titre": {
-        "fr": "Vous vendez de la black mass",
-        "en": "You sell black mass"},
-    "index.pourqui.vendeur.texte": {
-        "fr": "Sachez avant l'acheteur quelles teneurs sont inattaquables, "
-              "et quel dosage commander pour clore le débat sur les autres.",
-        "en": "Know before the buyer does which grades cannot be "
-              "challenged, and which assay to order to settle the rest."},
-    "index.pourqui.acheteur.titre": {
-        "fr": "Vous en achetez",
-        "en": "You buy it"},
-    "index.pourqui.acheteur.texte": {
-        "fr": "Séparez ce que le bulletin du vendeur détermine de ce qu'il "
-              "laisse ouvert. Sur vos volumes, un écart de lecture se "
-              "compte à l'année, pas au lot.",
-        "en": "Separate what the seller's bulletin determines from what it "
-              "leaves open. On your volumes, a reading error adds up over "
-              "the year, not per lot."},
-    "index.pourqui.negociant.titre": {
-        "fr": "Vous la négociez",
-        "en": "You trade it"},
-    "index.pourqui.negociant.texte": {
-        "fr": "Votre marge tient dans l'écart entre le prix payé et le "
-              "contenu réel. KLASTOS21 mesure la part de cet écart qui "
-              "vient de l'incertitude analytique.",
-        "en": "Your margin lies in the gap between the price paid and the "
-              "real content. KLASTOS21 measures the share of that gap that "
-              "comes from analytical uncertainty."},
-    "index.pourqui.labo.titre": {
-        "fr": "Vous l'analysez",
-        "en": "You analyse it"},
-    "index.pourqui.labo.texte": {
-        "fr": "Vos clients tirent de vos bulletins des conclusions que la "
-              "mesure ne porte pas toujours. L'outil désigne, chiffres à "
-              "l'appui, le dosage complémentaire qui les justifierait.",
-        "en": "Your clients draw conclusions from your bulletins that the "
-              "measurement does not always support. The tool names, with "
-              "figures, the extra assay that would justify them."},
-    "index.pourqui.lien": {
-        "fr": "Envoyer un bulletin",
-        "en": "Send a bulletin"},
 
     # ================================================================
     # L'offre, en bandeau de fin d'accueil. La page se terminait sur les
@@ -1846,9 +1763,6 @@ TEXTES: dict[str, dict[str, str]] = {
     "index.offre.f1": {
         "fr": "<b>Gratuit</b> pour le premier bulletin, sans engagement",
         "en": "<b>Free</b> for the first bulletin, no commitment"},
-    "index.offre.f2": {
-        "fr": "<b>Objectif : 48 h ouvrées</b> pour rendre le rapport",
-        "en": "<b>Target: two working days</b> to return the report"},
     "index.offre.f3": {
         "fr": "<b>Confidentiel</b> : accord de confidentialité sur demande, "
               "données envoyées par le formulaire effacées au plus tard "
@@ -1865,13 +1779,15 @@ TEXTES: dict[str, dict[str, str]] = {
     # montrons le document, et la legende dit qu'il est dessine.
     "apercu.alt": {
         "fr": "Aperçu dessiné de la première page d'un rapport KLASTOS21 : "
-              "un verdict, puis quatre grandeurs sur la même échelle, deux "
-              "en trait fin parce que déterminées, deux en bande parce que "
-              "seulement compatibles.",
+              "un verdict, puis quatre grandeurs sur la même échelle : "
+              "nickel total 22,9 % et cobalt total 6 % en trait fin, "
+              "déterminés ; phase NMC 811 de 0 à 55,3 % et phase LFP de 0 à "
+              "2,3 % en bande, domaines compatibles.",
         "en": "Drawn preview of the first page of a KLASTOS21 report: a "
-              "verdict, then four quantities on the same scale, two as thin "
-              "lines because they are determined, two as bands because they "
-              "are only compatible."},
+              "verdict, then four quantities on the same scale: total nickel "
+              "22.9% and total cobalt 6% as thin lines, determined; NMC 811 "
+              "phase from 0 to 55.3% and LFP phase from 0 to 2.3% as bands, "
+              "compatible ranges."},
     "apercu.titre": {
         "fr": "Rapport d'analyse",
         "en": "Analysis report"},

@@ -354,12 +354,6 @@ def faits(cles: list[str], langue: str) -> str:
 #: catalogue ne sont ni recopies ni reecrits : on coupe des mots a l'ecran,
 #: jamais des faits (30 novembre 2026).
 VISIBLES: dict[str, tuple[int, ...]] = {
-    "index.chapeau": (0, 1),
-    "console.chapeau": (0,),
-    "console.lecon.texte": (0, 1, 2),
-    "index.pourqui.acheteur.texte": (0,),
-    "index.pourqui.negociant.texte": (0,),
-    "index.pourqui.labo.texte": (0,),
     "methode.un.texte": (0, 2, 3),
     "methode.deux.texte": (2, 3),
     "methode.trois.texte": (0, 1, 2),
@@ -535,7 +529,7 @@ def console(langue: str) -> str:
 {escape(t("console.surtitre", langue))}</p>
     <h2 style="max-width:22ch" data-reveler="1">\
 {escape(t("console.h2", langue))}</h2>
-    <div data-reveler="2">{plie("console.chapeau", langue, "chapeau")}</div>
+    <div data-reveler="2"><p class="chapeau">{escape(t("console.chapeau", langue))}</p></div>
 
     <div class="console" data-console data-reveler="3">
       <p class="console-secours">\
@@ -563,7 +557,7 @@ def console(langue: str) -> str:
     </div>
     <div class="mesure" data-reveler="1" style="margin-top:46px">
       <h3>{escape(t("console.lecon.titre", langue))}</h3>
-      {plie("console.lecon.texte", langue, "chapeau")}
+      <p class="chapeau">{escape(t("console.lecon.texte", langue))}</p>
       <p class="renvois">{renvoi("refus", "methode.html#refus", langue)}</p>
     </div>
   </div>
@@ -587,7 +581,7 @@ def page_index(langue: str) -> str:
   <div class="enveloppe">
     <p class="surtitre">{escape(t("index.surtitre", langue))}</p>
     <h1>{escape(t("index.h1", langue))}</h1>
-    {plie("index.chapeau", langue, "chapeau")}
+    <p class="chapeau">{escape(t("index.chapeau", langue))}</p>
     {boutons.replace('bouton-creux', 'bouton-creux bouton-nuit')}
     {preuves(langue)}
     <a class="vers-console" href="#console">{escape(t("index.vers_console", langue))}</a>
@@ -596,16 +590,16 @@ def page_index(langue: str) -> str:
 
 {console(langue)}
 
-{bloc_pour_qui(langue)}
-
 <section class="bande bande-lavee section">
   <div class="enveloppe">
     <h2>{escape(t("index.figure.titre", langue))}</h2>
-    <p class="chapeau" style="margin-bottom:34px">\
-{escape(t("index.figure.chapeau", langue))}</p>
     {regle}
-    <p class="regle-legende">{escape(t("index.figure.legende", langue))}</p>
-    <p class="renvois">{renvoi("etats", "methode.html#etats", langue)}
+    <p class="amorce">{escape(t("index.pourqui.amorce", langue))}</p>
+    <ul class="profils">{"".join(
+        f'<li><b>{escape(t(f"index.pourqui.{p}.qui", langue))}</b>{" :" if langue == "fr" else ":"} '
+        f'{escape(t(f"index.pourqui.{p}.ligne", langue))}</li>'
+        for p in PROFILS)}</ul>
+    <p class="renvois renvois-ligne">{renvoi("etats", "methode.html#etats", langue)}
     {renvoi("oreas", "validation.html#oreas", langue)}</p>
   </div>
 </section>
@@ -639,35 +633,6 @@ def chiffres_oreas(html: str) -> str:
 PROFILS: tuple[str, ...] = ("vendeur", "acheteur", "negociant", "labo")
 
 
-def bloc_pour_qui(langue: str) -> str:
-    """
-    Quatre cartes, une par profil de visiteur.
-
-    EMPRUNT ASSUME a cylib (« Recycle with us ») et a tozero (« Become a
-    partner ») : un visiteur doit savoir en dix secondes si la page le
-    concerne. Chaque carte mene au formulaire, pas a une page de plus.
-    """
-    def texte_profil(p: str) -> str:
-        cle = f"index.pourqui.{p}.texte"
-        return (plie(cle, langue) if cle in VISIBLES
-                else f"<p>{escape(t(cle, langue))}</p>")
-
-    cartes = "".join(
-        f"""<div class="carte carte-profil">
-      <h3>{escape(t(f"index.pourqui.{p}.titre", langue))}</h3>
-      {texte_profil(p)}
-      <a class="lien-fleche" href="contact.html#formulaire">\
-{escape(t("index.pourqui.lien", langue))}</a>
-    </div>""" for p in PROFILS)
-    return f"""<section class="bande section">
-  <div class="enveloppe">
-    <p class="surtitre">{escape(t("index.pourqui.surtitre", langue))}</p>
-    <h2 class="mesure">{escape(t("index.pourqui.titre", langue))}</h2>
-    <div class="grille grille-4" style="margin-top:34px">{cartes}</div>
-  </div>
-</section>"""
-
-
 def bloc_offre(langue: str) -> str:
     """
     Le bandeau de fin d'accueil : l'offre, et l'apercu du document.
@@ -685,7 +650,7 @@ def bloc_offre(langue: str) -> str:
         <h2>{escape(t("index.offre.titre", langue))}</h2>
         <p class="chapeau" style="margin-bottom:26px">\
 {escape(t("index.offre.texte", langue))}</p>
-        {faits(["index.offre.f1", "index.offre.f2", "index.offre.f3"], langue)}
+        {faits(["index.offre.f1", "index.offre.f3"], langue)}
         <p class="renvois">\
 {renvoi("attestations", "methode.html#attestations", langue)}</p>
         <div class="boutons">

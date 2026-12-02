@@ -366,23 +366,25 @@ def figure_accueil(langue: str, textes) -> str:
     """Les quatre grandeurs du meme bulletin, sur une echelle commune."""
     largeur, marge = 360, 4
     utile = largeur - 2 * marge
-    corps = "".join(
-        figure.grandeur(textes(cle, langue), pourcent(bas, haut, langue),
-                        bas, haut, statut, marge, 16 + 48 * k, utile)
-        for k, (cle, bas, haut, statut) in enumerate(APE_GRANDEURS))
-    bas_axe = 18 + 48 * len(APE_GRANDEURS)
+    # L'ECHELLE EN TETE : en bas, elle se lisait loin de la premiere barre.
+    corps = ""
     for v in (0, 20, 40, 60):
         x = marge + utile * v / figure.AXE
         ancre = "start" if v == 0 else "end" if v == 60 else "middle"
-        corps += (f'<text class="g-echelle" x="{x:.1f}" y="{bas_axe}" '
+        corps += (f'<text class="g-echelle" x="{x:.1f}" y="12" '
                   f'text-anchor="{ancre}">{pourcent(v, v, langue)}</text>')
+    corps += "".join(
+        figure.grandeur(textes(cle, langue), pourcent(bas, haut, langue),
+                        bas, haut, statut, marge, 40 + 48 * k, utile)
+        for k, (cle, bas, haut, statut) in enumerate(APE_GRANDEURS))
+    bas_axe = 30 + 48 * len(APE_GRANDEURS)
     nmc = next(g for g in APE_GRANDEURS if g[0] == "index.figure.nmc")
     return figure.cadre(
         figure.svg("g-accueil", largeur, bas_axe + 8,
                    textes("fig.accueil.alt", langue), corps),
         langue, textes, "accueil",
         _entetes(langue, textes, "grandeur", "valeur", "etat"),
-        _valeurs(langue, textes), "graphe-accueil",
+        _valeurs(langue, textes), "graphe-accueil", tableau_visible=False,
         bas=pourcent(nmc[1], nmc[1], "en").rstrip("%"),
         haut=pourcent(nmc[2], nmc[2], langue))
 
@@ -394,6 +396,7 @@ def figure_apercu(langue: str, textes) -> str:
         apercu(langue, textes), langue, textes, "apercu",
         _entetes(langue, textes, "grandeur", "valeur", "etat"),
         _valeurs(langue, textes), "offre-apercu graphe-papier",
+        tableau_visible=False,
         verdict=verdict[0].lower() + verdict[1:])
 
 

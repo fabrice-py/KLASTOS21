@@ -250,6 +250,11 @@ code, .mono {
 .g-trait { fill: var(--g-texte); stroke: none; }
 .g-bande { fill: none; stroke: var(--g-muet); stroke-width: 2; }
 .g-bande-mal { stroke-dasharray: 4 3; }
+.g-taquet { stroke: var(--g-texte); stroke-width: 2; }
+.renvois.renvois-ligne { display: flex; flex-wrap: wrap; gap: 6px 28px; }
+.amorce { margin: 26px 0 0; font-weight: 600; }
+.profils { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
+.profils b { font-weight: 600; }
 /* La meme convention, hors des graphiques : les trois etats. */
 .carte.forme-determine { border-left: 3px solid var(--ink); }
 .carte.forme-mal { border-left: 3px dashed var(--muted); }

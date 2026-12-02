@@ -34,12 +34,17 @@ def svg(classe: str, largeur: float, hauteur: float, alt: str,
 
 def marque(statut: str, x_bas: float, x_haut: float, y: float) -> str:
     """Le trait ou la bande d'une grandeur, sur une piste centree en `y`."""
+    # Bornes : un domaine court (LFP, 0 - 2,3 %) se lisait comme un
+    # artefact. Deux taquets le donnent pour ce qu'il est, un intervalle.
+    taquets = "".join(
+        f'<line class="g-taquet" x1="{x:.1f}" y1="{y - 9:.0f}" '
+        f'x2="{x:.1f}" y2="{y + 9:.0f}"></line>' for x in (x_bas, x_haut))
     if statut == "determine":
         return (f'<rect class="ape-trait g-trait" x="{x_bas - 1:.1f}" '
                 f'y="{y - 7:.0f}" width="2" height="14"></rect>')
     return (f'<rect class="ape-bande g-bande g-bande-{statut}" '
             f'x="{x_bas:.1f}" y="{y - 6:.0f}" '
-            f'width="{x_haut - x_bas:.1f}" height="12"></rect>')
+            f'width="{x_haut - x_bas:.1f}" height="12"></rect>' + taquets)
 
 
 def grandeur(nom: str, valeur: str, bas: float, haut: float, statut: str,
@@ -66,7 +71,8 @@ def tableau(entetes: list[str], lignes: list[list[str]]) -> str:
 
 
 def cadre(dessin: str, langue: str, textes, cle: str, entetes: list[str],
-          lignes: list[list[str]], classe: str = "", **champs: str) -> str:
+          lignes: list[list[str]], classe: str = "", tableau_visible: bool = True,
+          **champs: str) -> str:
     """
     La figure complete. `cle` nomme les textes : `fig.<cle>.lecture` et
     `fig.<cle>.source`. Il n'existe pas de chemin pour poser un graphique
@@ -81,6 +87,7 @@ def cadre(dessin: str, langue: str, textes, cle: str, entetes: list[str],
             f'<span class="graphe-source">'
             f'{escape(textes(f"fig.{cle}.source", langue))}</span>'
             f'</figcaption>'
-            f'<details class="detail"><summary>'
-            f'{escape(textes("detail", langue))}</summary>'
-            f'{tableau(entetes, lignes)}</details></figure>')
+            + (f'<details class="detail"><summary>'
+               f'{escape(textes("detail", langue))}</summary>'
+               f'{tableau(entetes, lignes)}</details>' if tableau_visible
+               else "") + '</figure>')

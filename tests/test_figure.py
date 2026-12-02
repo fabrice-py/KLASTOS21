@@ -45,7 +45,16 @@ def test_chaque_graphique_est_complet(site, langue, page):
         assert re.search(r'role="img" aria-label="[^"]{30,}"', f)
         assert re.search(r"<figcaption>[^<]{20,}", f)
         assert re.search(r'graphe-source">[^<]{20,}', f)
-        assert f.count("<td>") >= 6 and "<details" in f
+        if page == "index":
+            # L'ACCUEIL n'a plus de depliant (decision du 2 decembre 2026) :
+            # les valeurs sont ecrites dans le dessin, et lues a voix haute
+            # dans sa description.
+            assert "<details" not in f
+            for valeur in ("22,9", "55,3", "2,3") if langue == "fr" else (
+                    "22.9", "55.3", "2.3"):
+                assert valeur in re.search(r'aria-label="([^"]*)"', f).group(1)
+        else:
+            assert f.count("<td>") >= 6 and "<details" in f
         assert not re.search(r"\[\w+\]", f), "repere non remplace"
         assert not re.search(r"#[0-9a-fA-F]{6}\b", f)
 

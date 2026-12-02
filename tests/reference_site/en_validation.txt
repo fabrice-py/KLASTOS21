@@ -71,7 +71,7 @@ What this test does not prove
 The certified values are the tool's input data. The gap measures how consistent the reconstruction is, not whether the result is right.
 The phase breakdown, which is what the tool produces, has no certified value to compare against on this material.
 Without the certificate itself, this bulletin is not a defensible metrological reference.
-Figures recomputed by the engine at every publication of the site. Last computed: 2026-12-01.
+Figures recomputed by the engine at every publication of the site. Last computed: 2026-12-02.
 KLASTOS21
 WHAT THE ASSAY PROVES
 Secondary raw materials

@@ -1251,14 +1251,25 @@ def test_la_page_d_erreur_ne_figure_pas_au_plan_du_site(site):
 # partout ou ils paraissent.
 # ==========================================================================
 
-def test_l_accueil_oriente_les_quatre_profils_vers_le_formulaire(site):
+def test_l_accueil_nomme_les_quatre_profils_et_n_appelle_qu_une_fois(site):
+    """
+    Quatre lignes, pas quatre cartes, et un seul appel sur la page : quatre
+    « Envoyer un bulletin » a la suite affaiblissaient celui de la fin.
+    """
     from construire import PROFILS
     for langue in contenu.LANGUES:
         html = (site / langue / "index.html").read_text(encoding="utf-8")
         for profil in PROFILS:
-            assert contenu.t(f"index.pourqui.{profil}.titre", langue) in \
+            assert contenu.t(f"index.pourqui.{profil}.qui", langue) in \
                 _lisible(html), f"{langue} : profil {profil} absent"
-        assert html.count('href="contact.html#formulaire"') > len(PROFILS)
+        assert html.count('href="contact.html#formulaire"') == 1
+        assert "carte-profil" not in html
+
+
+def test_l_accueil_n_a_plus_aucun_depliant(site):
+    for langue in contenu.LANGUES:
+        html = (site / langue / "index.html").read_text(encoding="utf-8")
+        assert "<details" not in html
 
 
 def test_l_accueil_ne_cite_plus_le_nombre_de_tests(site):
@@ -1283,7 +1294,7 @@ def test_le_delai_promis_est_le_meme_partout(langue):
     marque = "48 h" if langue == "fr" else "two working days"
     # Le bandeau du hero porte le 48 en compteur, hors du texte : il est
     # garde par `test_l_accueil_ne_cite_plus_le_nombre_de_tests`.
-    for cle in ("index.offre.titre", "index.offre.f2",
+    for cle in ("index.offre.titre",
                 "contact.confiance.f2", "merci.chapeau"):
         assert marque in contenu.t(cle, langue).lower(), cle
 
