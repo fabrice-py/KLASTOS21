@@ -32,7 +32,6 @@ Valeur payable
 Une fourchette,
 jamais un point
 Nous ne voyons jamais le lot : nous lisons son bulletin.Schéma KLASTOS21, sans donnée mesurée.
-En détail
 Zone
 Étape
 Contenu
@@ -54,62 +53,37 @@ Un domaine quand la donnée ne tranche pas, une valeur quand elle tranche
 KLASTOS21
 Valeur payable
 Une fourchette, jamais un point
-En détail
 Cette frontière explique tout le reste. L'outil ne peut pas regarder la poudre pour savoir d'où elle vient, d'où l'attestation de provenance. Un bulletin donne des éléments quand un acheteur paie des phases, et plusieurs mélanges de phases donnent le même bulletin : d'où l'indétermination, et d'où une fourchette là où vous attendiez un prix.
 1. Si la masse ne boucle pas, on s'arrête
-On additionne tout ce que le bulletin dose et on compare à la masse du lot. Un écart de 35 % signifie qu'un tiers du lot n'est pas renseigné, et aucun calcul sur les deux tiers restants ne rattrapera ça. C'est pourquoi le seuil de rejet existe, et pourquoi il est haut : à 20 % d'écart, un rapport serait un bel objet appuyé sur rien.
-En détail
-Un écart modéré est normal : aucun bulletin ne dose tout.
+On additionne tout ce que le bulletin dose et on compare à la masse du lot. Un écart modéré est normal : aucun bulletin ne dose tout. Un écart de 35 % signifie qu'un tiers du lot n'est pas renseigné, et aucun calcul sur les deux tiers restants ne rattrapera ça. C'est pourquoi le seuil de rejet existe, et pourquoi il est haut : à 20 % d'écart, un rapport serait un bel objet appuyé sur rien.
+2. Un même bulletin peut avoir plusieurs réponses
+C'est la question d'identifiabilité, et c'est le cœur de l'outil. Un bulletin donne des totaux élémentaires ; vous voulez des proportions de phases. Plusieurs jeux de phases très différents peuvent produire exactement les mêmes totaux. KLASTOS21 calcule combien de directions restent libres (c'est la dégénérescence) et les nomme. Une direction libre du type « carbone total seul » vous dit immédiatement quel dosage commander.
+3. Un intervalle large a deux causes, et deux remèdes
+Un intervalle large n'a pas la même valeur selon sa cause. Si l'incertitude est analytique, un laboratoire plus précis la réduit. Si elle est structurelle, aucune précision supplémentaire sur les mêmes éléments n'y changera quoi que ce soit : il faut doser un élément de plus. KLASTOS21 propage les incertitudes par tirages et nomme la source dominante, parce que les deux cas appellent deux décisions opposées.
 Le refus est une fonction, pas une panne
 Au-delà de 20 % d'écart de bouclage, il n'y a pas de rapport.
-Au-dessus de 6 % de masse inexpliquée, KLASTOS21 alerte. Au-dessus de 20 % d'écart, il refuse d'éditer le rapport et explique ce qui manque.
-En détail
-Le bouclage de masse est le contrôle le plus simple et le plus dur : la somme de ce que vous avez dosé doit approcher la masse du lot. Les deux seuils sont arbitrés contre le plancher de bruit analytique, pas choisis pour faire joli.
+Le bouclage de masse est le contrôle le plus simple et le plus dur : la somme de ce que vous avez dosé doit approcher la masse du lot. Au-dessus de 6 % de masse inexpliquée, KLASTOS21 alerte. Au-dessus de 20 % d'écart, il refuse d'éditer le rapport et explique ce qui manque. Les deux seuils sont arbitrés contre le plancher de bruit analytique, pas choisis pour faire joli.
 Un tableau de chiffres ne montre pas qu'une grandeur ferme est un trait fin et qu'un domaine compatible est une bande large. C'est précisément la distinction que KLASTOS21 vend.
 klastos/render_html.py, docstring du module
-2. Un même bulletin peut avoir plusieurs réponses
-Plusieurs jeux de phases très différents peuvent produire exactement les mêmes totaux. KLASTOS21 calcule combien de directions restent libres (c'est la dégénérescence) et les nomme.
-En détail
-C'est la question d'identifiabilité, et c'est le cœur de l'outil. Un bulletin donne des totaux élémentaires ; vous voulez des proportions de phases. Une direction libre du type « carbone total seul » vous dit immédiatement quel dosage commander.
+Deux attestations à la première personne
+Un rapport porte deux déclarations
+Un rapport KLASTOS21 porte deux déclarations distinctes. L'une est la nôtre : nous attestons de la méthode, des seuils appliqués et des sources de prix. L'autre est la vôtre : vous attestez de la provenance du lot. Les deux sont nécessaires pour qu'un rapport soit opposable, et le document dit clairement laquelle manque.
 Trois états, jamais deux
 Un résultat n'est pas vrai ou faux. Il est déterminé, mal déterminé, ou pas déterminé du tout.
 Déterminé
-Les données fixent la grandeur.
-En détail
-Elle sort avec son incertitude analytique, et c'est elle que vous pouvez opposer à un fournisseur.
+Les données fixent la grandeur. Elle sort avec son incertitude analytique, et c'est elle que vous pouvez opposer à un fournisseur.
 Mal déterminé
-Les données contraignent la grandeur, mais faiblement.
-En détail
-L'intervalle est large, et KLASTOS21 vous dit laquelle de l'incertitude analytique ou de l'indétermination structurelle domine.
+Les données contraignent la grandeur, mais faiblement. L'intervalle est large, et KLASTOS21 vous dit laquelle de l'incertitude analytique ou de l'indétermination structurelle domine.
 Domaine compatible
-Les données ne distinguent pas.
-En détail
-Plusieurs compositions très différentes expliquent le bulletin exactement aussi bien. Nous donnons le domaine, pas un représentant choisi dedans.
-3. Un intervalle large a deux causes, et deux remèdes
-Un intervalle large n'a pas la même valeur selon sa cause. Si l'incertitude est analytique, un laboratoire plus précis la réduit. Si elle est structurelle, aucune précision supplémentaire sur les mêmes éléments n'y changera quoi que ce soit : il faut doser un élément de plus.
-En détail
-KLASTOS21 propage les incertitudes par tirages et nomme la source dominante, parce que les deux cas appellent deux décisions opposées.
-La méthode interdit quatre choses
-Aucune valeur par défaut silencieuse.
-En détail
-Une cellule vide n'est pas un zéro. Si un élément n'est pas dosé, il est déclaré non dosé.
-Aucun représentant choisi dans un domaine.
-En détail
-Donner le milieu d'une bande large comme si c'était une mesure serait le défaut exact que l'outil existe pour éviter.
-Aucun prix sans source datée.
-En détail
-Une valorisation sans cotation identifiée n'est pas produite.
-Aucun rapport opposable sans attestation de provenance.
-En détail
-Le document mentionne l'attestation, ou son absence.
-Deux attestations à la première personne
-Un rapport porte deux déclarations
-Un rapport KLASTOS21 porte deux déclarations distinctes. Les deux sont nécessaires pour qu'un rapport soit opposable, et le document dit clairement laquelle manque.
-En détail
-L'une est la nôtre : nous attestons de la méthode, des seuils appliqués et des sources de prix. L'autre est la vôtre : vous attestez de la provenance du lot.
+Les données ne distinguent pas. Plusieurs compositions très différentes expliquent le bulletin exactement aussi bien. Nous donnons le domaine, pas un représentant choisi dedans.
 Le moteur relit OREAS, et dit ce que cela ne prouve pas
 Le bulletin brut d'un matériau de référence certifié OREAS, lu et reconstitué par le moteur : les valeurs certifiées face à la reconstitution, le bouclage, et ce que ce test ne prouve pas.
 Voir la vérification OREAS
+La méthode interdit quatre choses
+Aucune valeur par défaut silencieuse. Une cellule vide n'est pas un zéro. Si un élément n'est pas dosé, il est déclaré non dosé.
+Aucun représentant choisi dans un domaine. Donner le milieu d'une bande large comme si c'était une mesure serait le défaut exact que l'outil existe pour éviter.
+Aucun prix sans source datée. Une valorisation sans cotation identifiée n'est pas produite.
+Aucun rapport opposable sans attestation de provenance. Le document mentionne l'attestation, ou son absence.
 KLASTOS21
 WHAT THE ASSAY PROVES
 Matières premières secondaires

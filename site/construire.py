@@ -327,8 +327,7 @@ def page_complete(page: str, langue: str, corps: str) -> str:
 def entete(page: str, langue: str, boutons: str = "") -> str:
     """Le bloc de titre d'une page interieure."""
     cle = f"{page}.chapeau"
-    chapeau = (plie(cle, langue, "chapeau") if cle in VISIBLES
-               else f'<p class="chapeau">{escape(t(cle, langue))}</p>')
+    chapeau = f'<p class="chapeau">{escape(t(cle, langue))}</p>'
     return f"""<section class="bande bande-entete section">
   <div class="enveloppe mesure">
     <p class="surtitre">{escape(t(f"{page}.surtitre", langue))}</p>
@@ -349,61 +348,36 @@ def faits(cles: list[str], langue: str) -> str:
     return f'<ul class="faits">{lignes}</ul>'
 
 
-#: Ce qui reste VISIBLE de chaque texte plie : le rang de ses phrases, dans
-#: les deux langues. Le reste descend dans « En detail ». Les textes du
-#: catalogue ne sont ni recopies ni reecrits : on coupe des mots a l'ecran,
-#: jamais des faits (30 novembre 2026).
-VISIBLES: dict[str, tuple[int, ...]] = {
-    "methode.un.texte": (0, 2, 3),
-    "methode.deux.texte": (2, 3),
-    "methode.trois.texte": (0, 1, 2),
-    "index.refus.texte": (1, 2),
-    "index.tri.determine.texte": (0,),
-    "index.tri.mal.texte": (0,),
-    "index.tri.domaine.texte": (0,),
-    "index.attest.texte": (0, 3),
-    "missions.un.texte": (0, 2),
-    "missions.deux.texte": (0, 1),
-    "missions.trois.texte": (0, 1),
-}
-
-
 def phrases(cle: str, langue: str) -> list[str]:
     return re.split(r"(?<=[.!?])\s+", t(cle, langue))
 
 
 def detail(contenu_html: str, langue: str) -> str:
-    """Un depliant « En detail ». Natif : il s'ouvre sans JavaScript."""
-    return (f'<details class="detail"><summary>'
-            f'{escape(t("detail", langue))}</summary>{contenu_html}</details>')
+    """
+    Ce qui etait un depliant « En detail » : le contenu, a plat.
+
+    PLUS AUCUN DEPLIANT SUR LE SITE (decision du 2 decembre 2026). Un texte
+    replie ne se lit pas ; le contenu reste, visible.
+    """
+    return f'<div class="deplie">{contenu_html}</div>'
 
 
 def plie(cle: str, langue: str, classe: str = "", suite: str = "") -> str:
-    """Le texte de `cle` : les phrases VISIBLES, puis le reste replie."""
-    toutes = phrases(cle, langue)
-    vus = VISIBLES[cle]
+    """Le texte de `cle`, entier et visible, puis `suite`."""
     attr = f' class="{classe}"' if classe else ""
-    haut = " ".join(toutes[i] for i in vus)
-    bas = " ".join(p for i, p in enumerate(toutes) if i not in vus)
-    return (f'<p{attr}>{escape(haut)}</p>'
-            + detail(f"<p>{escape(bas)}</p>{suite}", langue))
+    return f'<p{attr}>{escape(t(cle, langue))}</p>{suite}'
 
 
 def regles_pliees(cles: list[str], langue: str) -> str:
-    """Comme `faits`, la regle en gras visible et son explication repliee."""
-    lignes = ""
-    for c in cles:
-        regle, explication = t(c, langue).split("</b> ", 1)
-        lignes += f"<li>{regle}</b>{detail(f'<p>{explication}</p>', langue)}</li>"
-    return f'<ul class="faits">{lignes}</ul>'
+    """La regle en gras, puis son explication, sur la meme ligne."""
+    return faits(cles, langue)
 
 
 def carte(titre_cle: str, texte_cle: str, langue: str,
           statut: str = "") -> str:
     """Une carte simple. `statut` colore le filet de gauche, si fourni."""
     classe = f"carte statut statut-{statut}" if statut else "carte"
-    texte = (plie(texte_cle, langue) if texte_cle in VISIBLES
-             else f"<p>{escape(t(texte_cle, langue))}</p>")
+    texte = f"<p>{escape(t(texte_cle, langue))}</p>"
     return f"""<div class="{classe}">
       <h3>{escape(t(titre_cle, langue))}</h3>
       {texte}
@@ -667,13 +641,6 @@ def bloc_offre(langue: str) -> str:
 
 
 def page_methode(langue: str) -> str:
-    def etape(n: str) -> str:
-        return f"""<section class="bande section">
-  <div class="enveloppe">
-    {carte(f"methode.{n}.titre", f"methode.{n}.texte", langue)}
-  </div>
-</section>"""
-
     tri = "".join([
         f"""<div class="carte statut forme-determine">
       <span class="pastille forme-determine">\
@@ -695,28 +662,41 @@ def page_methode(langue: str) -> str:
     </div>""",
     ])
 
+    def colonne(ident: str, contenu: str) -> str:
+        return f'<div id="{ident}">{contenu}</div>' if ident else \
+            f"<div>{contenu}</div>"
+
     return f"""{entete("methode", langue)}
 
 {bloc_procede(langue)}
 
-{etape("un")}
-
-<section class="bande bande-lavee section" id="refus">
+<section class="bande section">
   <div class="enveloppe">
-    <p class="surtitre">{escape(t("index.refus.surtitre", langue))}</p>
-    <h2 class="mesure">{escape(t("index.refus.titre", langue))}</h2>
-    <div class="mesure" style="margin-top:30px">
-      {plie("index.refus.texte", langue, "", f"""<blockquote class="citation">
-        {escape(t("index.refus.citation", langue))}
-        <footer>{escape(t("index.refus.source", langue))}</footer>
-      </blockquote>""")}
+    <div class="grille grille-3">
+      {carte("methode.un.titre", "methode.un.texte", langue)}
+      {carte("methode.deux.titre", "methode.deux.texte", langue)}
+      {carte("methode.trois.titre", "methode.trois.texte", langue)}
     </div>
   </div>
 </section>
 
-{etape("deux")}
+<section class="bande bande-lavee section">
+  <div class="enveloppe">
+    <div class="grille grille-2 grille-large">
+      {colonne("refus", f"""<p class="surtitre">{escape(t("index.refus.surtitre", langue))}</p>
+      <h2>{escape(t("index.refus.titre", langue))}</h2>
+      {plie("index.refus.texte", langue, "", f'''<blockquote class="citation">
+        {escape(t("index.refus.citation", langue))}
+        <footer>{escape(t("index.refus.source", langue))}</footer>
+      </blockquote>''')}""")}
+      {colonne("attestations", f"""<p class="surtitre">{escape(t("index.attest.surtitre", langue))}</p>
+      <h2>{escape(t("index.attest.titre", langue))}</h2>
+      {plie("index.attest.texte", langue, "chapeau")}""")}
+    </div>
+  </div>
+</section>
 
-<section class="bande bande-lavee section" id="etats">
+<section class="bande section" id="etats">
   <div class="enveloppe">
     <p class="surtitre">{escape(t("index.tri.surtitre", langue))}</p>
     <h2 class="mesure">{escape(t("index.tri.titre", langue))}</h2>
@@ -724,32 +704,23 @@ def page_methode(langue: str) -> str:
   </div>
 </section>
 
-{etape("trois")}
-
 <section class="bande bande-nuit section">
-  <div class="enveloppe mesure">
-    <h2>{escape(t("methode.quatre.titre", langue))}</h2>
-    <div style="margin-top:26px">
-    {regles_pliees(["methode.quatre.f1", "methode.quatre.f2",
-                    "methode.quatre.f3", "methode.quatre.f4"], langue)}
-    </div>
-  </div>
-</section>
-
-<section class="bande section" id="attestations">
-  <div class="enveloppe mesure">
-    <p class="surtitre">{escape(t("index.attest.surtitre", langue))}</p>
-    <h2>{escape(t("index.attest.titre", langue))}</h2>
-    {plie("index.attest.texte", langue, "chapeau")}
-  </div>
-</section>
-
-<section class="bande bande-lavee section">
-  <div class="enveloppe mesure">
-    <h2>{escape(t("validation.renvoi.titre", langue))}</h2>
-    <p class="chapeau">{escape(t("validation.renvoi.texte", langue))}</p>
-    <p class="boutons"><a class="bouton" href="validation.html">\
+  <div class="enveloppe">
+    <div class="grille grille-2 grille-large">
+      <div>
+        <h2>{escape(t("validation.renvoi.titre", langue))}</h2>
+        <p class="chapeau">{escape(t("validation.renvoi.texte", langue))}</p>
+        <p class="boutons"><a class="bouton" href="validation.html">\
 {escape(t("validation.lien", langue))}</a></p>
+      </div>
+      <div>
+        <h2>{escape(t("methode.quatre.titre", langue))}</h2>
+        <div style="margin-top:26px">
+        {regles_pliees(["methode.quatre.f1", "methode.quatre.f2",
+                        "methode.quatre.f3", "methode.quatre.f4"], langue)}
+        </div>
+      </div>
+    </div>
   </div>
 </section>"""
 
@@ -869,8 +840,8 @@ def bloc_procede(langue: str) -> str:
   <div class="enveloppe">
     <h2>{escape(t("proc.titre", langue))}</h2>
     <p class="chapeau mesure">{escape(t("proc.chapeau", langue))}</p>
-    {procede.figure_schema(langue, t)}
-    {detail(f'<p class="proc-lecon">{escape(t("proc.lecon", langue))}</p>', langue)}
+    {procede.figure_schema(langue, t, a_cote=f'<p class="proc-lecon">'
+                           f'{escape(t("proc.lecon", langue))}</p>')}
   </div>
 </section>"""
 

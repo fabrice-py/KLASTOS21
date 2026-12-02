@@ -411,25 +411,25 @@ def test_chaque_section_recoit_son_rang_de_revelation(site, page):
 # Les plis « En detail »
 # ==========================================================================
 
-@pytest.mark.parametrize("cle", sorted(construire.VISIBLES))
-def test_un_texte_plie_ne_perd_aucune_phrase(cle):
+@pytest.mark.parametrize("cle", ["index.refus.texte", "index.attest.texte",
+                                 "methode.un.texte", "missions.un.texte"])
+def test_un_texte_autrefois_plie_est_entier_et_visible(cle):
     """
-    On coupe des mots a l'ecran, jamais des faits : chaque phrase du
-    catalogue est dans le rendu, visible ou repliee, et les deux langues se
-    plient aux memes rangs.
+    PLUS AUCUN DEPLIANT (2 decembre 2026), sans rien perdre : chaque phrase
+    du catalogue est dans le rendu, une fois, hors de tout <details>.
     """
     from html import escape
-    assert len(construire.phrases(cle, "fr")) == \
-        len(construire.phrases(cle, "en")), cle
     for langue in contenu.LANGUES:
-        toutes = construire.phrases(cle, langue)
-        vus = construire.VISIBLES[cle]
-        assert 0 < len(vus) < len(toutes) and max(vus) < len(toutes)
         rendu = construire.plie(cle, langue)
-        visible = rendu.split("<details", 1)[0]
-        for i, p in enumerate(toutes):
+        assert "<details" not in rendu
+        for p in construire.phrases(cle, langue):
             assert rendu.count(escape(p)) == 1, p
-            assert (escape(p) in visible) == (i in vus), p
+
+
+def test_aucune_page_n_a_de_depliant(tmp_path):
+    construire.construire(tmp_path)
+    for page in tmp_path.rglob("*.html"):
+        assert "<details" not in page.read_text(encoding="utf-8"), page.name
 
 
 def test_l_impression_ouvre_les_plis_et_revele_les_sections():

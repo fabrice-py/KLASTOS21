@@ -54,7 +54,9 @@ def test_chaque_graphique_est_complet(site, langue, page):
                     "22.9", "55.3", "2.3"):
                 assert valeur in re.search(r'aria-label="([^"]*)"', f).group(1)
         else:
-            assert f.count("<td>") >= 6 and "<details" in f
+            # Le tableau des valeurs est VISIBLE, plus dans un depliant.
+            assert f.count("<td>") >= 6 and "<details" not in f
+            assert 'class="graphe-donnees"' in f
         assert not re.search(r"\[\w+\]", f), "repere non remplace"
         assert not re.search(r"#[0-9a-fA-F]{6}\b", f)
 

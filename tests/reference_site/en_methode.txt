@@ -32,7 +32,6 @@ Payable value
 A range, never a
 point
 We never see the lot: we read its bulletin.KLASTOS21 diagram, no measured data.
-In detail
 Area
 Step
 Scope
@@ -54,62 +53,37 @@ A compatible range where the data does not decide, a value where it does
 KLASTOS21
 Payable value
 A range, never a point
-In detail
 This boundary explains everything else. The tool cannot look at the powder to learn where it came from, hence the provenance attestation. A bulletin gives elements where a buyer pays for phases, and several phase mixtures produce the same bulletin: hence the indeterminacy, and hence a range where you expected a price.
 1. If the mass does not close, we stop
-We add up everything the bulletin assays and compare it with the lot mass. A 35% gap means a third of the lot is unaccounted for, and no calculation on the remaining two-thirds will make that good. That is why the rejection threshold exists, and why it is high: at a 20% gap, a report would be a handsome object resting on nothing.
-In detail
-A moderate gap is normal: no bulletin assays everything.
+We add up everything the bulletin assays and compare it with the lot mass. A moderate gap is normal: no bulletin assays everything. A 35% gap means a third of the lot is unaccounted for, and no calculation on the remaining two-thirds will make that good. That is why the rejection threshold exists, and why it is high: at a 20% gap, a report would be a handsome object resting on nothing.
+2. One bulletin can have several answers
+This is the identifiability question, and it is the heart of the tool. A bulletin gives elemental totals; you want phase proportions. Several very different sets of phases can produce exactly the same totals. KLASTOS21 computes how many directions remain free (that is the degeneracy) and names them. A free direction of the form "total carbon alone" tells you at once which assay to order.
+3. A wide interval has two causes, and two remedies
+A wide interval does not mean the same thing depending on its cause. If the uncertainty is analytical, a more precise laboratory reduces it. If it is structural, no extra precision on the same elements will change anything: you need to assay one more element. KLASTOS21 propagates uncertainties by sampling and names the dominant source, because the two cases call for opposite decisions.
 Refusal is a feature, not a failure
 Beyond a 20% mass balance gap, there is no report.
-Above 6% of unexplained mass, KLASTOS21 raises an alert. Above a 20% gap, it refuses to issue the report and explains what is missing.
-In detail
-Mass balance is the simplest and harshest check: the sum of what you assayed must come close to the lot mass. Both thresholds are arbitrated against the analytical noise floor, not picked to look tidy.
+Mass balance is the simplest and harshest check: the sum of what you assayed must come close to the lot mass. Above 6% of unexplained mass, KLASTOS21 raises an alert. Above a 20% gap, it refuses to issue the report and explains what is missing. Both thresholds are arbitrated against the analytical noise floor, not picked to look tidy.
 A table of numbers does not show that a determined quantity is a thin line and a compatible range is a wide band. That distinction is precisely what KLASTOS21 sells.
 klastos/render_html.py, module docstring
-2. One bulletin can have several answers
-Several very different sets of phases can produce exactly the same totals. KLASTOS21 computes how many directions remain free (that is the degeneracy) and names them.
-In detail
-This is the identifiability question, and it is the heart of the tool. A bulletin gives elemental totals; you want phase proportions. A free direction of the form "total carbon alone" tells you at once which assay to order.
+Two first-person attestations
+A report carries two statements
+A KLASTOS21 report carries two distinct statements. One is ours: we attest to the method, the thresholds applied and the price sources. The other is yours: you attest to the lot's provenance. Both are required for a report to be defensible, and the document states plainly which one is missing.
 Three states, never two
 A result is not true or false. It is determined, poorly determined, or not determined at all.
 Determined
-The data pins the quantity down.
-In detail
-It comes out with its analytical uncertainty, and it is the figure you can put to a supplier.
+The data pins the quantity down. It comes out with its analytical uncertainty, and it is the figure you can put to a supplier.
 Poorly determined
-The data constrains the quantity, but weakly.
-In detail
-The interval is wide, and KLASTOS21 tells you whether analytical uncertainty or structural indeterminacy dominates.
+The data constrains the quantity, but weakly. The interval is wide, and KLASTOS21 tells you whether analytical uncertainty or structural indeterminacy dominates.
 Compatible range
-The data does not discriminate.
-In detail
-Several very different compositions explain the bulletin exactly as well. We give the compatible range, not a representative picked from inside it.
-3. A wide interval has two causes, and two remedies
-A wide interval does not mean the same thing depending on its cause. If the uncertainty is analytical, a more precise laboratory reduces it. If it is structural, no extra precision on the same elements will change anything: you need to assay one more element.
-In detail
-KLASTOS21 propagates uncertainties by sampling and names the dominant source, because the two cases call for opposite decisions.
-The method forbids four things
-No silent defaults.
-In detail
-An empty cell is not a zero. If an element is not assayed, it is declared not assayed.
-No representative picked from a compatible range.
-In detail
-Giving the middle of a wide band as though it were a measurement is precisely the fault this tool exists to avoid.
-No price without a dated source.
-In detail
-A valuation without an identified quotation is not produced.
-No defensible report without a provenance attestation.
-In detail
-The document states the attestation, or its absence.
-Two first-person attestations
-A report carries two statements
-A KLASTOS21 report carries two distinct statements. Both are required for a report to be defensible, and the document states plainly which one is missing.
-In detail
-One is ours: we attest to the method, the thresholds applied and the price sources. The other is yours: you attest to the lot's provenance.
+The data does not discriminate. Several very different compositions explain the bulletin exactly as well. We give the compatible range, not a representative picked from inside it.
 The engine re-reads OREAS, and says what that does not prove
 The raw bulletin of an OREAS certified reference material, read and reconstructed by the engine: the certified values against the reconstruction, the mass balance, and what this test does not prove.
 See the OREAS check
+The method forbids four things
+No silent defaults. An empty cell is not a zero. If an element is not assayed, it is declared not assayed.
+No representative picked from a compatible range. Giving the middle of a wide band as though it were a measurement is precisely the fault this tool exists to avoid.
+No price without a dated source. A valuation without an identified quotation is not produced.
+No defensible report without a provenance attestation. The document states the attestation, or its absence.
 KLASTOS21
 WHAT THE ASSAY PROVES
 Secondary raw materials

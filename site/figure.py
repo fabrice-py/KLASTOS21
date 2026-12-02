@@ -72,11 +72,14 @@ def tableau(entetes: list[str], lignes: list[list[str]]) -> str:
 
 def cadre(dessin: str, langue: str, textes, cle: str, entetes: list[str],
           lignes: list[list[str]], classe: str = "", tableau_visible: bool = True,
-          **champs: str) -> str:
+          a_cote: str = "", **champs: str) -> str:
     """
     La figure complete. `cle` nomme les textes : `fig.<cle>.lecture` et
     `fig.<cle>.source`. Il n'existe pas de chemin pour poser un graphique
     sans legende, sans source ou sans valeurs en texte.
+
+    Le tableau des valeurs est VISIBLE : plus aucun depliant sur le site
+    (2 decembre 2026). `a_cote` se place a sa droite, dans la largeur libre.
     """
     lecture = textes(f"fig.{cle}.lecture", langue)
     for nom, valeur in champs.items():
@@ -87,7 +90,9 @@ def cadre(dessin: str, langue: str, textes, cle: str, entetes: list[str],
             f'<span class="graphe-source">'
             f'{escape(textes(f"fig.{cle}.source", langue))}</span>'
             f'</figcaption>'
-            + (f'<details class="detail"><summary>'
-               f'{escape(textes("detail", langue))}</summary>'
-               f'{tableau(entetes, lignes)}</details>' if tableau_visible
+            + ((f'<div class="graphe-pied">'
+                f'<div class="graphe-donnees">{tableau(entetes, lignes)}'
+                f'</div>{a_cote}</div>') if tableau_visible and a_cote
+               else f'<div class="graphe-donnees">'
+                    f'{tableau(entetes, lignes)}</div>' if tableau_visible
                else "") + '</figure>')

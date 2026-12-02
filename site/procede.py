@@ -215,7 +215,7 @@ def schema(langue: str, textes) -> str:
     )
 
 
-def figure_schema(langue: str, textes) -> str:
+def figure_schema(langue: str, textes, a_cote: str = "") -> str:
     import figure
     return figure.cadre(
         schema(langue, textes), langue, textes, "procede",
@@ -223,4 +223,4 @@ def figure_schema(langue: str, textes) -> str:
         [[textes(f"proc.zone.{zone}", langue),
           textes(f"proc.{cle}.nom", langue),
           textes(f"proc.{cle}.detail", langue)]
-         for cle, _, zone in ETAPES])
+         for cle, _, zone in ETAPES], a_cote=a_cote)

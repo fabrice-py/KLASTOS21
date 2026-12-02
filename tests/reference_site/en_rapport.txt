@@ -15,7 +15,6 @@ not provided
 Moisture
 not provided
 What the extract does not give stays written as “not provided”.KLASTOS21 diagram, no measured data.
-In detail
 Quantity
 Value
 Lot
@@ -31,7 +30,6 @@ Cells
 Cu collector
 Casing
 The copper and aluminium collectors leave with the powder: the model counts them as phases.KLASTOS21 diagram, no measured data.
-In detail
 Order
 Layer
 1

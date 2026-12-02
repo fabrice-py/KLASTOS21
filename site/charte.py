@@ -241,7 +241,15 @@ code, .mono {
   color: var(--muted); margin-top: 8px;
 }
 .bande-nuit .graphe-source, .hero .graphe-source { color: var(--nuit-muet); }
-.graphe-accueil { max-width: 560px; }
+.graphe-accueil { max-width: 560px; margin-left: auto; margin-right: auto; }
+.graphe-donnees { margin-top: 18px; }
+/* Le tableau du schema et sa lecon, cote a cote : la largeur libre sert. */
+.graphe-pied {
+  display: grid; gap: 28px; align-items: start; margin-top: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+}
+.graphe-pied .graphe-donnees, .graphe-pied .proc-lecon { margin-top: 0; }
+.grille-large { gap: 48px; align-items: start; }
 .g-nom { font-family: var(--f-body); font-size: 13px; fill: var(--g-texte); }
 .g-val, .g-echelle {
   font-family: var(--f-mono); font-size: 11px; fill: var(--g-muet);
