@@ -812,7 +812,8 @@ def test_une_valorisation_convertie_porte_la_mention_du_taux_au_rapport():
     # La devise d'origine, le taux, sa source et sa date. Les quatre.
     assert "USD" in notes
     assert "EUR" in notes
-    assert "1.0842" in notes or "0.922" in notes
+    # Rapport francais : virgule decimale.
+    assert "1,0842" in notes or "0,922" in notes
     assert "banque du client" in notes
     assert le.isoformat() in notes
     # Et la mention qui dit d'ou vient ce taux.

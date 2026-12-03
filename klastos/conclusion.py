@@ -119,8 +119,9 @@ def _court(r) -> str:
     return r.label.split(" (")[0]
 
 
-def _plage(r) -> str:
-    return f"{r.total_lower * 100:.2f} – {r.total_upper * 100:.2f} %"
+def _plage(r, lg: str) -> str:
+    return (f"{i18n.nombre(r.total_lower * 100, '.2f', lg)} – "
+            f"{i18n.nombre(r.total_upper * 100, '.2f', lg)} %")
 
 
 def conclure(uncertainty, cles: list[str], doses: list[str], attestee: bool,
@@ -139,7 +140,7 @@ def conclure(uncertainty, cles: list[str], doses: list[str], attestee: bool,
     if teneurs:
         # Les metaux payables d'abord, le reste dans l'ordre du bulletin.
         c.teneurs = sorted(
-            ((r.key[3:], f"{r.median * 100:.2f}") for r in teneurs),
+            ((r.key[3:], f"{i18n.nombre(r.median * 100, '.2f', lg)}") for r in teneurs),
             key=lambda x: (EN_TETE.index(x[0]) if x[0] in EN_TETE
                            else len(EN_TETE)))
         c.etabli.append(t("teneurs", n=len(teneurs), liste=", ".join(
@@ -148,12 +149,12 @@ def conclure(uncertainty, cles: list[str], doses: list[str], attestee: bool,
               and r.identifiable and r.well_determined]
     if fermes:
         c.etabli.append(t("phases", liste=", ".join(
-            f"{_court(r)} {r.median * 100:.2f} %" for r in fermes)))
+            f"{_court(r)} {i18n.nombre(r.median * 100, '.2f', lg)} %" for r in fermes)))
     for r in res:
         if (r.block == "ferme_attendu" and not r.identifiable
                 and r.total_lower > ZERO
                 and r.total_upper <= RAPPORT_BORNE * r.total_lower):
-            c.etabli.append(t("agregat", nom=_court(r), plage=_plage(r)))
+            c.etabli.append(t("agregat", nom=_court(r), plage=_plage(r, lg)))
 
     # --- 2. Ce qu'il ne determine pas ------------------------------------
     ouvertes = [r for r in res if r.key in cles and not r.identifiable
@@ -170,7 +171,7 @@ def conclure(uncertainty, cles: list[str], doses: list[str], attestee: bool,
     avec = [r for r in ouvertes if r not in sans]
 
     def liste(rs) -> str:
-        return ", ".join(f"{_court(r)} 0 – {r.total_upper * 100:.2f} %"
+        return ", ".join(f"{_court(r)} 0 – {i18n.nombre(r.total_upper * 100, '.2f', lg)} %"
                          for r in sorted(rs, key=lambda x: -x.total_upper))
     if sans:
         c.indetermine.append(t("jamais", liste=liste(sans)))
@@ -180,8 +181,8 @@ def conclure(uncertainty, cles: list[str], doses: list[str], attestee: bool,
     if larges:
         c.indetermine.append(t("trop_large", liste=", ".join(
             f"{_court(r)} " + ("0" if r.total_lower <= ZERO else
-                               f"{r.total_lower * 100:.2f}")
-            + f" – {r.total_upper * 100:.2f} %"
+                               f"{i18n.nombre(r.total_lower * 100, '.2f', lg)}")
+            + f" – {i18n.nombre(r.total_upper * 100, '.2f', lg)} %"
             for r in sorted(larges, key=lambda x: -x.total_upper))))
 
     # --- 3. Ce qui leverait l'indetermination, par rendement et cout -----
@@ -223,13 +224,13 @@ def conclure(uncertainty, cles: list[str], doses: list[str], attestee: bool,
     if grades:
         pire = max(grades, key=lambda r: r.total_upper)
         c.consequences.append(t("grade", nom=_court(pire),
-                                haut=f"{pire.total_upper * 100:.2f}"))
+                                haut=f"{i18n.nombre(pire.total_upper * 100, '.2f', lg)}"))
     if valuation is None:
         c.consequences.append(t("sans_prix"))
     else:
         c.consequences.append(t(
-            "valeur", plage=valuation.format_gross(),
-            masse=f"{valuation.meta['masse_inexpliquee'] * 100:.2f}"))
+            "valeur", plage=valuation.format_gross(lg),
+            masse=f"{i18n.nombre(valuation.meta['masse_inexpliquee'] * 100, '.2f', lg)}"))
     if statut and statut != "opposable":
         c.consequences.append(t("non_opposable", motifs=" ".join(
             i18n.t(f"rapport.statut.motif.{m}", lg) for m in motifs)))

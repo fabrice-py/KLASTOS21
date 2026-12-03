@@ -194,8 +194,8 @@ class Demande:
     #: conversion est un acte explicite, parce que le taux engage la
     #: transaction de celui qui le fournit.
     devise_cible: str | None = None
-    #: Fichier de taux fourni par l'utilisateur, CSV ou JSON. Aucune source
-    #: de taux n'est integree : voir klastos/fx.py.
+    #: Fichier de taux fourni par l'utilisateur, CSV ou JSON. Il passe
+    #: avant la BCE, employee a defaut : voir klastos/taux_bce.py.
     taux: str | pathlib.Path | None = None
     #: Age maximal d'un taux, en jours. EXPOSE parce qu'il n'est pas
     #: arbitre, comme les seuils de bouclage.
@@ -480,17 +480,27 @@ def analyser(demande: Demande) -> Analyse:
     # ICI, juste avant la valorisation : c'est le seul endroit ou la devise
     # compte, et le reste de la chaine n'a pas a connaitre les taux.
     prix = demande.prix
+    conversion_refusee = ""
     if prix is not None and demande.devise_cible:
-        if demande.taux is None:
-            raise RateError(
-                "Devise cible demandee sans fichier de taux. Aucune source "
-                "de taux n'est integree a KLASTOS21 : fournissez le taux de "
-                "votre banque, celui qui engage votre transaction."
+        # Le taux de la banque d'abord ; la BCE a defaut, et la valorisation
+        # devient alors indicative (decision du 3 decembre 2026).
+        if demande.taux is not None:
+            prix = convertir(
+                prix, demande.devise_cible, charger_taux(demande.taux),
+                aujourdhui=demande.emis_le, max_age=demande.taux_age_max,
             )
-        prix = convertir(
-            prix, demande.devise_cible, charger_taux(demande.taux),
-            aujourdhui=demande.emis_le, max_age=demande.taux_age_max,
-        )
+        else:
+            # BCE injoignable, devise absente du flux ou taux trop ancien :
+            # PAS DE TAUX DE REPLI. Le rapport reste dans la devise des
+            # prix, et le dit.
+            from .taux_bce import taux_bce
+            try:
+                prix = convertir(
+                    prix, demande.devise_cible, taux_bce(),
+                    aujourdhui=demande.emis_le, max_age=demande.taux_age_max,
+                )
+            except RateError as e:
+                conversion_refusee = str(e)
 
     valorisation = None
     if prix is not None and demande.termes is not None:
@@ -550,6 +560,12 @@ def analyser(demande: Demande) -> Analyse:
         i18n.t("rapport.trace.moteur", rapport.langue,
                moteur=identite.moteur()),
         i18n.t("rapport.trace.numero", rapport.langue, code=code)]
+    if conversion_refusee and valorisation is not None:
+        rapport.limitations.insert(0, i18n.t(
+            "rapport.fx.bce_refusee", rapport.langue,
+            devise=demande.devise_cible.upper(),
+            devise_prix=valorisation.currency))
+        rapport.meta["conversion_refusee"] = conversion_refusee
 
     return Analyse(
         lecture=lecture,

@@ -123,7 +123,7 @@ def test_le_mode_demonstration_avertit_au_lieu_de_bloquer(rapport):
     v = value_lot(rapport, prices=REFERENCE_PRICES,
                   terms=REFERENCE_TERMS["exw_europe"],
                   today=AUJOURDHUI, allow_stale=True)
-    assert any("perimees" in w for w in v.warnings)
+    assert any("périmées" in w for w in v.warnings)
 
 
 def test_toutes_les_conditions_livrees_sont_signalees_non_validees():

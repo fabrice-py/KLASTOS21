@@ -194,7 +194,7 @@ def test_l_humidite_figure_toujours_en_tracabilite():
     sans = _analyse().rapport.traceability
     avec = _analyse(humidite=12.5).rapport.traceability
     assert any("non mesurée" in t for t in sans)
-    assert any("12.5 %" in t for t in avec)
+    assert any("12,5 %" in t for t in avec)  # rapport francais
     assert any("sèche" in t for t in avec)
 
 

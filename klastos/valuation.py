@@ -30,6 +30,8 @@ explicitement d'ou viennent ses chiffres.
 from __future__ import annotations
 
 import datetime as _dt
+
+from . import i18n as _i18n
 from dataclasses import dataclass, field
 
 #: Ecart relatif entre le dosage et la reconstruction a partir duquel le
@@ -139,13 +141,16 @@ class Valuation:
     def is_conforme(self) -> bool:
         return not self.spec_deviations
 
-    def format_max_price(self) -> str:
-        return (
-            f"{self.max_price_low:,.0f} \u2013 {self.max_price_high:,.0f} "
-            f"{self.currency}/t"
-        )
+    def format_fourchette(self, bas: float, haut: float, lg: str) -> str:
+        """\u00ab 1 000 \u2013 2 000 EUR/t \u00bb en francais, \u00ab 1,000 \u2013 2,000 \u00bb en anglais."""
+        from . import i18n
+        return (f"{i18n.montant(bas, 0, lg)} \u2013 "
+                f"{i18n.montant(haut, 0, lg)} {self.currency}/t")
 
-    def format_gross(self) -> str:
+    def format_max_price(self, lg: str = "fr") -> str:
+        return self.format_fourchette(self.max_price_low, self.max_price_high, lg)
+
+    def format_gross(self, lg: str = "fr") -> str:
         """
         La VALEUR PAYABLE : teneur x pourcentage payable x cours du metal.
 
@@ -154,10 +159,7 @@ class Valuation:
         par defaut - mais les confondre reviendrait a appeler \u00ab valeur
         payable \u00bb un montant dont on a soustrait des frais.
         """
-        return (
-            f"{self.gross_low:,.0f} \u2013 {self.gross_high:,.0f} "
-            f"{self.currency}/t"
-        )
+        return self.format_fourchette(self.gross_low, self.gross_high, lg)
 
     @property
     def couts_declares(self) -> bool:
@@ -177,7 +179,7 @@ class Valuation:
     def gross_humide_high(self) -> float:
         return self.gross_high * self.part_seche
 
-    def format_gross_humide(self) -> str:
+    def format_gross_humide(self, lg: str = "fr") -> str:
         """
         La valeur par tonne HUMIDE, c'est-a-dire par tonne pesee.
 
@@ -185,10 +187,8 @@ class Valuation:
         transporte humide. Payer la valeur seche au tonnage humide revient
         a payer l'eau au prix du nickel.
         """
-        return (
-            f"{self.gross_humide_low:,.0f} – {self.gross_humide_high:,.0f} "
-            f"{self.currency}/t"
-        )
+        return self.format_fourchette(self.gross_humide_low,
+                                self.gross_humide_high, lg)
 
 
 def value_lot(
@@ -237,6 +237,14 @@ def value_lot(
         )
 
     avertissements: list[str] = []
+    #: Les memes avertissements, en (cle, champs) : le rapport les rend dans
+    #: SA langue. `avertissements` garde le texte francais, lu ailleurs.
+    structures: list[tuple[str, dict]] = []
+
+    def avertir(cle: str, **champs) -> None:
+        structures.append((cle, champs))
+        avertissements.append(
+            _i18n.t(f"rapport.avert.{cle}", "fr", **champs))
     provenance: list[str] = []
     prix_utilises: list[dict] = []
 
@@ -247,12 +255,8 @@ def value_lot(
                         and prices.origin in (PINK_SHEET_ATTRIBUTION,
                                               USGS_ATTRIBUTION))
     if not prices.is_production_source:
-        avertissements.append(
-            (f"Moyennes publiques : {prices.label}. "
-             if moyenne_publique
-             else f"Jeu de prix de demonstration : {prices.label}. ")
-            + "Resultat non opposable."
-        )
+        avertir("moyenne_publique" if moyenne_publique else "prix_demo",
+                label=prices.label)
 
     # UNE COTATION FUTURE N'EXISTE PAS. Seul l'age maximal etait controle :
     # une date d'un an en avance donnait un age negatif, donc « frais ».
@@ -276,26 +280,19 @@ def value_lot(
             "Actualiser le flux avant toute valorisation opposable."
         )
     if perimes:
-        avertissements.append(
-            (f"Moyennes de plus de {MAX_PRICE_AGE_DAYS} jours : "
-             if moyenne_publique
-             else "Prix perimes utilises en mode demonstration : ")
-            + f"{', '.join(perimes)}."
-        )
+        avertir("moyennes_anciennes" if moyenne_publique
+                else "prix_perimes_demo",
+                jours=MAX_PRICE_AGE_DAYS, metaux=", ".join(perimes))
 
     if terms.is_stale(today):
-        msg = (
-            f"Conditions commerciales perimees : {terms.market}, "
-            f"datees du {terms.as_of.isoformat()} "
-            f"({terms.age_days(today)} jours). Valeur indicative uniquement."
-        )
+        champs = dict(marche=terms.market, date=terms.as_of.isoformat(),
+                      jours=terms.age_days(today))
         if not allow_stale:
-            raise StalePriceError(msg)
-        avertissements.append(msg)
+            raise StalePriceError(_i18n.t(
+                "rapport.avert.termes_perimes", "fr", **champs))
+        avertir("termes_perimes", **champs)
     if not terms.validated:
-        avertissements.append(
-            f"Conditions commerciales non validees : {terms.market}. {terms.note}"
-        )
+        avertir("termes_non_valides", marche=terms.market, note=terms.note)
 
     # --- teneurs fermes uniquement ----------------------------------------
     par_cle = uncertainty_report.by_key()
@@ -307,9 +304,7 @@ def value_lot(
             continue
         el = cle[3:]
         if not r.identifiable:
-            avertissements.append(
-                f"Teneur en {el} non identifiable : exclue de la valorisation."
-            )
+            avertir("non_identifiable", el=el)
             continue
         # ON VALORISE LE DOSAGE, PAS LA RECONSTRUCTION.
         #
@@ -339,14 +334,9 @@ def value_lot(
             if milieu_dose > 0:
                 ecart = abs(milieu_recons - milieu_dose) / milieu_dose
                 if ecart >= ECART_DOSAGE_MODELE:
-                    avertissements.append(
-                        f"{el} : le modele reconstruit "
-                        f"{milieu_recons * 100:.2f} % la ou le bulletin "
-                        f"dose {milieu_dose * 100:.2f} %, soit "
-                        f"{ecart * 100:.0f} % d'ecart. La valorisation "
-                        f"retient le dosage. Un ecart de cette ampleur "
-                        f"signale une phase absente du modele."
-                    )
+                    avertir("ecart_dosage", el=el,
+                            recons=milieu_recons * 100,
+                            dose=milieu_dose * 100, ecart=ecart * 100)
         else:
             teneurs_basses[el] = max(0.0, r.total_lower)
             teneurs_hautes[el] = max(0.0, r.total_upper)
@@ -358,9 +348,7 @@ def value_lot(
 
     for el, payable in terms.payables.items():
         if el not in teneurs_basses:
-            avertissements.append(
-                f"Element payable {el} absent du rapport : ignore."
-            )
+            avertir("payable_absent", el=el)
             continue
         p = prices.get(el)
 
@@ -389,7 +377,9 @@ def value_lot(
         )
         provenance.append(
             f"{el} : {payable*100:.2f} % de {p.reference_name} "
-            f"({p.value_per_tonne:,.0f} {p.currency}/t, {p.as_of.isoformat()}, "
+            # Phrase en francais : montant au format francais.
+            f"({_i18n.montant(p.value_per_tonne, 0, 'fr')} {p.currency}/t, "
+            f"{p.as_of.isoformat()}, "
             f"{p.source})"
         )
         prix_utilises.append({
@@ -400,10 +390,7 @@ def value_lot(
         })
 
     if terms.lithium_included_in_ni_co and "Li" not in terms.payables:
-        avertissements.append(
-            "La valeur du lithium est reputee incluse dans les payables nickel "
-            "et cobalt : elle n'est pas valorisee separement."
-        )
+        avertir("lithium_inclus")
 
     # --- masse inexpliquee -------------------------------------------------
     #
@@ -426,10 +413,7 @@ def value_lot(
     if spec is not None:
         ecarts = spec.check(teneurs_med)
         if ecarts:
-            avertissements.append(
-                f"Lot non conforme a la specification {spec.name} : "
-                "decote ou refus a prevoir, non chiffres en v0."
-            )
+            avertir("non_conforme", spec=spec.name)
 
     # --- prix maximal a payer ---------------------------------------------
     facteur = 1.0 - margin_rate
@@ -445,11 +429,7 @@ def value_lot(
     bouclage = getattr(uncertainty_report, "meta", {}).get("closure")
 
     if uncertainty_report.degeneracy > 0:
-        avertissements.append(
-            f"Systeme degenere ({uncertainty_report.degeneracy} degre(s) de "
-            "liberte). La valorisation ne repose que sur les teneurs "
-            "elementaires, qui restent fermes."
-        )
+        avertir("degenere", n=uncertainty_report.degeneracy)
 
     return Valuation(
         contributions=contributions,
@@ -468,6 +448,7 @@ def value_lot(
         meta={
             "terms": terms,
             "prix_utilises": prix_utilises,
+            "avertissements": structures,
             "masse_inexpliquee": inexpliquee,
             "source_production": prices.is_production_source,
             "moyenne_publique": moyenne_publique,
@@ -487,6 +468,12 @@ def value_lot(
                 c for _, c in sorted(getattr(prices, "conversions", {}).items())
                 if c.convertie
             ),
+            # Un taux publie a titre d'information (BCE) dans la chaine : la
+            # valorisation devient INDICATIVE. Lu par le statut du rapport.
+            "taux_indicatifs": any(
+                getattr(t, "indicatif", False)
+                for c in getattr(prices, "conversions", {}).values()
+                if c.convertie for t in c.taux),
             # Droit d'afficher ces prix a un tiers. Transporte jusqu'au
             # rapport, qui est le seul endroit ou la question se pose.
             "redistribution_licensed": prices.redistribution_licensed,

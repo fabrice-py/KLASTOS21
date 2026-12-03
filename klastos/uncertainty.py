@@ -344,25 +344,33 @@ class UncertaintyResult:
             return 0.0
         return 1.0 if self.identifiable else 0.0
 
-    def format_value(self, scale: float = 100.0, decimals: int = 2) -> str:
+    def format_value(self, scale: float = 100.0, decimals: int = 2,
+                     lg: str | None = None) -> str:
+        """
+        `lg` donne le format des nombres (\u00ab 22,90 \u00bb en francais). Sans
+        langue, le point decimal : c'est le format de l'ecran.
+        """
+        def n(x: float) -> str:
+            spec = f".{decimals}f"
+            return format(x, spec) if lg is None else i18n.nombre(x, spec, lg)
+
         if self.identifiable and self.median is not None:
             return (
-                f"{self.median * scale:.{decimals}f} "
-                f"[{max(self.total_lower, 0.0) * scale:.{decimals}f} \u2013 "
-                f"{self.total_upper * scale:.{decimals}f}] {self.unit}"
+                f"{n(self.median * scale)} "
+                f"[{n(max(self.total_lower, 0.0) * scale)} \u2013 "
+                f"{n(self.total_upper * scale)}] {self.unit}"
             )
         if self.total_lower is not None and self.total_upper is not None:
             lo = 0.0 if abs(self.total_lower) < 1e-12 else self.total_lower
-            return (
-                f"{lo * scale:.{decimals}f} \u2013 "
-                f"{self.total_upper * scale:.{decimals}f} {self.unit}"
-            )
+            return f"{n(lo * scale)} \u2013 {n(self.total_upper * scale)} {self.unit}"
         return "indetermine"
 
-    def format_domaine(self) -> str:
+    def format_domaine(self, lg: str | None = None) -> str:
         """Le domaine seul, sans valeur centrale."""
-        return (f"{max(self.total_lower, 0.0) * 100:.2f} \u2013 "
-                f"{self.total_upper * 100:.2f} {self.unit}")
+        def n(x: float) -> str:
+            return format(x, ".2f") if lg is None else i18n.nombre(x, ".2f", lg)
+        return (f"{n(max(self.total_lower, 0.0) * 100)} \u2013 "
+                f"{n(self.total_upper * 100)} {self.unit}")
 
     def advice(self, langue: str = "fr") -> str:
         """

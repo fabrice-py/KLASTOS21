@@ -59,6 +59,7 @@ from klastos.report import (DESTINATAIRE_INTERNE, DESTINATAIRE_TIERS,
                             SECTION_REDUIRE, ReportRefused, cle_remedes,
                             mentions_de_statut)
 from klastos.service import Analyse, Demande, analyser, charger_prix, charger_termes
+from klastos.taux_bce import DEVISES_PROPOSEES
 from klastos.identifiability import (CONSEIL_U_DEFAUT, UnboundedCompatibleSet)
 from klastos.solver import CLOSURE_ALERT, CLOSURE_REJECT
 from klastos.structural import (BASE_ABSOLUE, BASE_CRISTALLINE, BASES,
@@ -91,7 +92,7 @@ PAGES = ["analyse", "prix", "historique", "aide"]
 #: langue, chacun est reecrit avec sa valeur : Streamlit renvoie alors au
 #: navigateur le libelle dans la nouvelle langue.
 CLES_TRADUITES = ("langue", "page", "provenance", "destinataire", "spec",
-                  "mode_prix", "source_gratuite")
+                  "mode_prix", "source_gratuite", "devise")
 
 
 def _langue_changee() -> None:
@@ -174,9 +175,13 @@ def construire_demande(
     langue: str = i18n.DEFAUT,
     fichier: str = "",
     revision: int = 0,
+    devise_cible: str | None = None,
+    taux=None,
 ) -> Demande:
     """Assemble la demande. Fonction pure : c'est elle qui est testee."""
     return Demande(
+        devise_cible=devise_cible,
+        taux=taux,
         lignes=lignes,
         langue=langue,
         lot_id=lot_id.strip(),
@@ -452,7 +457,8 @@ def _page_analyse(reglages: dict) -> None:
             # Le rapport sort dans la langue de l'interface : sans cette
             # ligne, un operateur en anglais telechargeait un document
             # francais sans comprendre pourquoi.
-            langue=reglages["langue"])
+            langue=reglages["langue"],
+            devise_cible=reglages["devise_cible"], taux=reglages["taux"])
         with st.spinner(T("ui.analyse.en_cours")):
             try:
                 st.session_state["analyse"] = analyser(demande)
@@ -1224,6 +1230,23 @@ def _reglages() -> dict:
         # les sources gratuites menaient a un mur.
         autoriser_demo = st.checkbox(T("ui.demo.libelle"),
                                      help=T("ui.demo.aide"))
+        # Devise du rapport : "" garde la devise des prix. Les codes ISO ne
+        # se traduisent pas ; seul « sans conversion » l'est.
+        devise = st.selectbox(
+            T("ui.devise.libelle"), ("",) + DEVISES_PROPOSEES,
+            format_func=lambda d: d or T("ui.devise.origine"),
+            help=T("ui.devise.aide"), key="devise")
+        f_taux = (st.file_uploader(T("ui.devise.taux_banque"),
+                                   type=["csv", "json"], key="taux_banque")
+                  if devise else None)
+        chemin_taux = None
+        if f_taux is not None:
+            # Meme materialisation que le fichier DRX : le chargeur de taux
+            # lit un fichier.
+            dossier = pathlib.Path(tempfile.gettempdir()) / "klastos_taux"
+            dossier.mkdir(parents=True, exist_ok=True)
+            chemin_taux = dossier / f_taux.name
+            chemin_taux.write_bytes(f_taux.getvalue())
 
     with st.sidebar.expander(T("ui.volet.seuils")):
         st.caption(T("ui.seuils.arbitres",
@@ -1260,6 +1283,7 @@ def _reglages() -> dict:
         separateur=st.session_state.get("separateur") or None,
         historique=historique, base=base,
         autoriser_demo=autoriser_demo,
+        devise_cible=devise or None, taux=chemin_taux,
         emis_le=_dt.date.today())
 
 

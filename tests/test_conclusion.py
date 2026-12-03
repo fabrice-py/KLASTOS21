@@ -92,7 +92,7 @@ def test_le_document_se_termine_sur_la_suite_a_donner(kw):
 
 def test_oreas_2_dit_ce_qui_a_ete_demande():
     c = _a(tirages=200).rapport.meta["conclusion"]
-    assert "Cathodes totales : 20.89 – 30.83 %, borné des deux côtés." in \
+    assert "Cathodes totales : 20,89 – 30,83 %, borné des deux côtés." in \
         c.etabli
     assert c.etabli[0].startswith("10 teneurs fermes")
     # Un agregat qui va presque de zero a son maximum n'est pas « etabli ».
@@ -207,7 +207,7 @@ def test_la_masse_hors_modele_se_lit_meme_sans_alerte(bulletin):
 # 5. Lisibilite
 # ==========================================================================
 
-@pytest.mark.parametrize("langue, dit", [("fr", "Adéquation du modèle (alerte dès 0.9)"),
+@pytest.mark.parametrize("langue, dit", [("fr", "Adéquation du modèle (alerte dès 0,9)"),
                                          ("en", "Model fit (alert from 0.9)")])
 def test_l_adequation_porte_son_echelle(langue, dit):
     assert dit in to_html(_a(langue=langue).rapport)

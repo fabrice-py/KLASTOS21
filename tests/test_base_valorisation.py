@@ -119,7 +119,7 @@ def test_un_ecart_notable_entre_dosage_et_modele_est_signale():
         f"l'ecart n'est pas signale au client : {v.warnings}")
     # Le chiffre du laboratoire doit figurer : un avertissement qui ne
     # porte pas les deux valeurs ne permet pas d'arbitrer.
-    assert "20.00" in avert
+    assert "20,00" in avert  # texte francais : virgule decimale
 
 
 def test_un_lot_sain_ne_produit_aucun_avertissement_d_ecart():
@@ -169,7 +169,8 @@ def test_le_rapport_montre_les_deux_valeurs_cote_a_cote(langue):
         assay_lower=0.19, assay_upper=0.21,
     ), langue)
     assert note, "aucune note produite sur un ecart de 60 %"
-    assert "12.00" in note and "20.00" in note, (
+    sep = "," if langue == "fr" else "."
+    assert f"12{sep}00" in note and f"20{sep}00" in note, (
         f"les deux valeurs ne figurent pas cote a cote : {note}")
     assert not note.startswith("rapport."), (
         "une cle s'affiche a la place du texte")

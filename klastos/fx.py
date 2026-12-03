@@ -7,9 +7,14 @@ Pourquoi un module dedie
 l'interdit explicitement d'heberger de la logique. La conversion en est, donc
 elle vit ici.
 
-AUCUNE SOURCE DE TAUX N'EST INTEGREE, et c'est une decision
------------------------------------------------------------
-Le taux est FOURNI par l'utilisateur, exactement comme les prix le sont deja
+LE TAUX DE LA BANQUE D'ABORD, LA BCE A DEFAUT
+---------------------------------------------
+Depuis le 3 decembre 2026, une seule source est integree : les taux de
+reference de la BCE (klastos/taux_bce.py), employes quand l'utilisateur ne
+fournit pas le sien, et qui rendent la valorisation INDICATIVE. Ce module
+n'appelle toujours pas le reseau et ne contient toujours aucun taux.
+
+Avant cette decision, le taux etait toujours FOURNI par l'utilisateur, exactement comme les prix le sont deja
 par un fichier client : c'est le taux de sa banque qui vaut pour sa
 transaction, et le logiciel n'a pas a en inventer un. Il n'y a donc ici ni
 appel reseau, ni taux litteral, ni valeur de repli - pas plus que `market.py`
@@ -62,6 +67,10 @@ from .units import check_plausible
 #: `PLAUSIBILITY_BANDS`, et le nommer evite de l'oublier.
 DEVISE_DES_BANDES = "USD"
 
+#: Second relais de croisement, apres le pivot : la devise contre laquelle
+#: la BCE cote tous ses taux. Voir `_chemin`.
+RELAIS_EURO = "EUR"
+
 #: Age maximal d'un taux, en jours.
 #:
 #: NON ARBITRE. La valeur retenue couvre un week-end plus un jour ouvre, ce
@@ -110,6 +119,10 @@ class ExchangeRate:
     source: str
     reference_name: str
     note: str = ""
+    #: Taux publie « a titre d'information » (BCE) : il ne regle aucune
+    #: transaction, et une valorisation qui l'emploie devient INDICATIVE.
+    #: Un taux bancaire fourni par l'utilisateur reste a False.
+    indicatif: bool = False
 
     def __post_init__(self) -> None:
         if "/" not in self.pair:
@@ -178,13 +191,24 @@ class ExchangeRate:
             source=self.source,
             reference_name=f"{self.reference_name} (inverse)",
             note=self.note,
+            indicatif=self.indicatif,
         )
 
-    def libelle(self) -> str:
+    def libelle(self, lg: str = "fr") -> str:
         """Une ligne de provenance, telle qu'elle part au rapport."""
-        return (f"{self.pair} = {self.rate:.6g} "
-                f"({self.reference_name}, {self.as_of.isoformat()}, "
-                f"{self.source})")
+        from . import i18n
+        from .taux_bce import REFERENCE_BCE, SOURCE_BCE
+        reference, source = self.reference_name, self.source
+        # Les taux de la BCE se nomment dans la langue du document.
+        if source == SOURCE_BCE:
+            source = i18n.t("rapport.fx.bce.source", lg)
+            reference = reference.replace(
+                REFERENCE_BCE, i18n.t("rapport.fx.bce.reference", lg))
+        valeur = f"{self.rate:.6g}"
+        if i18n.langue_valide(lg) == "fr":
+            valeur = valeur.replace(".", ",")
+        return (f"{self.pair} = {valeur} "
+                f"({reference}, {self.as_of.isoformat()}, {source})")
 
 
 # ==========================================================================
@@ -219,22 +243,22 @@ class Conversion:
     def convertie(self) -> bool:
         return self.devise_origine.upper() != self.devise_cible.upper()
 
-    def libelle(self) -> str:
+    def libelle(self, lg: str = "fr") -> str:
         """Mention de provenance, telle qu'elle part au rapport."""
+        from . import i18n
+        champs = dict(metal=self.metal,
+                      origine=i18n.montant(self.value_origine, 2, lg),
+                      devise_origine=self.devise_origine,
+                      cible=i18n.montant(self.value_convertie, 2, lg),
+                      devise_cible=self.devise_cible)
         if not self.convertie:
-            return (f"{self.metal} : {self.value_origine:,.2f} "
-                    f"{self.devise_origine}/t, aucune conversion")
-        chemin = " puis ".join(t.libelle() for t in self.taux)
-        mention = (
-            f"{self.metal} : {self.value_origine:,.2f} "
-            f"{self.devise_origine}/t converti en "
-            f"{self.value_convertie:,.2f} {self.devise_cible}/t "
-            f"par {chemin}"
-        )
+            return i18n.t("rapport.fx.sans_conversion", lg, **champs)
+        chemin = i18n.t("rapport.fx.puis", lg).join(
+            t.libelle(lg) for t in self.taux)
+        mention = i18n.t("rapport.fx.converti", lg, chemin=chemin, **champs)
         if not self.plausibilite_verifiee:
-            mention += (". Bande de plausibilite NON VERIFIEE : la chaine de "
-                        "conversion ne produit aucune valeur en "
-                        f"{DEVISE_DES_BANDES}")
+            mention += i18n.t("rapport.fx.non_verifiee", lg,
+                              devise=DEVISE_DES_BANDES)
         return mention
 
 
@@ -250,9 +274,9 @@ class PriceSetConverti(PriceSet):
 
     conversions: dict[str, Conversion] = field(default_factory=dict)
 
-    def provenance_fx(self) -> list[str]:
+    def provenance_fx(self, lg: str = "fr") -> list[str]:
         """Les mentions de conversion, dans l'ordre des metaux."""
-        return [c.libelle() for _, c in sorted(self.conversions.items())
+        return [c.libelle(lg) for _, c in sorted(self.conversions.items())
                 if c.convertie]
 
     def taux_appliques(self) -> list[ExchangeRate]:
@@ -450,6 +474,15 @@ def _chemin(depuis: str, vers: str,
     second = index.get((pivot, vers))
     if premier is not None and second is not None:
         return (premier, second)
+
+    # SECOND RELAIS : l'euro. Les taux de la BCE sont tous cotes contre
+    # l'euro ; USD -> JPY passe donc par EUR/USD et EUR/JPY, deux taux
+    # publies. Meme regle qu'au pivot : deux taux declares, jamais un seul.
+    relais = RELAIS_EURO
+    if relais not in (depuis, vers, pivot):
+        un, deux = index.get((depuis, relais)), index.get((relais, vers))
+        if un is not None and deux is not None:
+            return (un, deux)
 
     manque = []
     if premier is None:

@@ -424,7 +424,13 @@ def test_les_deux_rapports_portent_les_memes_chiffres(rapports):
     valeurs = {}
     for langue, (rapport, _, _) in rapports.items():
         valeurs[langue] = [r.value for s in rapport.sections for r in s.rows]
-    assert valeurs["fr"] == valeurs["en"]
+    # Seul le FORMAT differe (3 decembre 2026) : « 16 000,50 » en francais,
+    # « 16,000.50 » en anglais. Ramene au format anglais, chaque chiffre
+    # doit etre le meme.
+    def en_anglais(v: str) -> str:
+        return v.replace(",", ".").replace(" ", ",")
+    assert [en_anglais(v) for v in valeurs["fr"]] == valeurs["en"]
+    assert valeurs["fr"] != valeurs["en"], "le francais garde le point"
 
 
 def test_une_cle_inconnue_s_affiche_sans_guillemets_parasites():

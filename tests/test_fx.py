@@ -93,11 +93,13 @@ def test_rien_ne_convertit_sans_demande_explicite():
     assert "if prix is not None and demande.devise_cible:" in avant
 
 
-def test_une_devise_cible_sans_fichier_de_taux_est_refusee():
+def test_une_devise_cible_sans_fichier_de_taux_prend_la_bce(monkeypatch):
     """
-    Demander une conversion sans fournir de taux ne doit pas faire inventer
-    un taux au logiciel. Le refus nomme la raison.
+    DECISION DU 3 DECEMBRE 2026. Sans fichier de taux, la conversion se fait
+    au taux de reference de la BCE ; avant, elle etait refusee. Le logiciel
+    n'invente toujours aucun taux : il lit celui que la BCE publie.
     """
+    from klastos import taux_bce
     from klastos.service import Demande, analyser
 
     racine = pathlib.Path(__file__).resolve().parent.parent
@@ -105,11 +107,21 @@ def test_une_devise_cible_sans_fichier_de_taux_est_refusee():
     if not bulletin.exists():
         pytest.skip("bulletin d'exemple absent")
 
-    with pytest.raises(RateError, match="Aucune source de taux"):
-        analyser(Demande(
-            bulletin=bulletin, provenance="non_declaree", tirages=20,
-            graine=0, emis_le=AUJ, devise_cible="EUR",
-            prix=jeu(Ni=prix("Ni", 15_000, "USD")), taux=None))
+    appels = []
+    monkeypatch.setattr(taux_bce, "taux_bce",
+                        lambda: appels.append(1) or [taux_bce_fixture()])
+    analyser(Demande(
+        bulletin=bulletin, provenance="non_declaree", tirages=20,
+        graine=0, emis_le=AUJ, devise_cible="EUR",
+        prix=jeu(Ni=prix("Ni", 15_000, "USD")), taux=None))
+    assert appels == [1]
+
+
+def taux_bce_fixture(le: dt.date = AUJ) -> ExchangeRate:
+    """Un taux tel que la BCE le publie : EUR/USD, indicatif."""
+    from klastos.taux_bce import REFERENCE_BCE, SOURCE_BCE
+    return ExchangeRate("EUR/USD", 1.0842, le, SOURCE_BCE, REFERENCE_BCE,
+                        indicatif=True)
 
 
 def test_le_jeu_converti_est_homogene(eur_usd):
@@ -198,9 +210,12 @@ def test_la_mention_de_provenance_nomme_tout_ce_qu_il_faut(eur_usd):
     converti = convertir(jeu(Li=prix("Li", 11_000, "USD")), "EUR", eur_usd,
                          aujourdhui=AUJ)
     mention = converti.conversions["Li"].libelle()
-    for attendu in ("11,000.00", "USD", "EUR", "spot EUR/USD",
-                    "2026-10-20", "banque du client"):
+    for attendu in ("11 000,00", "USD", "EUR", "spot EUR/USD",
+                    "2026-10-20", "banque du client", "0,922339"):
         assert attendu in mention, attendu
+    # En anglais, le format anglais : virgule des milliers, point decimal.
+    anglais = converti.conversions["Li"].libelle("en")
+    assert "11,000.00" in anglais and "0.922339" in anglais
 
 
 def test_un_prix_deja_dans_la_devise_cible_n_est_pas_converti(eur_usd):
@@ -654,3 +669,152 @@ def test_la_conversion_ne_change_que_l_echelle(chaine):
                                               rel=1e-9)
     assert eur.max_price_high == pytest.approx(usd.max_price_high / 1.0842,
                                                rel=1e-9)
+
+
+# ==========================================================================
+# Taux de la BCE (decision du 3 decembre 2026) : la banque d'abord, la BCE
+# a defaut, et la valorisation devient INDICATIVE.
+# ==========================================================================
+
+@pytest.fixture
+def bce(monkeypatch):
+    """La BCE simulee : aucun appel reseau dans les tests."""
+    from klastos import taux_bce
+    appels = []
+
+    def faux():
+        appels.append(1)
+        return [taux_bce_fixture(dt.date(2026, 9, 7))]
+    monkeypatch.setattr(taux_bce, "taux_bce", faux)
+    return appels
+
+
+def test_au_taux_bce_la_valorisation_est_indicative(chaine, bce):
+    from klastos.service import analyser
+
+    demander, _ = chaine
+    a = analyser(demander(devise_cible="EUR", autoriser_demo=True))
+    assert bce == [1]
+    assert a.valorisation.currency == "EUR"
+    assert a.valorisation.meta["taux_indicatifs"] is True
+    assert a.rapport.meta["statut"] == "indicatif"
+    assert "taux_bce" in a.rapport.meta["motifs"]
+
+
+@pytest.mark.parametrize("lg", ["fr", "en"])
+def test_le_rapport_nomme_la_bce_et_dit_pourquoi_c_est_indicatif(chaine, bce,
+                                                                 lg):
+    from klastos import i18n
+    from klastos.service import analyser
+
+    demander, _ = chaine
+    a = analyser(demander(devise_cible="EUR", langue=lg,
+                          autoriser_demo=True))
+    notes = " ".join(n for s in a.rapport.sections for n in s.notes)
+    assert i18n.t("rapport.fx.bce.source", lg) in notes
+    assert i18n.t("rapport.mention.fx_bce", lg) in notes
+    # La mention « aucune source de taux » serait fausse a cote de la BCE.
+    assert i18n.t("rapport.mention.fx_fournie", lg) not in notes
+
+
+def test_le_taux_de_la_banque_passe_avant_la_bce(chaine, bce):
+    from klastos.service import analyser
+
+    demander, fichier = chaine
+    a = analyser(demander(devise_cible="EUR", taux=fichier))
+    assert bce == [], "la BCE ne doit pas etre lue quand la banque fournit"
+    assert a.valorisation.meta["taux_indicatifs"] is False
+    assert "taux_bce" not in a.rapport.meta["motifs"]
+
+
+@pytest.mark.parametrize("lg", ["fr", "en"])
+def test_bce_injoignable_le_rapport_reste_dans_la_devise_des_prix(
+        chaine, monkeypatch, lg):
+    """PAS DE TAUX DE REPLI : le rapport sort en dollars, et le dit."""
+    from klastos import i18n, taux_bce
+    from klastos.service import analyser
+
+    def panne():
+        raise RateError("Taux de la BCE injoignables (panne simulee).")
+    monkeypatch.setattr(taux_bce, "taux_bce", panne)
+    demander, _ = chaine
+    a = analyser(demander(devise_cible="EUR", langue=lg))
+    assert a.valorisation.currency == "USD"
+    assert a.valorisation.meta["fx"] == ()
+    assert a.rapport.limitations[0] == i18n.t(
+        "rapport.fx.bce_refusee", lg, devise="EUR", devise_prix="USD")
+
+
+def test_un_taux_bce_trop_ancien_n_est_pas_applique(chaine, monkeypatch):
+    """Meme seuil d'age que pour un taux bancaire, et meme absence de repli."""
+    from klastos import taux_bce
+    from klastos.service import analyser
+
+    monkeypatch.setattr(taux_bce, "taux_bce",
+                        lambda: [taux_bce_fixture(dt.date(2026, 9, 1))])
+    demander, _ = chaine
+    a = analyser(demander(devise_cible="EUR"))
+    assert a.valorisation.currency == "USD"
+    assert a.rapport.meta["conversion_refusee"]
+
+
+def test_un_croisement_par_l_euro_porte_ses_deux_taux_publies():
+    """USD -> JPY avec des taux BCE : EUR/USD inverse, puis EUR/JPY."""
+    from klastos.taux_bce import REFERENCE_BCE, SOURCE_BCE
+    taux = [ExchangeRate("EUR/USD", 1.0842, AUJ, SOURCE_BCE, REFERENCE_BCE,
+                         indicatif=True),
+            ExchangeRate("EUR/JPY", 175.17, AUJ, SOURCE_BCE, REFERENCE_BCE,
+                         indicatif=True)]
+    c = convertir(jeu(Ni=prix("Ni", 16_000, "USD")), "JPY", taux,
+                  aujourdhui=AUJ).conversions["Ni"]
+    assert [t.pair for t in c.taux] == ["USD/EUR", "EUR/JPY"]
+    assert c.value_convertie == pytest.approx(16_000 / 1.0842 * 175.17)
+    assert c.plausibilite_verifiee, "le prix de depart est en USD"
+    assert all(t.indicatif for t in c.taux), "l'inverse garde le drapeau"
+
+
+@pytest.mark.parametrize("lg", ["fr", "en"])
+def test_au_taux_bce_sans_la_case_le_rapport_est_refuse(chaine, bce, lg):
+    """
+    DECISION DU 3 DECEMBRE 2026 : choisir la devise ne suffit pas, la
+    valorisation indicative doit etre autorisee, comme pour une moyenne
+    publique. Le refus dit comment en sortir.
+    """
+    from klastos import i18n
+    from klastos.report import ReportRefused
+    from klastos.service import analyser
+
+    demander, _ = chaine
+    with pytest.raises(ReportRefused) as e:
+        analyser(demander(devise_cible="EUR", langue=lg))
+    assert str(e.value) == i18n.t("rapport.refus.taux_bce", lg)
+
+
+@pytest.mark.parametrize("lg,motif", [
+    ("fr", r"[\d ]+ – [\d ]+ USD/t"),
+    ("en", r"[\d,]+ – [\d,]+ USD/t"),
+])
+def test_les_montants_du_rapport_suivent_la_langue(chaine, lg, motif):
+    """
+    « 16 000 » en francais, « 16,000 » en anglais, dans TOUT le rapport :
+    lignes par metal, valeur payable, annexe des prix (3 decembre 2026).
+    """
+    import re
+
+    from klastos.report import LIGNE_PAYABLE, lignes_de_prix
+    from klastos.service import analyser
+
+    demander, _ = chaine
+    r = analyser(demander(langue=lg)).rapport
+    val = next(s for s in r.sections if s.ligne(LIGNE_PAYABLE))
+    valeurs = [row.value for row in val.rows if row.value.endswith("/t")]
+    assert len(valeurs) >= 2
+    for v in valeurs:
+        assert re.fullmatch(motif, v), v
+    # split(" ") et non split() : ce dernier couperait aussi sur l'espace
+    # fine insecable des milliers.
+    assert any(int(re.sub(r"\D", "", v.split(" ")[0])) >= 1000
+               for v in valeurs)
+    for ligne in lignes_de_prix(r):
+        montant = ligne[2].split(" ")[0]
+        assert ("," not in montant) if lg == "fr" else (" " not in montant)

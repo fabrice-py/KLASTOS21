@@ -83,7 +83,7 @@ def test_aucune_phase_non_identifiable_n_entre_dans_le_prix(rapport):
 def test_la_degenerescence_est_signalee_sans_bloquer(rapport):
     v = value_lot(rapport, prices=REFERENCE_PRICES, terms=_termes_frais(), today=AUJOURDHUI)
     assert rapport.degeneracy > 0
-    assert any("degenere" in w for w in v.warnings)
+    assert any("dégénéré" in w for w in v.warnings)
 
 
 # ==========================================================================
@@ -162,7 +162,8 @@ def test_la_non_conformite_est_remontee_dans_la_valorisation(rapport):
                   spec=REFERENCE_SPECS["ncm_cif_coree"], today=AUJOURDHUI)
     if v.spec_deviations:
         assert not v.is_conforme
-        assert any("non conforme" in w for w in v.warnings)
+        # Texte valide le 3 decembre 2026 : « conforme » est hors glossaire.
+        assert any("en écart avec la spécification" in w for w in v.warnings)
 
 
 # ==========================================================================

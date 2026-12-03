@@ -40,6 +40,8 @@ pas. Voir `rapport.protocole.renvoi`.
 
 from __future__ import annotations
 
+import string
+
 #: Langues servies. L'ordre fixe celui des tests de completude.
 LANGUES: tuple[str, ...] = ("fr", "en")
 
@@ -208,6 +210,12 @@ CATALOGUE: dict[str, dict[str, str]] = {
         "fr": 'Prix établis sur des moyennes publiques.',
         "en": 'Prices based on public averages.',
     },
+    "rapport.statut.motif.taux_bce": {
+        "fr": "Prix convertis au taux de référence de la BCE, publié à titre "
+              "d'information.",
+        "en": "Prices converted at the ECB reference rate, published for "
+              "information only.",
+    },
     "rapport.statut.motif.prix_perimes": {
         "fr": 'Cotations de plus de sept jours.',
         "en": 'Quotations more than seven days old.',
@@ -263,6 +271,10 @@ CATALOGUE: dict[str, dict[str, str]] = {
     "rapport.statut.remede.moyenne_publique": {
         "fr": 'Fournir vos propres cotations, de sept jours au plus.',
         "en": 'Supply your own quotations, no more than seven days old.',
+    },
+    "rapport.statut.remede.taux_bce": {
+        "fr": 'Fournir le taux de votre banque, celui de la transaction.',
+        "en": "Supply your bank's rate, the one used for the transaction.",
     },
     "rapport.statut.remede.prix_perimes": {
         "fr": 'Fournir des cotations de sept jours au plus.',
@@ -704,6 +716,15 @@ CATALOGUE: dict[str, dict[str, str]] = {
         "en": "Price set not intended for production use ({label}). "
               "Connect a live feed before issuing.",
     },
+    "rapport.refus.taux_bce": {
+        "fr": "Prix convertis au taux de référence de la BCE : la "
+              "valorisation est indicative. Autorisez-la (case « Valorisation "
+              "indicative autorisée », ou option --demo), ou fournissez le "
+              "taux de votre banque.",
+        "en": "Prices converted at the ECB reference rate: the valuation is "
+              "indicative. Allow it (\"Indicative valuation allowed\" box, or "
+              "the --demo option), or supply your bank's rate.",
+    },
     "rapport.refus.bouclage": {
         "fr": "Bouclage massique hors tolérance ({ecart:.2f} %). Une analyse "
               "complémentaire est requise avant valorisation.",
@@ -979,6 +1000,121 @@ CATALOGUE: dict[str, dict[str, str]] = {
               "and its date are those declared by the supplier, and it is "
               "their rate that binds the transaction.",
     },
+    "rapport.mention.fx_bce": {
+        "fr": "Le taux de change ci-dessus est le taux de référence de la "
+              "Banque centrale européenne du dernier jour ouvré. La BCE le "
+              "publie à titre d'information : il ne règle aucune "
+              "transaction, et la valorisation est donc indicative. Le taux "
+              "de votre banque, s'il est fourni, passe avant.",
+        "en": "The exchange rate above is the European Central Bank "
+              "reference rate for the last business day. The ECB publishes "
+              "it for information only: it settles no transaction, so the "
+              "valuation is indicative. Your bank's rate, when supplied, "
+              "takes precedence.",
+    },
+    # Avertissements de valorisation. Les prix de demonstration se
+    # reconnaissent a la CLE (report._prix_de_demonstration), plus au texte.
+    "rapport.avert.moyenne_publique": {
+        "fr": "Moyennes publiques : {label}. Résultat non opposable.",
+        "en": "Public averages: {label}. The result carries no defensible "
+              "status.",
+    },
+    "rapport.avert.prix_demo": {
+        "fr": "Jeu de prix de démonstration : {label}. Résultat non opposable.",
+        "en": "Demonstration price set: {label}. The result carries no "
+              "defensible status.",
+    },
+    "rapport.avert.moyennes_anciennes": {
+        "fr": "Moyennes de plus de {jours} jours : {metaux}.",
+        "en": "Averages more than {jours} days old: {metaux}.",
+    },
+    "rapport.avert.prix_perimes_demo": {
+        "fr": "Prix périmés utilisés en mode démonstration : {metaux}.",
+        "en": "Out-of-date prices used in demonstration mode: {metaux}.",
+    },
+    "rapport.avert.termes_perimes": {
+        "fr": "Conditions commerciales périmées : {marche}, datées du {date} "
+              "({jours} jours). Valeur indicative uniquement.",
+        "en": "Commercial terms out of date: {marche}, dated {date} "
+              "({jours} days). Indicative value only.",
+    },
+    "rapport.avert.termes_non_valides": {
+        "fr": "Conditions commerciales non validées : {marche}. {note}",
+        "en": "Commercial terms not validated: {marche}. {note}",
+    },
+    "rapport.avert.non_identifiable": {
+        "fr": "Teneur en {el} non identifiable : exclue de la valorisation.",
+        "en": "{el} grade non-identifiable: excluded from the valuation.",
+    },
+    "rapport.avert.ecart_dosage": {
+        "fr": "{el} : le modèle reconstruit {recons:.2f} % là où le bulletin "
+              "dose {dose:.2f} %, soit {ecart:.0f} % d'écart. La valorisation "
+              "retient le dosage. Un écart de cette ampleur signale une phase "
+              "absente du modèle.",
+        "en": "{el}: the model reconstructs {recons:.2f} % where the assay "
+              "gives {dose:.2f} %, a {ecart:.0f} % gap. The valuation uses "
+              "the assay. A gap this large points to a phase missing from "
+              "the model.",
+    },
+    "rapport.avert.payable_absent": {
+        "fr": "Élément payable {el} absent du rapport : ignoré.",
+        "en": "Payable element {el} absent from the report: ignored.",
+    },
+    "rapport.avert.lithium_inclus": {
+        "fr": "La valeur du lithium est réputée incluse dans les payables "
+              "nickel et cobalt : elle n'est pas valorisée séparément.",
+        "en": "The lithium value is deemed included in the nickel and "
+              "cobalt payables: it is not valued separately.",
+    },
+    "rapport.avert.non_conforme": {
+        "fr": "Lot en écart avec la spécification {spec} : décote ou refus à "
+              "prévoir, non chiffrés en v0.",
+        "en": "Lot deviates from specification {spec}: discount or "
+              "rejection to be expected, not quantified in v0.",
+    },
+    "rapport.avert.degenere": {
+        "fr": "Système dégénéré ({n} degré(s) de liberté). La valorisation ne "
+              "repose que sur les teneurs élémentaires, qui restent fermes.",
+        "en": "Degenerate system ({n} degree(s) of freedom). The valuation "
+              "rests only on the elemental grades, which remain determined.",
+    },
+    "rapport.trace.prix": {
+        "fr": "{metal} : {payable} % de {reference} ({valeur} {unite}, "
+              "{date}, {source})",
+        "en": "{metal}: {payable} % of {reference} ({valeur} {unite}, "
+              "{date}, {source})",
+    },
+    "rapport.fx.bce.source": {
+        "fr": "Banque centrale européenne", "en": "European Central Bank",
+    },
+    "rapport.fx.bce.reference": {
+        "fr": "taux de référence de l'euro",
+        "en": "euro foreign exchange reference rate",
+    },
+    "rapport.fx.sans_conversion": {
+        "fr": "{metal} : {origine} {devise_origine}/t, aucune conversion",
+        "en": "{metal}: {origine} {devise_origine}/t, no conversion",
+    },
+    "rapport.fx.converti": {
+        "fr": "{metal} : {origine} {devise_origine}/t converti en {cible} "
+              "{devise_cible}/t par {chemin}",
+        "en": "{metal}: {origine} {devise_origine}/t converted to {cible} "
+              "{devise_cible}/t using {chemin}",
+    },
+    "rapport.fx.puis": {"fr": " puis ", "en": " then "},
+    "rapport.fx.non_verifiee": {
+        "fr": ". Bande de plausibilite NON VERIFIEE : la chaine de "
+              "conversion ne produit aucune valeur en {devise}",
+        "en": ". Plausibility band NOT CHECKED: the conversion chain "
+              "produces no value in {devise}",
+    },
+    "rapport.fx.bce_refusee": {
+        "fr": "Conversion en {devise} non effectuée : le taux de référence "
+              "de la BCE était indisponible ou trop ancien. Les montants "
+              "restent en {devise_prix}.",
+        "en": "Conversion to {devise} not performed: the ECB reference rate "
+              "was unavailable or too old. Amounts remain in {devise_prix}.",
+    },
     "rapport.mention.fourchette": {
         "fr": "Les valeurs sont rapportées en fourchette. La largeur reflète "
               "l'incertitude analytique sur les teneurs fermes, et la masse "
@@ -1208,23 +1344,25 @@ CATALOGUE: dict[str, dict[str, str]] = {
     "cli.aide.devise": {
         "fr": "convertit les prix vers cette devise avant valorisation, par "
               "exemple EUR. SANS CETTE OPTION, AUCUNE CONVERSION N'A LIEU : "
-              "un jeu multi-devises reste refusé, et c'est voulu. Exige "
-              "--taux.",
+              "un jeu multi-devises reste refusé, et c'est voulu. Sans "
+              "--taux, le taux de référence de la BCE du dernier jour ouvré "
+              "est appliqué, et la valorisation devient indicative.",
         "en": "converts prices into this currency before valuation, for "
               "example EUR. WITHOUT THIS OPTION, NO CONVERSION TAKES "
               "PLACE: a multi-currency set stays refused, and that is "
-              "deliberate. Requires --taux.",
+              "deliberate. Without --taux, the ECB reference rate for the "
+              "last business day is applied, and the valuation becomes "
+              "indicative.",
     },
     "cli.aide.taux": {
-        "fr": "fichier de taux de change, CSV ou JSON. AUCUNE SOURCE DE "
-              "TAUX N'EST INTÉGRÉE : le taux est le vôtre, celui de votre "
-              "banque, parce que c'est lui qui engage votre transaction. "
-              "Format documenté au README, exemple dans "
+        "fr": "fichier de taux de change, CSV ou JSON : le taux de votre "
+              "banque, celui de votre transaction. Il passe avant le taux "
+              "de référence de la BCE. Format documenté au README, exemple "
+              "dans data/taux_exemple.json.",
+        "en": "exchange-rate file, CSV or JSON: your bank's rate, the one "
+              "used for your transaction. It takes precedence over the ECB "
+              "reference rate. Format documented in the README, example in "
               "data/taux_exemple.json.",
-        "en": "exchange-rate file, CSV or JSON. NO RATE SOURCE IS "
-              "INTEGRATED: the rate is yours, your bank's, because it is "
-              "the one that binds your transaction. Format documented in "
-              "the README, example in data/taux_exemple.json.",
     },
     "cli.aide.taux_age_max": {
         "fr": "âge maximal d'un taux, en jours (défaut : {defaut}, NON "
@@ -2707,6 +2845,25 @@ CATALOGUE: dict[str, dict[str, str]] = {
         "en": "Specification to check against",
     },
     "ui.spec.aucune": {"fr": "(aucune)", "en": "(none)"},
+    "ui.devise.libelle": {"fr": "Devise du rapport", "en": "Report currency"},
+    "ui.devise.origine": {
+        "fr": "Devise des prix, sans conversion",
+        "en": "Price currency, no conversion",
+    },
+    "ui.devise.aide": {
+        "fr": "Convertit les prix au taux de référence de la Banque centrale "
+              "européenne du dernier jour ouvré, et la valorisation devient "
+              "indicative. Si vous fournissez le taux de votre banque, il "
+              "passe avant.",
+        "en": "Converts prices at the European Central Bank reference rate "
+              "for the last business day, and the valuation becomes "
+              "indicative. If you supply your bank's rate, it takes "
+              "precedence.",
+    },
+    "ui.devise.taux_banque": {
+        "fr": "Taux de votre banque (facultatif, CSV ou JSON)",
+        "en": "Your bank's rate (optional, CSV or JSON)",
+    },
     "ui.cout.libelle": {
         "fr": "Coût de traitement (par tonne)",
         "en": "Processing cost (per tonne)",
@@ -2796,7 +2953,44 @@ def t(cle: str, langue: str = DEFAUT, **champs: object) -> str:
         ) from None
 
     texte = entree.get(langue) or entree[DEFAUT]
-    return texte.format(**champs) if champs else texte
+    if not champs:
+        return texte
+    # En francais, les nombres des gabarits (« {ecart:.2f} % ») prennent la
+    # virgule decimale et l'espace fine des milliers.
+    return (_FORMAT_FR.format(texte, **champs) if langue_valide(langue) == "fr"
+            else texte.format(**champs))
+
+
+def nombre(valeur: float, spec: str, langue: str = DEFAUT) -> str:
+    """
+    `format(valeur, spec)` au format de la langue : « 22,90 » et
+    « 16 000 » en francais, « 22.90 » et « 16,000 » en anglais.
+    """
+    texte = format(valeur, spec)
+    if langue_valide(langue) == "fr":
+        texte = texte.replace(",", " ").replace(".", ",")
+    return texte
+
+
+class _FormateurFr(string.Formatter):
+    """Localise les champs NUMERIQUES dotes d'un format ; le reste passe."""
+
+    def format_field(self, valeur, spec):
+        if (spec and isinstance(valeur, (int, float))
+                and not isinstance(valeur, bool)):
+            return nombre(valeur, spec, "fr")
+        return super().format_field(valeur, spec)
+
+
+_FORMAT_FR = _FormateurFr()
+
+
+def montant(valeur: float, decimales: int, langue: str = DEFAUT) -> str:
+    """
+    Un montant au format de la langue : « 16 000,00 » en francais (espace
+    fine insecable, virgule decimale), « 16,000.00 » en anglais.
+    """
+    return nombre(valeur, f",.{decimales}f", langue)
 
 
 def langue_valide(langue: str | None) -> str:

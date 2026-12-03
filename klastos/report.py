@@ -425,6 +425,26 @@ def _diagnostics_en_alerte(section) -> list[str]:
     return motifs
 
 
+#: Avertissements qui signalent des prix de demonstration.
+AVERT_DEMONSTRATION = ("prix_demo", "prix_perimes_demo")
+
+
+def _prix_de_demonstration(valuation) -> bool:
+    """
+    Vrai si la valorisation repose sur des prix de demonstration.
+
+    Lu sur la CLE de l'avertissement, plus sur son texte : chercher
+    « demonstration » dans la phrase interdisait de lui rendre ses accents
+    (3 decembre 2026). Une valorisation construite a la main, sans cles,
+    est encore lue sur le texte, avec ou sans accent.
+    """
+    cles = valuation.meta.get("avertissements")
+    if cles is not None:
+        return any(c in AVERT_DEMONSTRATION for c, _ in cles)
+    return any(m in w.lower() for w in valuation.warnings
+               for m in ("demonstration", "démonstration"))
+
+
 def _statut_document(valuation, attestee: bool, diagnostics: list[str],
                      demonstration: bool,
                      estampille: str = "") -> tuple[str, list[str]]:
@@ -443,6 +463,8 @@ def _statut_document(valuation, attestee: bool, diagnostics: list[str],
         motifs.append("moyenne_publique")
     elif m.get("prix_perimes"):
         motifs.append("prix_perimes")
+    if m.get("taux_indicatifs"):
+        motifs.append("taux_bce")
     if m.get("termes_perimes"):
         motifs.append("termes_perimes")
     elif valuation is not None and not m["terms"].validated:
@@ -454,7 +476,8 @@ def _statut_document(valuation, attestee: bool, diagnostics: list[str],
     if demonstration or (m and not m.get("source_production")
                          and not m.get("moyenne_publique")):
         statut = STATUT_DEMONSTRATION
-    elif m.get("moyenne_publique") or m.get("prix_perimes"):
+    elif (m.get("moyenne_publique") or m.get("prix_perimes")
+          or m.get("taux_indicatifs")):
         statut = STATUT_INDICATIF
     elif motifs:
         statut = STATUT_NON_OPPOSABLE
@@ -484,13 +507,14 @@ def _pistes_bouclage(bouclage, uncertainty, lg: str) -> list[str]:
     return []
 
 
-def _liste_hors_modele(hors: dict[str, float], maxi: int = 6) -> str:
+def _liste_hors_modele(hors: dict[str, float], maxi: int = 6,
+                       lg: str = i18n.DEFAUT) -> str:
     """
     Les elements hors modele, par masse. Une teneur fausse resserrerait la
     fourchette : la plus lourde doit donc se lire, en premiere page.
     """
     tri = sorted(hors.items(), key=lambda kv: -kv[1])
-    vus = [f"{el} {v * 100:.2f}" for el, v in tri[:maxi]]
+    vus = [f"{el} {i18n.nombre(v * 100, '.2f', lg)}" for el, v in tri[:maxi]]
     return ", ".join(vus) + (f", +{len(tri) - maxi}" if len(tri) > maxi
                              else "")
 
@@ -508,13 +532,13 @@ def _alerte_bouclage(bouclage, uncertainty, valorise: bool, lg: str):
     if bouclage.status == STATUT_OK and reste < CLOSURE_ALERT:
         return None
     phrases = [i18n.t("rapport.alerte.ecart", lg,
-                      ecart=f"{bouclage.gap * 100:.2f}")]
+                      ecart=f"{i18n.nombre(bouclage.gap * 100, '.2f', lg)}")]
     if hors:
         phrases.append(i18n.t("rapport.alerte.hors_modele", lg,
-                              part=f"{sum(hors.values()) * 100:.2f}",
-                              liste=_liste_hors_modele(hors)))
+                              part=f"{i18n.nombre(sum(hors.values()) * 100, '.2f', lg)}",
+                              liste=_liste_hors_modele(hors, lg=lg)))
     phrases.append(i18n.t("rapport.alerte.reste", lg,
-                          part=f"{reste * 100:.2f}"))
+                          part=f"{i18n.nombre(reste * 100, '.2f', lg)}"))
     if valorise:
         phrases.append(i18n.t("rapport.alerte.repercutee", lg))
     return (i18n.t("rapport.statut.motif.alerte_bouclage", lg),
@@ -534,8 +558,8 @@ def _remedes(motifs: list[str], bouclage, uncertainty, lg: str) -> list[str]:
         if m == "bouclage":
             if bouclage is None:
                 continue
-            champs = dict(ecart=f"{bouclage.gap * 100:.2f}",
-                          seuil=f"{_seuil_rejet(bouclage) * 100:g}")
+            champs = dict(ecart=f"{i18n.nombre(bouclage.gap * 100, '.2f', lg)}",
+                          seuil=f"{i18n.nombre(_seuil_rejet(bouclage) * 100, 'g', lg)}")
             # Un seuil durci a la main peut alerter sous la reference : dire
             # « sous 6 % (ici 5,6 %) » n'aurait aucun sens.
             if bouclage.gap >= _seuil_rejet(bouclage):
@@ -608,9 +632,10 @@ def lignes_de_prix(rapport) -> list[tuple[str, ...]]:
     return [(p["metal"],
              p["reference"] + (f" ({p['basis']})" if p["basis"] != "metal"
                                else ""),
-             f"{p['valeur']:,.0f} {p['unite']}", p["date"].isoformat(),
+             f"{i18n.montant(p['valeur'], 0, lg)} {p['unite']}",
+             p["date"].isoformat(),
              i18n.t("rapport.prix.age", lg, n=p["age"]), p["source"],
-             f"{p['payable'] * 100:.2f} %")
+             f"{i18n.nombre(p['payable'] * 100, '.2f', lg)} %")
             for p in rapport.meta.get("prix_utilises", [])]
 
 
@@ -745,11 +770,18 @@ def build_report(
         # Une moyenne publique reste `is_demo` : le drapeau est lu par
         # l'historique et l'interface, et il veut dire « non opposable ».
         if (not valuation.meta.get("source_production", True)
-                or any("demonstration" in w.lower()
-                       for w in valuation.warnings)):
+                or _prix_de_demonstration(valuation)):
             if not allow_demo:
                 raise ReportRefused(
                     i18n.t("rapport.refus.prix_demo", lg, label=label))
+            demo = True
+
+        # Un taux BCE rend la valorisation indicative : comme une moyenne
+        # publique, elle exige l'autorisation explicite (decision du
+        # 3 decembre 2026). Choisir la devise ne suffit pas.
+        if valuation.meta.get("taux_indicatifs"):
+            if not allow_demo:
+                raise ReportRefused(i18n.t("rapport.refus.taux_bce", lg))
             demo = True
 
         # Un abonnement d'agence couvre l'usage interne, pas la rediffusion.
@@ -817,7 +849,7 @@ def build_report(
         diag.rows.append(ReportRow(
             cle=LIGNE_BOUCLAGE,
             label=i18n.t("ui.carte.bouclage", lg),
-            value=f"{bouclage.total * 100:.2f} %",
+            value=f"{i18n.nombre(bouclage.total * 100, '.2f', lg)} %",
             # PAS DE NOTE ICI : le message de bouclage est deja emis en
             # AVERTISSEMENT juste en dessous. Le porter aussi en note
             # produisait la meme phrase deux fois, et prefixee du libelle de
@@ -829,7 +861,7 @@ def build_report(
             diag.rows.append(ReportRow(
                 cle=LIGNE_INEXPLIQUEE,
                 label=i18n.t("rapport.ligne.inexpliquee", lg),
-                value=f"{uncertainty.meta['masse_inexpliquee'] * 100:.2f} %",
+                value=f"{i18n.nombre(uncertainty.meta['masse_inexpliquee'] * 100, '.2f', lg)} %",
                 # Elle PORTE l'alerte. Le rejet reste a la ligne du bouclage.
                 severity=("neutre" if bouclage.status == "rejet"
                           else bouclage.status),
@@ -849,8 +881,8 @@ def build_report(
             cle=LIGNE_RESIDU,
             # UN CHIFFRE SANS ECHELLE NE SE LIT PAS : zero est-il bon ?
             label=i18n.t("rapport.ligne.residu_echelle", lg,
-                         seuil=f"{RESIDU_ALERTE:g}"),
-            value=f"{residu.reduced:.2f}",
+                         seuil=f"{i18n.nombre(RESIDU_ALERTE, 'g', lg)}"),
+            value=f"{i18n.nombre(residu.reduced, '.2f', lg)}",
             severity=residu.status,
         ))
         if residu.status != "ok":
@@ -869,7 +901,7 @@ def build_report(
         diag.rows.append(ReportRow(
             cle=LIGNE_BOUCLAGE_SEC,
             label=i18n.t("rapport.ligne.bouclage_sec", lg),
-            value=f"{converti.total * 100:.2f} %",
+            value=f"{i18n.nombre(converti.total * 100, '.2f', lg)} %",
             # NEUTRE, et surtout pas le statut du converti : cette ligne
             # informe, elle ne conclut pas. Peinte en vert a cote d'un
             # bouclage lu en ambre, elle se lisait comme le verdict.
@@ -909,8 +941,8 @@ def build_report(
     if hors:
         rapport.meta["hors_modele"] = i18n.t(
             "rapport.alerte.hors_modele", lg,
-            part=f"{sum(hors.values()) * 100:.2f}",
-            liste=_liste_hors_modele(hors))
+            part=f"{i18n.nombre(sum(hors.values()) * 100, '.2f', lg)}",
+            liste=_liste_hors_modele(hors, lg=lg))
         diag.notes.append(rapport.meta["hors_modele"])
     rapport.sections.append(diag)
 
@@ -924,7 +956,7 @@ def build_report(
         if not r.identifiable or r.domaine_seul:
             continue
         fermes.rows.append(ReportRow(
-            label=r.label, value=r.format_value(), status=_statut(r),
+            label=r.label, value=r.format_value(lg=lg), status=_statut(r),
             low=r.total_lower, high=r.total_upper, point=r.median,
             note=_note_dosage(r, lg),
         ))
@@ -932,7 +964,7 @@ def build_report(
         if not r.identifiable or r.domaine_seul:
             continue
         fermes.rows.append(ReportRow(
-            label=r.label, value=r.format_value(), status=_statut(r),
+            label=r.label, value=r.format_value(lg=lg), status=_statut(r),
             note=r.note, low=r.total_lower, high=r.total_upper,
             point=r.median,
         ))
@@ -949,17 +981,17 @@ def build_report(
     for r in sorted(uncertainty.results, key=lambda x: x.key):
         if r.domaine_seul:
             domaines.rows.append(ReportRow(
-                label=r.label, value=r.format_domaine(), status="ferme_large",
+                label=r.label, value=r.format_domaine(lg=lg), status="ferme_large",
                 low=max(r.total_lower, 0.0), high=r.total_upper))
         elif r.identifiable and r.key not in cles_fermes:
             fermes.rows.append(ReportRow(
-                label=r.label, value=r.format_value(), status=_statut(r),
+                label=r.label, value=r.format_value(lg=lg), status=_statut(r),
                 low=r.total_lower, high=r.total_upper, point=r.median))
 
     # La liste qui remplit les tableaux est celle que l'avertissement compte.
     mal_determinees = [row for row in fermes.rows + domaines.rows
                        if row.status == "ferme_large"]
-    plancher = f"{WELL_DETERMINED_ABS_FLOOR * 100:g}"
+    plancher = f"{i18n.nombre(WELL_DETERMINED_ABS_FLOOR * 100, 'g', lg)}"
     if lg == "fr":
         plancher = plancher.replace(".", ",")
     if mal_determinees:
@@ -992,7 +1024,7 @@ def build_report(
             note = (i18n.t("rapport.note.carbone", lg)
                     if r.key == "C_total" else "")
             vent.rows.append(ReportRow(
-                label=r.label, value=r.format_value(), status="ouvert",
+                label=r.label, value=r.format_value(lg=lg), status="ouvert",
                 note=note, low=r.total_lower, high=r.total_upper,
             ))
         vent.notes.append(i18n.t("rapport.note.non_identifiable", lg))
@@ -1006,7 +1038,7 @@ def build_report(
     structurale = uncertainty.meta.get("structural")
     if structurale is not None and len(structurale):
         mesures = " ; ".join(
-            f"{q.label} {q.value * 100:.2f} +/- {q.uncertainty * 100:.2f} %"
+            f"{q.label} {i18n.nombre(q.value * 100, '.2f', lg)} +/- {i18n.nombre(q.uncertainty * 100, '.2f', lg)} %"
             for q in structurale.quantifications)
         drx = ReportSection(
             cle=SECTION_DRX,
@@ -1057,7 +1089,7 @@ def build_report(
         for r in goulots[:6]:
             lev.rows.append(ReportRow(
                 label=r.label,
-                value=f"{r.total_width * 100:.2f} points",
+                value=f"{i18n.nombre(r.total_width * 100, '.2f', lg)} points",
                 status="ouvert",
                 note=note_1,
                 low=0.0, high=r.total_width,
@@ -1105,7 +1137,7 @@ def build_report(
         )
         for r in analytiques:
             an.rows.append(ReportRow(
-                label=r.label, value=f"{r.total_width * 100:.2f} points",
+                label=r.label, value=f"{i18n.nombre(r.total_width * 100, '.2f', lg)} points",
                 status="ferme", low=0.0, high=r.total_width,
             ))
         rapport.sections.append(an)
@@ -1132,8 +1164,8 @@ def build_report(
         for r in sc.rows:
             sec.rows.append(ReportRow(
                 label=r.label,
-                value=(f"{r.width_open * 100:.2f} → "
-                       f"{r.width_conditional * 100:.2f} points"),
+                value=(f"{i18n.nombre(r.width_open * 100, '.2f', lg)} → "
+                       f"{i18n.nombre(r.width_conditional * 100, '.2f', lg)} points"),
                 status="ferme" if r.becomes_firm else "ouvert",
                 # PAS DE NOTE ICI. Elle redisait mot pour mot la colonne de
                 # statut - « deviendrait ferme » / « resterait ouverte » -
@@ -1164,9 +1196,8 @@ def build_report(
             intro=i18n.t("rapport.mention.valorisation", lg))
         for c in valuation.contributions:
             val.rows.append(ReportRow(
-                label=f"{c.element} ({c.payable * 100:.2f} % payable)",
-                value=(f"{c.value_low:,.0f} \u2013 {c.value_high:,.0f} "
-                       f"{valuation.currency}/t"),
+                label=f"{c.element} ({i18n.nombre(c.payable * 100, '.2f', lg)} % payable)",
+                value=valuation.format_fourchette(c.value_low, c.value_high, lg),
                 status="ferme",
                 note=c.reference_name,
             ))
@@ -1175,7 +1206,7 @@ def build_report(
         val.rows.append(ReportRow(
             cle=LIGNE_MASSE,
             label=i18n.t("rapport.ligne.masse_inexpliquee", lg),
-            value=f"± {valuation.meta['masse_inexpliquee'] * 100:.2f} %",
+            value=f"± {i18n.nombre(valuation.meta['masse_inexpliquee'] * 100, '.2f', lg)} %",
             status="ferme",
         ))
         # VALEUR PAYABLE, et non \u00ab prix maximal a payer \u00bb. Le chiffre est la
@@ -1194,7 +1225,7 @@ def build_report(
             cle=LIGNE_PAYABLE,
             label=i18n.t("rapport.ligne.valeur_payable", lg,
                          incoterm=valuation.incoterm),
-            value=valuation.format_gross(),
+            value=valuation.format_gross(lg),
             status="ferme",
         ))
         # Les couts ne sont JAMAIS devines : ces lignes n'existent que si
@@ -1204,13 +1235,14 @@ def build_report(
             val.rows.append(ReportRow(
                 cle=LIGNE_COUT,
                 label=i18n.t("rapport.ligne.cout", lg),
-                value=f"{valuation.processing_cost:,.0f} {valuation.currency}/t",
+                value=(f"{i18n.montant(valuation.processing_cost, 0, lg)} "
+                       f"{valuation.currency}/t"),
             ))
         if valuation.margin_rate:
             val.rows.append(ReportRow(
                 cle=LIGNE_MARGE,
                 label=i18n.t("rapport.ligne.marge", lg),
-                value=f"{valuation.margin_rate * 100:.1f} %",
+                value=f"{i18n.nombre(valuation.margin_rate * 100, '.1f', lg)} %",
             ))
         # HUMIDITE. Les teneurs portent sur la matiere SECHE ; le lot se
         # pese et se transporte humide. Payer la valeur seche au tonnage
@@ -1219,8 +1251,8 @@ def build_report(
             val.rows.append(ReportRow(
                 cle=LIGNE_PAYABLE_HUMIDE,
                 label=i18n.t("rapport.ligne.valeur_payable_humide", lg,
-                             humidite=f"{valuation.humidite:g}"),
-                value=valuation.format_gross_humide(),
+                             humidite=f"{i18n.nombre(valuation.humidite, 'g', lg)}"),
+                value=valuation.format_gross_humide(lg),
                 status="ferme",
             ))
         else:
@@ -1231,7 +1263,7 @@ def build_report(
             val.rows.append(ReportRow(
                 cle=LIGNE_PRIX_NET,
                 label=i18n.t("rapport.ligne.prix_net", lg),
-                value=valuation.format_max_price(),
+                value=valuation.format_max_price(lg),
                 status="ferme",
             ))
         val.notes.append(i18n.t("rapport.mention.pas_un_prix_max", lg))
@@ -1247,9 +1279,12 @@ def build_report(
         # verifiable par personne : l'acheteur ne saurait pas distinguer un
         # prix bas d'un taux faux.
         for conversion in valuation.meta.get("fx", ()):
-            val.notes.append(conversion.libelle())
+            val.notes.append(conversion.libelle(lg))
         if valuation.meta.get("fx"):
-            val.notes.append(i18n.t("rapport.mention.fx_fournie", lg))
+            val.notes.append(i18n.t(
+                "rapport.mention.fx_bce"
+                if valuation.meta.get("taux_indicatifs")
+                else "rapport.mention.fx_fournie", lg))
 
         teneurs = {f"el_{c.element}" for c in valuation.contributions}
         fragiles = [
@@ -1275,8 +1310,23 @@ def build_report(
                 i18n.t("rapport.note.decotes_non_chiffrees", lg))
             rapport.sections.append(conf)
 
-        rapport.warnings.extend(valuation.warnings)
-        rapport.traceability.extend(valuation.provenance)
+        # Dans la langue du document ; a defaut de cles (valorisation
+        # construite a la main), le texte tel quel.
+        cles = valuation.meta.get("avertissements")
+        rapport.warnings.extend(
+            [i18n.t(f"rapport.avert.{c}", lg, **ch) for c, ch in cles]
+            if cles is not None else valuation.warnings)
+        # Une ligne par metal paye, DANS LA LANGUE DU DOCUMENT. La phrase
+        # de `valuation.provenance` est en francais : elle sortait telle
+        # quelle dans le rapport anglais (corrige le 3 decembre 2026).
+        rapport.traceability.extend(
+            i18n.t("rapport.trace.prix", lg, metal=p["metal"],
+                   payable=i18n.nombre(p["payable"] * 100, ".2f", lg),
+                   reference=p["reference"],
+                   valeur=i18n.montant(p["valeur"], 0, lg),
+                   unite=p["unite"], date=p["date"].isoformat(),
+                   source=p["source"])
+            for p in valuation.meta.get("prix_utilises", []))
 
     # --- 6. Tracabilite et limites ---------------------------------------
     # L'HUMIDITE Y FIGURE TOUJOURS, mesuree ou non. Son absence est une
@@ -1286,7 +1336,7 @@ def build_report(
     base = uncertainty.meta.get("base_teneurs", "sec")
     rapport.traceability.append(i18n.t(
         "rapport.trace.humidite", lg,
-        valeur=(f"{humidite:g} %" if humidite is not None
+        valeur=(f"{i18n.nombre(humidite, 'g', lg)} %" if humidite is not None
                 else i18n.t("rapport.trace.humidite_absente", lg)),
         base=i18n.t(f"rapport.base.{base}", lg)))
 

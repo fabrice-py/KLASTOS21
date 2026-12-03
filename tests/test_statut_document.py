@@ -15,6 +15,7 @@ import pathlib
 
 import pytest
 
+from klastos import i18n
 from klastos.market import StalePriceError, demo_payable_terms, demo_price_set
 from klastos.phases import stoichiometry_matrix
 from klastos.providers import USGS_ATTRIBUTION
@@ -138,7 +139,7 @@ def test_l_annexe_des_prix_porte_tout_ce_que_le_client_paie(langue, titre):
         annexe = doc.split(titre)[-1]
         for p in lignes:
             for x in (p["reference"], p["date"].isoformat(), p["source"],
-                      f"{p['valeur']:,.0f} {p['unite']}"):
+                      f"{i18n.montant(p['valeur'], 0, langue)} {p['unite']}"):
                 assert x in annexe, x
 
 # ==========================================================================
@@ -313,7 +314,8 @@ def test_le_remede_nomme_les_elements_que_le_bulletin_ne_donne_pas():
 
 def test_les_elements_hors_modele_les_plus_lourds_sont_nommes():
     texte = _rapport(bulletin=OREAS2).meta["alerte_bouclage"][1]
-    assert "(Si 0.76, S 0.55, Na 0.29, Ca 0.24, " in texte and "+" in texte
+    # Rapport francais : virgule decimale.
+    assert "(Si 0,76, S 0,55, Na 0,29, Ca 0,24, " in texte and "+" in texte
 
 
 @pytest.mark.parametrize("langue, dit", [("fr", "la masse inexpliquée"),
