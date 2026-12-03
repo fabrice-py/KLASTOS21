@@ -83,6 +83,23 @@ def _ICONE_ONGLET():
 #: Meme faute que les titres de sections du rapport. Voir klastos/i18n.py.
 PAGES = ["analyse", "prix", "historique", "aide"]
 
+#: Selecteurs dont l'AFFICHAGE est traduit. Streamlit renvoie du navigateur
+#: le LIBELLE affiche, pas la valeur : apres un changement de langue, le
+#: navigateur tenait encore « Anglais », que l'execution suivante (libelles
+#: anglais) ne savait plus relire. La langue retombait sur le francais et
+#: la navigation sur Analyse (bug du 3 decembre 2026). Au changement de
+#: langue, chacun est reecrit avec sa valeur : Streamlit renvoie alors au
+#: navigateur le libelle dans la nouvelle langue.
+CLES_TRADUITES = ("langue", "page", "provenance", "destinataire", "spec",
+                  "mode_prix", "source_gratuite")
+
+
+def _langue_changee() -> None:
+    """Rafraichit, dans la nouvelle langue, le libelle tenu par le navigateur."""
+    for cle in CLES_TRADUITES:
+        if cle in st.session_state:
+            st.session_state[cle] = st.session_state[cle]
+
 
 def _langue() -> str:
     """
@@ -832,7 +849,7 @@ def _page_prix(reglages: dict) -> None:
             mode = st.radio(T("ui.prix.source"),
                             ["gratuit", "fichier", "agence"],
                             format_func=lambda m: T(f"ui.prix.mode_{m}"),
-                            label_visibility="collapsed")
+                            label_visibility="collapsed", key="mode_prix")
 
         if mode == "gratuit":
             _source_gratuite()
@@ -1142,12 +1159,14 @@ def _reglages() -> dict:
     st.sidebar.selectbox(
         T("ui.langue.libelle"), i18n.LANGUES, key="langue",
         format_func=lambda lg: T(f"ui.langue.nom.{lg}"),
-        help=T("ui.langue.aide"))
+        help=T("ui.langue.aide"), on_change=_langue_changee)
 
     _marque()
+    # Cle stable : sans elle, l'identite du menu se calculait sur ses
+    # libelles, et chaque changement de langue en creait un neuf, sur Analyse.
     page = st.sidebar.radio(
         T("ui.nav.libelle"), PAGES, label_visibility="collapsed",
-        format_func=lambda cle: T(f"ui.page.{cle}"))
+        format_func=lambda cle: T(f"ui.page.{cle}"), key="page")
     st.sidebar.markdown("---")
 
     def _libelle_profil(cle: str) -> str:
@@ -1156,10 +1175,12 @@ def _reglages() -> dict:
                    else T("ui.provenance.non_arbitre"))
         return f"{p.label}{suffixe}"
 
+    # Le defaut passe par l'etat, pas par `index=` : la reecriture au
+    # changement de langue ferait sinon avertir Streamlit d'un conflit.
+    st.session_state.setdefault("provenance", "non_declaree")
     provenance = st.sidebar.selectbox(
         T("ui.provenance.libelle"), sorted(PROVENANCE_PROFILES),
-        index=sorted(PROVENANCE_PROFILES).index("non_declaree"),
-        format_func=_libelle_profil)
+        format_func=_libelle_profil, key="provenance")
     if not getattr(PROVENANCE_PROFILES[provenance], "validated", True):
         st.sidebar.warning(T("ui.provenance.avert_non_arbitre"))
 
@@ -1183,15 +1204,17 @@ def _reglages() -> dict:
         [DESTINATAIRE_TIERS, DESTINATAIRE_INTERNE],
         format_func=lambda x: T("ui.destinataire.tiers")
         if x == DESTINATAIRE_TIERS else T("ui.destinataire.interne"),
-        help=T("ui.destinataire.aide"))
+        help=T("ui.destinataire.aide"), key="destinataire")
 
     # Deplie par defaut : la case « valorisation indicative » y vit, et
     # repliee elle etait introuvable. Un utilisateur a charge des prix
     # gratuits, recu un refus, et n'a pas pu le lever.
     with st.sidebar.expander(T("ui.volet.valorisation"), expanded=True):
-        aucune = T("ui.spec.aucune")
+        # « Aucune » a pour valeur "" : sa valeur etait son libelle traduit.
         spec = st.selectbox(T("ui.spec.libelle"),
-                            [aucune] + sorted(REFERENCE_SPECS))
+                            [""] + sorted(REFERENCE_SPECS),
+                            format_func=lambda s: s or T("ui.spec.aucune"),
+                            key="spec")
         cout = st.number_input(T("ui.cout.libelle"),
                                min_value=0.0, value=0.0, step=10.0)
         marge = st.slider(T("ui.marge.libelle"), 0.0, 0.6, 0.0, 0.01)
@@ -1227,7 +1250,7 @@ def _reglages() -> dict:
     return dict(
         page=page, langue=_langue(), provenance=provenance,
         attestee=attestee, grades=grades, destinataire=destinataire,
-        specification=REFERENCE_SPECS.get(spec) if spec != aucune else None,
+        specification=REFERENCE_SPECS.get(spec) if spec else None,
         cout=cout, marge=marge, seuil_alerte=seuil_alerte,
         seuil_rejet=seuil_rejet, tirages=tirages, graine=int(graine),
         # Le separateur a quitte ce volet : il est desormais pose a cote du

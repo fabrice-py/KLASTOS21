@@ -71,7 +71,7 @@ Ce que ce test ne prouve pas
 Les valeurs certifiées sont les données d'entrée de l'outil. L'écart mesure la cohérence de la reconstitution, pas la justesse du résultat.
 La répartition en phases, ce que l'outil produit, n'a pas de valeur certifiée à laquelle se comparer sur ce matériau.
 Sans le certificat lui-même, ce bulletin ne constitue pas une référence métrologique opposable.
-Chiffres recalculés par le moteur à chaque publication du site. Dernier calcul : 2026-12-02.
+Chiffres recalculés par le moteur à chaque publication du site. Dernier calcul : AAAA-MM-JJ.
 KLASTOS21
 WHAT THE ASSAY PROVES
 Matières premières secondaires

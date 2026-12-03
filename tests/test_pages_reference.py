@@ -30,8 +30,13 @@ def visible(page: str) -> str:
     page = re.sub(r"</?(b|i|em|strong|sub|sup|span|a|code)\b[^>]*>", "",
                   page)
     lignes = html.unescape(re.sub(r"<[^>]+>", "\n", page)).split("\n")
-    return "\n".join(x for x in (re.sub(r"\s+", " ", l).strip()
-                                for l in lignes) if x) + "\n"
+    texte = "\n".join(x for x in (re.sub(r"\s+", " ", l).strip()
+                                 for l in lignes) if x) + "\n"
+    # La date du dernier calcul est celle de la construction : la garder
+    # faisait echouer ce test chaque nouveau jour (3 decembre 2026). Elle
+    # seule est neutralisee ; toute autre date reste comparee.
+    return re.sub(r"((?:Dernier calcul :|Last computed:) )\d{4}-\d{2}-\d{2}",
+                  r"\1AAAA-MM-JJ", texte)
 
 
 def pages(dossier: pathlib.Path) -> dict[str, str]:
